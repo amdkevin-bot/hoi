@@ -12,9 +12,9 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'data.json');
-const SEED_FILE = process.env.SEED_FILE || path.join(DATA_DIR, 'matches-seed.json');
+const SEED_FILE = process.env.SEED_FILE || path.join(__dirname, 'data', 'matches-seed.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const ADMIN_CODE = process.env.ADMIN_CODE || 'DOORDACHT2026';
 

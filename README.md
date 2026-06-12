@@ -16,7 +16,39 @@ De site draait dan op [http://localhost:3000](http://localhost:3000).
 Met `PORT=8080 node server.js` kies je een andere poort. Voor de kantoorserver:
 zie hieronder.
 
-## Op de kantoorserver zetten
+## De poule online zetten via Render (makkelijkste optie)
+
+Hiermee krijgt de poule een publiek adres met https, bereikbaar voor iedereen —
+ook thuis en op de telefoon. Geen server of Docker-kennis nodig; de
+configuratie staat al klaar in `render.yaml`.
+
+1. Ga naar [render.com](https://render.com) en maak een account
+   (makkelijkst: *Sign in with GitHub*).
+2. Klik op **New +** → **Blueprint** en kies deze repository.
+3. Render leest `render.yaml` en vraagt om één waarde: vul bij **ADMIN_CODE**
+   een zelfbedachte geheime code in (die gebruik jij straks om je als
+   beheerder te registreren).
+4. Klik **Apply**. Na een paar minuten draait de poule op
+   `https://archikon-wk-poule.onrender.com` (de precieze link staat in het
+   Render-dashboard).
+5. Deel de link met de collega's, registreer jezelf met de beheerderscode en
+   je kunt los.
+
+**Kosten:** het *Starter*-abonnement is ± $7 per maand plus een paar dubbeltjes
+voor de opslagschijf. Na de WK-finale verwijder je de service gewoon weer.
+Het gratis abonnement van Render is helaas niet geschikt: daar is de opslag
+tijdelijk, waardoor alle voorspellingen bij elke herstart weggegooid zouden
+worden.
+
+**Let op:** iedereen met de link kan een account aanmaken en meespelen. Deel de
+link dus alleen binnen kantoor. Het tabblad Beheer is wél beschermd: dat werkt
+alleen met de beheerderscode.
+
+*Alternatief met vergelijkbaar gemak:* [Railway](https://railway.com) (deploy
+vanuit GitHub, voeg een volume toe gemount op `/app/data`) — handig als jullie
+daar al iets mee doen.
+
+## Zelf draaien op de kantoorserver
 
 ### Optie 1 — Docker (aanbevolen)
 

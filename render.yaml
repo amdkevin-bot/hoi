@@ -1,0 +1,18 @@
+# Render.com blueprint — zie README, kopje "De poule online zetten via Render"
+services:
+  - type: web
+    name: archikon-wk-poule
+    runtime: node
+    plan: starter
+    buildCommand: echo "geen build nodig"
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: ADMIN_CODE
+        sync: false # Render vraagt je bij het aanmaken om hier een eigen geheime code in te vullen
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: poule-data
+      mountPath: /var/data
+      sizeGB: 1
