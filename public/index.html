@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARCHIKON WK-POULE 2026</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">
+        <img src="logo.svg" alt="" class="brand-mark">
+        <span class="brand-text">A R C H I K O N<small>aangenaam doordacht</small></span>
+      </a>
+      <div class="header-right">
+        <span class="editie">/ WK-POULE 2026</span>
+        <span id="wie" class="wie hidden"></span>
+        <button id="uitloggen" class="knop knop-klein hidden">Uitloggen</button>
+      </div>
+    </div>
+    <nav id="tabs" class="tabs hidden">
+      <div class="wrap tabs-inner">
+        <button class="tab actief" data-tab="wedstrijden">Wedstrijden</button>
+        <button class="tab" data-tab="ranglijst">Ranglijst</button>
+        <button class="tab" data-tab="bonus">Bonusvragen</button>
+        <button class="tab" data-tab="regels">Spelregels</button>
+        <button class="tab hidden" id="tab-beheer" data-tab="beheer">Beheer</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap" id="main">
+    <div id="laden" class="laden">Even geduld…</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>AANGENAAM DOORDACHT</span>
+      <img src="logo-wit.svg" alt="" class="footer-mark">
+      <span>/ ARCHIKON.NL</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
