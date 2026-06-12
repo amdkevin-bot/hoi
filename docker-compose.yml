@@ -1,0 +1,15 @@
+services:
+  wk-poule:
+    build: .
+    container_name: archikon-wk-poule
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # verander dit naar een eigen geheime code voor de organisator
+      ADMIN_CODE: DOORDACHT2026
+    volumes:
+      - poule-data:/app/data
+
+volumes:
+  poule-data:

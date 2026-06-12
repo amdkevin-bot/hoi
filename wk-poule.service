@@ -1,0 +1,27 @@
+# systemd-service voor de ARCHIKON WK-poule (alternatief voor Docker)
+#
+# Installeren:
+#   sudo cp wk-poule.service /etc/systemd/system/
+#   (pas hieronder eerst User en WorkingDirectory aan op jullie server)
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now wk-poule
+#
+# Logs bekijken:  journalctl -u wk-poule -f
+
+[Unit]
+Description=ARCHIKON WK-poule 2026
+After=network.target
+
+[Service]
+Type=simple
+# pas deze twee regels aan:
+User=archikon
+WorkingDirectory=/opt/wk-poule
+ExecStart=/usr/bin/node server.js
+Environment=PORT=3000
+Environment=ADMIN_CODE=DOORDACHT2026
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
