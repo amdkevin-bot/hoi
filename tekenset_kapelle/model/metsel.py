@@ -93,13 +93,11 @@ print(len(NEW), cnt, mats)
 FILL = [
     ('Voor_DE', 10000, 189, 10125, 194, 6000, 'MW_Aubergine'),
     ('Voor_DK', 16785, 189, 17035, 194, 9000, 'MW_Aubergine'),
-    ('Voor_KB', 20385, 1686, 20635, 1691, 6000, 'MW_Oranjerood'),
-    ('Voor_BA', 25185, 1686, 25435, 1691, 6000, 'MW_Rood'),
+    ('Voor_KB', 20502, 1686, 20752, 1691, 6000, 'MW_Oranjerood'),
+    ('Voor_BA', 25477, 1686, 25727, 1691, 6000, 'MW_Rood'),
     ('Achter_ED', 9875, 10973, 10125, 10978, 9000, 'MW_Aubergine'),
     ('Achter_DK', 16785, 10973, 16910, 10978, 9000, 'MW_Aubergine'),
     ('Achter_DK2', 16910, 10973, 17035, 10978, 9000, 'MW_Zand'),
-    ('Achter_KB', 20385, 10974, 20635, 10979, 6000, 'MW_Oranjerood'),
-    ('Achter_BA', 25185, 10974, 25435, 10979, 6000, 'MW_Oranjerood'),
     ('Oost_D', 17035, 194, 17040, 2691, 9000, 'MW_Aubergine'),
 ]
 n1 = len(P)
