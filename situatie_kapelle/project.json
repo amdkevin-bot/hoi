@@ -1,0 +1,533 @@
+{
+ "_toelichting": "Situatie VO Kerkplein 65 Kapelle. Plattegrond en volumes uit het VO-model (lokale mm, X noord->zuid langs het Kerkplein, Y straat->hof), via lokaal_rd naar RD. Zie situatie-vo SKILL.md.",
+ "werkmap": "/tmp/claude-0/s/854340232046/scratchpad/sitwork/w",
+ "uitvoermap": "/home/user/hoi/situatie_kapelle/output",
+ "bestandsprefix": "KPL_AP_00.01_VO_SI-01_situatie_",
+ "dxf": "/tmp/claude-0/s/854340232046/scratchpad/sitwork/w/plan_rd.dxf",
+ "opties": [
+  {
+   "key": "VO",
+   "blad": "SI-01",
+   "selectie": "rest"
+  }
+ ],
+ "balkon_m2": 999,
+ "galerij_min_m2": 10,
+ "spiltrappen": false,
+ "pdok_bbox": [
+  55560,
+  389370,
+  55860,
+  389630
+ ],
+ "kavel": {
+  "percelen": [
+   {
+    "gemeente": "KPL01",
+    "sectie": "B",
+    "nummer": 2124
+   }
+  ],
+  "label": "kavel KPL01 B 2124"
+ },
+ "schaal": 333,
+ "centrum": "kavel",
+ "lokaal_rd": {
+  "oorsprong_rd": [
+   55700.7724,
+   389523.4976
+  ],
+  "as_x": [
+   -0.000306792,
+   -0.000951776
+  ],
+  "as_y": [
+   0.000951776,
+   -0.000306792
+  ]
+ },
+ "vo_plan": {
+  "dxf": "/tmp/claude-0/s/854340232046/scratchpad/sit/KPL_AP_00.01_VO_00_begane_grond.dxf",
+  "export": "/home/user/hoi/tekenset_kapelle/data/model_export.txt",
+  "ruimte_z": [
+   -100,
+   600
+  ],
+  "galerij_lok": [
+   [
+    [
+     8500,
+     10973
+    ],
+    [
+     25310,
+     10973
+    ],
+    [
+     25310,
+     12373
+    ],
+    [
+     8500,
+     12373
+    ]
+   ]
+  ]
+ },
+ "volumes": [
+  {
+   "naam": "A",
+   "poly_lok": [
+    [
+     25310,
+     1691
+    ],
+    [
+     30110,
+     1691
+    ],
+    [
+     30110,
+     12626
+    ],
+    [
+     25310,
+     12626
+    ]
+   ],
+   "lagen": 2,
+   "dak": "plat",
+   "hoogte": 6.3,
+   "pv": true,
+   "legenda": "nieuwbouw 2 bouwlagen, plat dak (A, B, E)"
+  },
+  {
+   "naam": "B",
+   "poly_lok": [
+    [
+     20510,
+     1691
+    ],
+    [
+     25310,
+     1691
+    ],
+    [
+     25310,
+     10974
+    ],
+    [
+     20510,
+     10974
+    ]
+   ],
+   "lagen": 2,
+   "dak": "plat",
+   "hoogte": 6.3,
+   "pv": true,
+   "legenda": "nieuwbouw 2 bouwlagen, plat dak (A, B, E)"
+  },
+  {
+   "naam": "E",
+   "poly_lok": [
+    [
+     2795,
+     0
+    ],
+    [
+     10000,
+     0
+    ],
+    [
+     10000,
+     10973
+    ],
+    [
+     8500,
+     10973
+    ],
+    [
+     8500,
+     8300
+    ],
+    [
+     0,
+     8300
+    ],
+    [
+     0,
+     2795
+    ]
+   ],
+   "lagen": 2,
+   "dak": "plat",
+   "hoogte": 6.3,
+   "pv": false,
+   "legenda": "nieuwbouw 2 bouwlagen, plat dak (A, B, E)"
+  },
+  {
+   "naam": "E2",
+   "poly_lok": [
+    [
+     2920,
+     378
+    ],
+    [
+     6935,
+     378
+    ],
+    [
+     6935,
+     1959
+    ],
+    [
+     10000,
+     1959
+    ],
+    [
+     10000,
+     10973
+    ],
+    [
+     8500,
+     10973
+    ],
+    [
+     8500,
+     8300
+    ],
+    [
+     300,
+     8300
+    ],
+    [
+     300,
+     2997
+    ]
+   ],
+   "lagen": 3,
+   "dak": "plat",
+   "hoogte": 9.2,
+   "pv": true,
+   "legenda": "3 bouwlagen, plat dak (kern, F-noord, E: 3e laag terug, zink)"
+  },
+  {
+   "naam": "F_plat",
+   "poly_lok": [
+    [
+     0,
+     8300
+    ],
+    [
+     8500,
+     8300
+    ],
+    [
+     8500,
+     11351
+    ],
+    [
+     0,
+     11351
+    ]
+   ],
+   "lagen": 3,
+   "dak": "plat",
+   "hoogte": 9.0,
+   "pv": false,
+   "legenda": "3 bouwlagen, plat dak (kern, F-noord, E: 3e laag terug, zink)"
+  },
+  {
+   "naam": "kern",
+   "poly_lok": [
+    [
+     16910,
+     2691
+    ],
+    [
+     20510,
+     2691
+    ],
+    [
+     20510,
+     10973
+    ],
+    [
+     16910,
+     10973
+    ]
+   ],
+   "lagen": 3,
+   "dak": "plat",
+   "hoogte": 9.2,
+   "pv": true,
+   "legenda": "3 bouwlagen, plat dak (kern, F-noord, E: 3e laag terug, zink)"
+  },
+  {
+   "naam": "D",
+   "poly_lok": [
+    [
+     10000,
+     194
+    ],
+    [
+     16910,
+     194
+    ],
+    [
+     16910,
+     10973
+    ],
+    [
+     10000,
+     10973
+    ]
+   ],
+   "lagen": 3,
+   "dak": "kap",
+   "nok": "y",
+   "hoogte": 10.95,
+   "schaduw_hoogte": 10.1,
+   "legenda": "3 bouwlagen met zadeldak, pannen antraciet (D, F)"
+  },
+  {
+   "naam": "F",
+   "poly_lok": [
+    [
+     0,
+     11351
+    ],
+    [
+     8500,
+     11351
+    ],
+    [
+     8500,
+     17612
+    ],
+    [
+     0,
+     17612
+    ]
+   ],
+   "lagen": 3,
+   "dak": "kap",
+   "nok": "x",
+   "hoogte": 10.5,
+   "schaduw_hoogte": 9.8,
+   "legenda": "3 bouwlagen met zadeldak, pannen antraciet (D, F)"
+  }
+ ],
+ "schaduw_per_laag": [
+  1.3,
+  1.075
+ ],
+ "pv": {
+  "aan": true,
+  "terugligging": 1.2,
+  "legenda": "PV-panelen op de platte daken"
+ },
+ "entree": {
+  "aan": true,
+  "pad_lok": [
+   [
+    19600,
+    2691
+   ],
+   [
+    19600,
+    -6000
+   ]
+  ],
+  "pad_breedte": 1.8,
+  "heg_langs_pad": true,
+  "containers": 0
+ },
+ "fietsparkeren": {
+  "aan": true,
+  "centrum_lok": [
+   19500,
+   14300
+  ],
+  "rij": "x",
+  "aantal": 10,
+  "hoh": 0.8,
+  "label": "fietsparkeren bezoekers ({n})",
+  "label_offset": -2.3,
+  "legenda": "fietsparkeren bezoekers (nietjes)"
+ },
+ "dxf_overlay": [
+  {
+   "dxf": "/root/.claude/uploads/8fe91c2f-dfca-5f0b-8be7-1c185d65611e/2529826c-kapelle.dxf",
+   "lagen": [
+    "STANDARD"
+   ],
+   "offset_rd": [
+    55913.3015,
+    388970.8395
+   ],
+   "lengte": 5.0,
+   "tol": 0.4,
+   "hoh_max": 3.0,
+   "zone_rd": [
+    [
+     55692.48,
+     389491.2
+    ],
+    [
+     55691.38,
+     389481.04
+    ],
+    [
+     55722.46,
+     389478.54
+    ],
+    [
+     55722.78,
+     389489.66
+    ],
+    [
+     55713.14,
+     389490.31
+    ]
+   ],
+   "label": "parkeren ({n} pp, volgens schets)",
+   "vrij_gebouw": 0.6,
+   "label_rd": [
+    55707.5,
+    389488.0
+   ]
+  }
+ ],
+ "hagen": {
+  "uitsluiten_randen": [
+   [
+    14,
+    15
+   ],
+   [
+    15,
+    0
+   ]
+  ]
+ },
+ "hof_bomen": {
+  "aantal": 2,
+  "posities_lok": [
+   [
+    12400,
+    15900
+   ],
+   [
+    19200,
+    18400
+   ]
+  ],
+  "straal": 2.5
+ },
+ "bergingen": {
+  "aan": false
+ },
+ "buren_percelen": [
+  1987,
+  1698
+ ],
+ "gevelmaten": [
+  {
+   "punten_lok": [
+    [
+     0,
+     0
+    ],
+    [
+     30110,
+     0
+    ]
+   ],
+   "offset": -5.0,
+   "naam": "Kerkplein"
+  },
+  {
+   "punten_lok": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     17612
+    ]
+   ],
+   "offset": 4.5,
+   "naam": "noordzijde"
+  },
+  {
+   "punten_lok": [
+    [
+     0,
+     17612
+    ],
+    [
+     8500,
+     17612
+    ]
+   ],
+   "offset": 3.5,
+   "naam": "F-vleugel"
+  }
+ ],
+ "kavel_label_offset": [
+  21,
+  -21
+ ],
+ "ruimtestaat": "woningen",
+ "paneel": {
+  "titel": "Begane grond — woningen 01 t/m 05",
+  "ondertitel": "schaal 1:250 · plattegrond uit het VO-model, ruimtes per woning",
+  "ruimtestaat_titel": "Ruimtestaat begane grond",
+  "woningnamen": {
+   "01": "F, 3-kamer",
+   "02": "E, hoek, 3-kamer",
+   "03": "D, 3-kamer",
+   "04": "B, 2-kamer",
+   "05": "A, 2-kamer"
+  }
+ },
+ "legenda_galerij": "galerij 1e verdieping (2e verd. tot de kern)",
+ "kengetal_galerij": "galerij 1e verdieping (overstek)",
+ "kengetallen_extra": [
+  [
+   "woningen (BG 5, 1e 5, 2e 3)",
+   "13"
+  ],
+  [
+   "hoogte: plat 6,3 / 9,2 m, nok D 10,95 m (t.o.v. peil)",
+   "2–3 lagen"
+  ]
+ ],
+ "teksten": {
+  "VO": [
+   "Voorlopig ontwerp",
+   "13 appartementen aan het Kerkplein, hof als tuin",
+   [
+    "Entree aan het Kerkplein via het teruggelegde trappenhuis; galerij aan de hofzijde.",
+    "Bergingen in de kelder; bezoekersfietsen in de hof."
+   ]
+  ],
+  "toelichting": [
+   "Ondergrond: BGT en BRK (PDOK), peildatum {datum}. Parkeren in de zuidstrook volgens de schets-DXF (indicatief).",
+   "Schaduw indicatief (zon zuidwest): A/B/E 2 lagen, kern/F/E-terug 3 lagen, D en F met zadeldak.",
+   "Bestaande bebouwing op de kavel vervalt. Maten in mm, afstanden gevel tot gevel."
+  ]
+ },
+ "titelblok": {
+  "project": "Nieuwbouw 13 appartementen\nKerkplein 65, Kapelle",
+  "onderdeel": "Situatie",
+  "fase": "voorlopig ontwerp",
+  "opdrachtgever": "-",
+  "getekend": "KD",
+  "gecontroleerd": "-",
+  "werknummer": "-",
+  "formaat": "A2"
+ }
+}
