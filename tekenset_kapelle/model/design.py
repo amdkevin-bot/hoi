@@ -40,7 +40,10 @@ WT = {
     'K': (700, 1500, 2300),    # klein raam badkamer/hal
     'D': (1000, 0, 2300),      # voordeur
     'P': (1900, 0, 2700),      # trappenhuispui (vol)
-    'L': (2100, 0, 2500),      # loggiapui
+    'L': (2100, 0, 2500),
+    'F95': (950, 0, 2500),
+    'L17': (1700, 0, 2500),
+    'L20': (2000, 0, 2500),      # loggiapui
 }
 NOHEK = {'B_W', 'E2_Terras', 'E_LoggiaA', 'D_LoggiaA'}           # puien naar balkon/terras: geen frans balkon
 NOOML = {'B_W', 'E_LoggiaA', 'D_LoggiaA', 'E2_Terras'}   # geen omlijsting (balkon-/loggiavlak)
@@ -106,7 +109,7 @@ def facade(name, mat, x0, y0, x1, y1, z0, z1, out, ops, lvl):
             if typ not in ('K', 'P'):
                 zr = z0 + s + 0.27 * (h - s)
                 slab('Regel', KW, o0 + 60, o1 - 60, FR - 30, FR - 10, zr - 35, zr + 35)
-            if s == 0 and z0 >= 2900 and typ in ('F', 'G', 'G16') and name not in NOHEK:
+            if s == 0 and z0 >= 2900 and typ in ('F', 'F95', 'G', 'G16') and name not in NOHEK:
                 slab('Frans_Balkon/Leuning', 'Staal_Antraciet', o0 + 30, o1 - 30, 30, 70, z0 + 960, z0 + 1000)
                 slab('Frans_Balkon/Onderregel', 'Staal_Antraciet', o0 + 30, o1 - 30, 35, 65, z0 + 100, z0 + 130)
                 n0, n1 = outer + sg * 40, outer + sg * 60
@@ -258,8 +261,9 @@ D_FOOT = rect(10000, 194, 16910, 10973)
 # blok B naar DXF-contour schets KK: binnenwerks 4725 x 9863, hofgevel 1280 dieper
 B_FOOT = [(20627, 1691), (25602, 1691), (25602, 12254), (20502, 12254), (20502, 10973), (20627, 10973)]
 A_FOOT = [(25602, 1691), (30110, 1691), (30110, 12626), (25477, 12626), (25477, 12254), (25602, 12254)]
-GAL1 = [(8500, 10973), (20502, 10973), (20502, 12254), (25477, 12254), (25477, 12626), (27200, 12626),
-        (27200, 13900), (20502, 13900), (20502, 12373), (8500, 12373)]
+GAL1 = [(8500, 10973), (20502, 10973), (20502, 12254), (25477, 12254), (25477, 12626), (27400, 12626),
+        (27400, 13900), (20502, 13900), (20502, 12373), (9875, 12373), (9875, 12700), (8500, 12700)]
+GAL2 = [(8500, 10973), (16910, 10973), (16910, 12373), (9875, 12373), (9875, 12700), (8500, 12700)]
 
 def slabs(lvl):
     z = lvl * FH; tag = 'BG' if lvl == 0 else LV[lvl]
@@ -276,10 +280,10 @@ def slabs(lvl):
         # galerij
         if lvl == 1:
             gp = GAL1
-            rp = [(8500, 12348), (20527, 12348), (20527, 13875), (27175, 13875), (27175, 12626)]
+            rp = [(8500, 12675), (9900, 12675), (9900, 12348), (20527, 12348), (20527, 13875), (27375, 13875), (27375, 12626)]
         else:
-            gp = rect(8500, 10973, 16910, 12373)
-            rp = [(8500, 12348), (16885, 12348), (16885, 10973)]
+            gp = GAL2
+            rp = [(8500, 12675), (9900, 12675), (9900, 12348), (16885, 12348), (16885, 10973)]
         ext(f'Casco/Vloeren/Vloer_{tag}_Galerij', 'Vloer_Beton', gp, z - 250, z)
         rails(f'Hekwerken/Galerij_{tag}', rp, z)
         room(f'{lvl}.G', 'galerij', gp, z)
@@ -306,14 +310,14 @@ def kitchen(base, x0, y0, x1, y1, z):
 
 def walls_A(z, zt, tag, nr):
     b = f'Woning_{nr:02d}'
-    iwall(f'Binnenwanden/{b}/A1', 'Binnenwand', 25727, 6941, 29760, 7041, z, zt, doors=[26413])
-    iwall(f'Binnenwanden/{b}/A2', 'Binnenwand', 27100, 7041, 27200, 12276, z, zt, doors=[7800, 10050])
-    iwall(f'Binnenwanden/{b}/A3', 'Binnenwand', 27200, 9041, 29760, 9141, z, zt)
+    iwall(f'Binnenwanden/{b}/A1', 'Binnenwand', 25727, 6941, 29760, 7041, z, zt, doors=[26500])
+    iwall(f'Binnenwanden/{b}/A2', 'Binnenwand', 27250, 7041, 27350, 12276, z, zt, doors=[7800, 10050])
+    iwall(f'Binnenwanden/{b}/A3', 'Binnenwand', 27350, 9041, 29760, 9141, z, zt)
     app_rooms(nr, z, [('woonkamer/keuken', rect(25727, 2041, 29760, 6941)),
-                      ('hal', rect(25727, 7041, 27100, 12276)),
-                      ('badkamer', rect(27200, 7041, 29760, 9041)),
-                      ('slaapkamer', rect(27200, 9141, 29760, 12276))])
-    sanitair(f'Inrichting/{b}', [('douche', 28860, 8141, 29760, 9041), ('wastafel', 27400, 7041, 28000, 7491), ('toilet', 28300, 7041, 28680, 7641)], z)
+                      ('hal', rect(25727, 7041, 27250, 12276)),
+                      ('badkamer', rect(27350, 7041, 29760, 9041)),
+                      ('slaapkamer', rect(27350, 9141, 29760, 12276))])
+    sanitair(f'Inrichting/{b}', [('douche', 28860, 8141, 29760, 9041), ('wastafel', 27500, 7041, 28100, 7491), ('toilet', 28300, 7041, 28680, 7641)], z)
     kitchen(f'Inrichting/{b}', 27200, 6341, 29500, 6941, z)
 
 def walls_B(z, zt, tag, nr):
@@ -417,9 +421,9 @@ for lvl in (0, 1, 2):
     # ---- E ----
     if lvl < 2:
         m = MAT['E']
-        facade('E_W', m, 2795, 0, 6585, 350, z, zt, '-y', [('F', 3900), ('F', 5600)], tag)
+        facade('E_W', m, 2795, 0, 6585, 350, z, zt, '-y', [('F95', 4020), ('F95', 5710)], tag)
         facade('E_LoggiaW', m, 6585, 0, 6935, 2270, z, zt, '+x', [], tag)
-        facade('E_LoggiaA', 'Paneel_Antraciet', 6935, 1920, 9435, 2270, z, zt, '-y', [('L', 8185)], tag)
+        facade('E_LoggiaA', 'Paneel_Antraciet', 6935, 1920, 9435, 2270, z, zt, '-y', [('L17', 8185)], tag)
         facade('E_LoggiaO', m, 9435, 0, 10000, 2270, z, zt, '-x', [], tag)
         facade('E_N', m, 0, 2795, 350, 8300, z, zt, '-x', [('F', 4100), ('R', 6800)], tag)
         facade('E_Hal', m, 8500, 10623, 9875, 10973, z, zt, '+y', [('D', 9187)], tag)
@@ -438,7 +442,7 @@ for lvl in (0, 1, 2):
             box(f'Casco/Gevel_Loggia_Paneel/E_{tag}_{nm_}', 'Paneel_Antraciet', x0_, 0, z, x1_, 1920, z + 3000)
     else:
         m = MAT['E2']
-        facade('E2_W', m, 2920, 378, 6585, 728, z, zt, '-y', [('F', 3900), ('F', 5600)], tag)
+        facade('E2_W', m, 2920, 378, 6585, 728, z, zt, '-y', [('F95', 4020), ('F95', 5710)], tag)
         facade('E2_Terug', m, 6585, 378, 6935, 2309, z, zt, '+x', [], tag)
         facade('E2_Terras', m, 6935, 1959, 9875, 2309, z, zt, '-y', [('F', 8400)], tag)
         facade('E2_N', m, 300, 2997, 650, 8175, z, zt, '-x', [('F', 4100), ('R', 6800)], tag)
@@ -467,16 +471,16 @@ for lvl in (0, 1, 2):
     ztF = zt
     facade('F_N', m, 0, 8300, 350, 17262, z, ztF, '-x', [('R', 9960), ('F', 13300), ('F', 15800)], tag)
     facade('F_O', m, 0, 17262, 8500, 17612, z, ztF, '+y', [('G', 2575), ('F', 6500)], tag)
-    facade('F_Z', m, 8150, 10973, 8500, 17262, z, ztF, '+x', [('D', 11700), ('R', 14000), ('F', 16330)], tag)
+    facade('F_Z', m, 8150, 10973, 8500, 17262, z, ztF, '+x', [('D', 12030), ('R', 14000), ('F', 16300)], tag)
     walls_F(z, ztF, tag, n['F'])
     # ---- D ----
     m = MAT['D']
     ztD = z + (3000 if lvl == 2 else 2700)
-    facade('D_W', m, 10000, 194, 13105, 544, z, ztD, '-y', [('F', 10950), ('F', 12250)], tag)
+    facade('D_W', m, 10000, 194, 13105, 544, z, ztD, '-y', [('G16', 11727)], tag)
     facade('D_LoggiaW', m, 13105, 194, 13455, 2270, z, ztD, '+x', [], tag)
-    facade('D_LoggiaA', 'Paneel_Antraciet', 13455, 1920, 16336, 2270, z, ztD, '-y', [('G', 14900)], tag)
+    facade('D_LoggiaA', 'Paneel_Antraciet', 13455, 1920, 16336, 2270, z, ztD, '-y', [('L20', 14895)], tag)
     facade('D_LoggiaO', m, 16336, 194, 16785, 2270, z, ztD, '-x', [], tag)
-    facade('D_O', m, 10125, 10623, 16785, 10973, z, ztD, '+y', [('R', 11565), ('D', 13800), ('R', 15700)], tag)
+    facade('D_O', m, 10125, 10623, 16785, 10973, z, ztD, '+y', [('R', 11565), ('D', 13800), ('R', 15600)], tag)
     if lvl >= 1:
         rails(f'Hekwerken/Loggia_D_{tag}', [(13455, 25), (16336, 25)], z)
     if lvl == 2:
@@ -502,9 +506,9 @@ for lvl in (0, 1, 2):
             rails('Hekwerken/Balkon_09', [(21730, 1691), (21730, 832), (24361, 832), (24361, 1691)], z - 20)
         walls_B(z, zt, tag, n['B'])
         m = MAT['A']
-        facade('A_W', m, 25727, 1691, 29760, 2041, z, zt, '-y', [('F', 26600), ('F', 28700)], tag)
+        facade('A_W', m, 25727, 1691, 29760, 2041, z, zt, '-y', [('F', 26800), ('F', 28700)], tag)
         facade('A_Z', m, 29760, 1691, 30110, 12626, z, zt, '+x', [('F', 3400), ('F', 5600), ('K', 8040), ('R', 10700)], tag)
-        facade('A_O', m, 25477, 12276, 29760, 12626, z, zt, '+y', [('D', 26413), ('R', 28480)], tag)
+        facade('A_O', m, 25477, 12276, 29760, 12626, z, zt, '+y', [('D', 26730), ('R', 28480)], tag)
         walls_A(z, zt, tag, n['A'])
 
 # kelder trap + kern
