@@ -45,8 +45,8 @@ WT = {
     'L17': (1700, 0, 2500),
     'L20': (2000, 0, 2500),      # loggiapui
 }
-NOHEK = {'B_W', 'E2_Terras', 'E_LoggiaA', 'D_LoggiaA'}           # puien naar balkon/terras: geen frans balkon
-NOOML = {'B_W', 'E_LoggiaA', 'D_LoggiaA', 'E2_Terras'}   # geen omlijsting (balkon-/loggiavlak)
+NOHEK = {'B_W', 'A_W', 'E2_Terras', 'E_LoggiaA', 'D_LoggiaA'}           # puien naar balkon/terras: geen frans balkon
+NOOML = {'B_W', 'A_W', 'E_LoggiaA', 'D_LoggiaA', 'E2_Terras'}   # geen omlijsting (balkon-/loggiavlak)
 KW = 'Kozijn_Wit'
 def spijlen(path, mat, a0, a1, t0, t1, z0, z1, along, hoh=120, d=20):
     n = max(1, int((a1 - a0) // hoh))
@@ -265,6 +265,31 @@ GAL1 = [(8500, 10973), (20502, 10973), (20502, 12254), (25477, 12254), (25477, 1
         (27400, 13900), (20502, 13900), (20502, 12373), (9875, 12373), (9875, 12700), (8500, 12700)]
 GAL2 = [(8500, 10973), (16910, 10973), (16910, 12373), (9875, 12373), (9875, 12700), (8500, 12700)]
 
+# spiltrappen Ø2000 aan de uiteinden van de galerij: (cx, cy, galerijrand y, hoogste niveau)
+SPIL = {'W': (10900, 13373, 12373, 2), 'O': (26400, 14900, 13900, 1)}
+def sector(cx, cy, r0, r1, a0, a1, n=4):
+    pts = [(cx + r1 * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r1 * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+    pts += [(cx + r0 * math.cos(math.radians(a1 - (a1 - a0) * i / n)), cy + r0 * math.sin(math.radians(a1 - (a1 - a0) * i / n))) for i in range(n + 1)]
+    return pts
+def spiltrap(key):
+    cx, cy, ey, top = SPIL[key]
+    base = f'Buitentrap/Spiltrap_{key}'
+    R, r0, NT, rr = 1000, 90, 15, FH / 16
+    ext(f'{base}/Spil', 'Staal_Antraciet', [(cx + r0 * math.cos(2 * math.pi * i / 16), cy + r0 * math.sin(2 * math.pi * i / 16)) for i in range(16)], 0, top * FH + 1000)
+    for lv in range(top):
+        z = lv * FH
+        for k in range(1, NT + 1):
+            a0 = -45 + (k - 1) * 18; a1 = a0 + 18; h = z + k * rr
+            ext(f'{base}/Treden_{lv}/Trede_{k:02d}', 'Staal_Antraciet', sector(cx, cy, r0, R, a0, a1), h - 40, h)
+            ext(f'{base}/Leuning_{lv}/Leuning_{k:02d}', 'Staal_Antraciet', sector(cx, cy, R - 40, R, a0, a1), h + 900, h + 940)
+            ca, sa = math.cos(math.radians(a1)), math.sin(math.radians(a1))
+            box(f'{base}/Leuning_{lv}/Baluster_{k:02d}', 'Staal_Antraciet', cx + (R - 20) * ca - 15, cy + (R - 20) * sa - 15, h, cx + (R - 20) * ca + 15, cy + (R - 20) * sa + 15, h + 900)
+        zl = (lv + 1) * FH
+        d = R * math.sqrt(0.5)
+        ext(f'{base}/Bordes_{lv + 1}', 'Staal_Antraciet', [(cx, cy), (cx + d, cy - d), (cx + d, ey), (cx - d, ey), (cx - d, cy - d)], zl - 40, zl)
+        if lv + 1 == top:
+            rails(f'Hekwerken/Spiltrap_{key}_Bordes', [(cx + d, ey), (cx + d, cy - d)], zl)
+
 def slabs(lvl):
     z = lvl * FH; tag = 'BG' if lvl == 0 else LV[lvl]
     for nm, poly in [('E', E_FOOT), ('F', F_FOOT), ('D', D_FOOT)]:
@@ -278,14 +303,20 @@ def slabs(lvl):
         core_slab(z, tag)
     if lvl >= 1:
         # galerij
+        gw = SPIL['W'][0]
         if lvl == 1:
             gp = GAL1
-            rp = [(8500, 12675), (9900, 12675), (9900, 12348), (20527, 12348), (20527, 13875), (27375, 13875), (27375, 12626)]
+            ge = SPIL['O'][0]
+            rps = [[(8500, 12675), (9900, 12675), (9900, 12348), (gw - 707, 12348)],
+                   [(gw + 707, 12348), (20527, 12348), (20527, 13875), (ge - 707, 13875)],
+                   [(ge + 707, 13875), (27375, 13875), (27375, 12626)]]
         else:
             gp = GAL2
-            rp = [(8500, 12675), (9900, 12675), (9900, 12348), (16885, 12348), (16885, 10973)]
+            rps = [[(8500, 12675), (9900, 12675), (9900, 12348), (gw - 707, 12348)],
+                   [(gw + 707, 12348), (16885, 12348), (16885, 10973)]]
         ext(f'Casco/Vloeren/Vloer_{tag}_Galerij', 'Vloer_Beton', gp, z - 250, z)
-        rails(f'Hekwerken/Galerij_{tag}', rp, z)
+        for k_, rp in enumerate(rps):
+            rails(f'Hekwerken/Galerij_{tag}' + (f'_{k_}' if k_ else ''), rp, z)
         room(f'{lvl}.G', 'galerij', gp, z)
 
 # ================= WONINGEN =================
@@ -361,30 +392,29 @@ def walls_D(z, zt, tag, nr):
     kitchen(f'Inrichting/{b}', 14300, 4450, 16700, 5050, z)
 
 def walls_E(z, zt, tag, nr, top=False):
+    # v6: woonkamer loopt door achter de loggia/het terras (loggia vanuit de woonkamer bereikbaar),
+    # slaapkamers en badkamer aan de achterzijde langs een gang, entree vanaf de galerij.
     b = f'Woning_{nr:02d}'
     ys = 2309 if top else 2270
     xw = 650 if top else 350
-    iwall(f'Binnenwanden/{b}/E1', 'Binnenwand', xw, 5250, 9875, 5350, z, zt, doors=[4000])
-    iwall(f'Binnenwanden/{b}/E2', 'Binnenwand', 3400, 5350, 3500, 8175, z, zt, doors=[7600])
-    iwall(f'Binnenwanden/{b}/E3', 'Binnenwand', 4500, 6975, 9875, 7075, z, zt, doors=[5075, 6125, 7400])
-    iwall(f'Binnenwanden/{b}/E4', 'Binnenwand', 4500, 5350, 4600, 6975, z, zt)
-    iwall(f'Binnenwanden/{b}/E5', 'Binnenwand', 5550, 5350, 5650, 6975, z, zt)
-    iwall(f'Binnenwanden/{b}/E6', 'Binnenwand', 6585, ys, 6685, 6975, z, zt, doors=[4700])
+    iwall(f'Binnenwanden/{b}/E1', 'Binnenwand', xw, 4700, 9875, 4800, z, zt, doors=[4000])
+    iwall(f'Binnenwanden/{b}/E2', 'Binnenwand', 3400, 4800, 3500, 8175, z, zt, doors=[5300])
+    iwall(f'Binnenwanden/{b}/E3', 'Binnenwand', 3500, 5800, 8400, 5900, z, zt, doors=[5000, 7950])
+    iwall(f'Binnenwanden/{b}/E4', 'Binnenwand', 8400, 5800, 8500, 8175, z, zt)
+    iwall(f'Binnenwanden/{b}/E5', 'Binnenwand', 6550, 5900, 6650, 8175, z, zt)
     if top:
-        wk = [(xw, 3142), (xw, 5250), (6585, 5250), (6585, 728), (3064, 728)]
+        wk = [(xw, 3142), (xw, 4700), (9875, 4700), (9875, ys), (6585, ys), (6585, 728), (3064, 728)]
     else:
-        wk = [(350, 2940), (350, 5250), (6585, 5250), (6585, 350), (2940, 350)]
+        wk = [(350, 2940), (350, 4700), (9875, 4700), (9875, ys), (6585, ys), (6585, 350), (2940, 350)]
     rooms = [('woonkamer/keuken', wk),
-             ('slaapkamer', rect(6685, ys, 9875, 5250)),
-             ('slaapkamer', rect(xw, 5350, 3400, 8175)),
-             ('hal', [(3500, 5350), (4500, 5350), (4500, 7075), (9875, 7075), (9875, 10623), (8500, 10623), (8500, 8175), (3500, 8175)]),
-             ('toilet', rect(4600, 5350, 5550, 6975)),
-             ('berging', rect(5650, 5350, 6585, 6975)),
-             ('badkamer', rect(6685, 5350, 9875, 6975))]
+             ('slaapkamer', rect(xw, 4800, 3400, 8175)),
+             ('slaapkamer', rect(3500, 5900, 6550, 8175)),
+             ('hal', [(3500, 4800), (9875, 4800), (9875, 10623), (8500, 10623), (8500, 5800), (3500, 5800)]),
+             ('badkamer', rect(6650, 5900, 8400, 8175))]
     rooms.append(('dakterras', rect(6935, 378, 9875, 1959)) if top else ('loggia', rect(6935, 0, 9435, 1920)))
     app_rooms(nr, z, rooms)
-    sanitair(f'Inrichting/{b}', [('douche', 8975, 6075, 9875, 6975), ('wastafel', 7300, 5350, 7900, 5800), ('toilet', 4885, 5350, 5265, 5950), ('fontein', 4600, 6500, 4850, 6850)], z)
-    kitchen(f'Inrichting/{b}', 4700, 4650, 6400, 5250, z)
+    sanitair(f'Inrichting/{b}', [('douche', 7500, 7275, 8400, 8175), ('wastafel', 6750, 5900, 7350, 6350), ('toilet', 6700, 7575, 7080, 8175)], z)
+    kitchen(f'Inrichting/{b}', 4600, 4100, 6500, 4700, z)
 
 def walls_F(z, zt, tag, nr):
     b = f'Woning_{nr:02d}'
@@ -506,7 +536,14 @@ for lvl in (0, 1, 2):
             rails('Hekwerken/Balkon_09', [(21730, 1691), (21730, 832), (24361, 832), (24361, 1691)], z - 20)
         walls_B(z, zt, tag, n['B'])
         m = MAT['A']
-        facade('A_W', m, 25727, 1691, 29760, 2041, z, zt, '-y', [('F', 26800), ('F', 28700)], tag)
+        facade('A_W', m, 25727, 1691, 29760, 2041, z, zt, '-y', [('G', 27743)], tag)
+        for nm_, x0_, x1_, za, zb_ in [('L', 26403, 26543, z, z + 3000), ('R', 28943, 29084, z, z + 3000), ('B', 26543, 28943, z + 2500, z + 3000)]:
+            box(f'Casco/Gevel_Balkon_Paneel/A_{tag}_{nm_}', 'Paneel_Antraciet', x0_, 1674, za, x1_, 1691, zb_)
+        if lvl == 0:
+            box('Balkons/Terras_05', 'Vloer_Beton', 26403, 807, -60, 29084, 1691, 0)
+        else:
+            box('Balkons/Balkonplaat_10', 'Vloer_Beton', 26403, 807, z - 220, 29084, 1691, z - 20)
+            rails('Hekwerken/Balkon_10', [(26428, 1691), (26428, 832), (29059, 832), (29059, 1691)], z - 20)
         facade('A_Z', m, 29760, 1691, 30110, 12626, z, zt, '+x', [('F', 3400), ('F', 5600), ('K', 8040), ('R', 10700)], tag)
         facade('A_O', m, 25477, 12276, 29760, 12626, z, zt, '+y', [('D', 26730), ('R', 28480)], tag)
         walls_A(z, zt, tag, n['A'])
@@ -516,6 +553,7 @@ core_level(-3000, None, 2700)
 for z, tag in [(-3000, 'Kelder'), (0, 'BG'), (3000, '1e')]:
     stair(z, tag)
 core_slab(6000, '2e')
+spiltrap('W'); spiltrap('O')
 
 # ---------------- daken ----------------
 # A/B plat dak op 6000
