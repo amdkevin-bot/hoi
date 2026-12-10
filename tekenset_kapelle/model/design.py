@@ -1,0 +1,484 @@
+# Kapelle Kerkplein 65 - VO ontwerp, genereert primitieven (mm, lokaal assenstelsel).
+# X = noord -> zuid langs Kerkplein, Y = straat (0) -> hof. z = 0 = maaiveld / peil BG.
+import json, math, sys
+
+P = []  # primitives
+
+def box(path, mat, x0, y0, z0, x1, y1, z1):
+    x0, x1 = min(x0, x1), max(x0, x1); y0, y1 = min(y0, y1), max(y0, y1); z0, z1 = min(z0, z1), max(z0, z1)
+    if x1 - x0 < 1 or y1 - y0 < 1 or z1 - z0 < 1: return
+    P.append({'t': 'b', 'p': path, 'm': mat, 'v': [round(v) for v in (x0, y0, z0, x1, y1, z1)]})
+
+def area(poly):
+    return sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly))) / 2
+
+def ext(path, mat, poly, z0, z1):
+    if area(poly) < 0: poly = poly[::-1]
+    P.append({'t': 'e', 'p': path, 'm': mat, 'poly': [[round(a), round(b)] for a, b in poly], 'z': [round(z0), round(z1)]})
+
+def prof(path, mat, axis, poly, c0, c1):
+    # axis 'x': poly in (Y,Z) extruded along X c0..c1 ; axis 'y': poly in (X,Z) extruded along Y c0..c1
+    if area(poly) < 0: poly = poly[::-1]
+    P.append({'t': 'p', 'p': path, 'm': mat, 'ax': axis, 'poly': [[round(a), round(b)] for a, b in poly], 'c': [round(c0), round(c1)]})
+
+def rbox(path, mat, o, ang, s0, s1, n0, n1, z0, z1):
+    P.append({'t': 'r', 'p': path, 'm': mat, 'o': [round(o[0]), round(o[1])], 'a': ang, 'v': [round(s0), round(n0), round(z0), round(s1), round(n1), round(z1)]})
+
+def room(nr, name, poly, z):
+    if area(poly) < 0: poly = poly[::-1]
+    P.append({'t': 'room', 'nr': nr, 'name': name, 'poly': [[round(a), round(b)] for a, b in poly], 'z': z + 12})
+
+def rect(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+# ---------------- window / door types: (width, sill, head) ----------------
+WT = {
+    'R': (1100, 600, 2500),    # raam slaapkamer
+    'F': (1100, 0, 2500),      # frans raam / deur buiten
+    'G': (2400, 0, 2500),      # pui woonkamer
+    'G16': (1600, 0, 2500),
+    'K': (700, 1500, 2300),    # klein raam badkamer/hal
+    'D': (1000, 0, 2300),      # voordeur
+    'P': (1900, 0, 2700),      # trappenhuispui (vol)
+}
+FR = 120   # neg (kozijn achter buitenvlak)
+FD = 70    # kozijndiepte
+
+wid = [0]
+FACS = []
+def facade(name, mat, x0, y0, x1, y1, z0, z1, out, ops, lvl):
+    """Exterior wall (axis aligned) with openings. out in '-x','+x','-y','+y'. ops: list of (type, center)."""
+    along = 'x' if (x1 - x0) >= (y1 - y0) else 'y'
+    a0, a1 = (x0, x1) if along == 'x' else (y0, y1)
+    t0, t1 = (y0, y1) if along == 'x' else (x0, x1)
+    path = f'Casco/Gevel_{name}/{lvl}'
+    H = z1 - z0
+    opens = []
+    for typ, c in ops:
+        w, s, h = WT[typ]
+        h = min(h, H)
+        opens.append((c - w / 2, c + w / 2, s, h, typ))
+    opens.sort()
+    FACS.append(dict(name=name, mat=mat, along=along, a0=a0, a1=a1, t0=t0, t1=t1, out=out, z0=z0, z1=z1, opens=list(opens), lvl=lvl))
+    def piece(k, b0, b1, zz0, zz1):
+        if along == 'x': box(f'{path}/Deel_{k}', mat, b0, t0, zz0, b1, t1, zz1)
+        else: box(f'{path}/Deel_{k}', mat, t0, b0, zz0, t1, b1, zz1)
+    cur = a0; k = 0
+    for o0, o1, s, h, typ in opens:
+        if o0 > cur: piece(k, cur, o0, z0, z1); k += 1
+        if s > 0: piece(k, o0, o1, z0, z0 + s); k += 1
+        if z0 + h < z1: piece(k, o0, o1, z0 + h, z1); k += 1
+        cur = o1
+        # kozijn
+        wid[0] += 1
+        kp = f'Kozijnen/{name}_{lvl}_{wid[0]:03d}'
+        outer = t0 if out[0] == '-' else t1
+        sg = 1 if out[0] == '-' else -1   # direction from outer face inward
+        def slab(nm, m, b0, b1, d0, d1, zz0, zz1):
+            n0, n1 = outer + sg * d0, outer + sg * d1
+            if along == 'x': box(f'{kp}/{nm}', m, b0, n0, zz0, b1, n1, zz1)
+            else: box(f'{kp}/{nm}', m, n0, b0, zz0, n1, b1, zz1)
+        if typ == 'D':
+            slab('Kozijn', 'Kozijn_Antraciet', o0, o1, FR, FR + FD, z0 + h - 70, z0 + h)
+            slab('Kozijn_L', 'Kozijn_Antraciet', o0, o0 + 70, FR, FR + FD, z0, z0 + h - 70)
+            slab('Kozijn_R', 'Kozijn_Antraciet', o1 - 70, o1, FR, FR + FD, z0, z0 + h - 70)
+            slab('Voordeur', 'Voordeur_Hout', o0 + 70, o1 - 70, FR + 10, FR + 60, z0, z0 + h - 70)
+        else:
+            slab('Kozijn', 'Kozijn_Antraciet', o0, o1, FR, FR + FD, z0 + s, z0 + h)
+            slab('Glas', 'Glas', o0 + 60, o1 - 60, FR - 10, FR, z0 + s + 60, z0 + h - 60)
+            if o1 - o0 >= 1800:
+                m = (o0 + o1) / 2
+                slab('Stijl', 'Kozijn_Antraciet', m - 35, m + 35, FR - 30, FR - 10, z0 + s + 60, z0 + h - 60)
+            if s == 0 and z0 >= 2900 and typ in ('F', 'G', 'G16'):
+                # frans balkon: stalen hekwerk voor het raam
+                slab('Hekwerk', 'Staal_Antraciet', o0 + 60, o1 - 60, 30, 70, z0 + 950, z0 + 1000)
+    if cur < a1: piece(k, cur, a1, z0, z1)
+
+def iwall(path, mat, x0, y0, x1, y1, z0, z1, doors=(), dw=850, head=2300, leaf=True):
+    """Interior wall with door openings (centers along the long axis)."""
+    along = 'x' if (x1 - x0) >= (y1 - y0) else 'y'
+    a0, a1 = (x0, x1) if along == 'x' else (y0, y1)
+    t0, t1 = (y0, y1) if along == 'x' else (x0, x1)
+    def piece(k, b0, b1, zz0, zz1):
+        if along == 'x': box(f'{path}_{k}', mat, b0, t0, zz0, b1, t1, zz1)
+        else: box(f'{path}_{k}', mat, t0, b0, zz0, t1, b1, zz1)
+    cur = a0; k = 0
+    for c in sorted(doors):
+        o0, o1 = c - dw / 2, c + dw / 2
+        if o0 > cur: piece(k, cur, o0, z0, z1); k += 1
+        piece(k, o0, o1, z0 + head, z1); k += 1
+        cur = o1
+        if leaf:
+            mid0, mid1 = (t0 + t1) / 2 - 20, (t0 + t1) / 2 + 20
+            nm = path.split('/')[-1]
+            lp = f'Inrichting/Binnendeuren/Deur_{nm}_{k}'
+            if along == 'x': box(lp, 'Deur_Wit', o0 + 10, mid0, z0, o1 - 10, mid1, z0 + head - 10)
+            else: box(lp, 'Deur_Wit', mid0, o0 + 10, z0, mid1, o1 - 10, z0 + head - 10)
+    if cur < a1: piece(k, cur, a1, z0, z1)
+
+def rails(path, pts, z0, h=1000):
+    """Hekwerk along polyline pts at floor z0: top rail + posts."""
+    for i in range(len(pts) - 1):
+        (xa, ya), (xb, yb) = pts[i], pts[i + 1]
+        L = math.hypot(xb - xa, yb - ya)
+        if abs(ya - yb) < 1:
+            box(f'{path}/Leuning_{i}', 'Staal_Antraciet', xa, ya - 25, z0 + h - 50, xb, ya + 25, z0 + h)
+            box(f'{path}/Onderregel_{i}', 'Staal_Antraciet', xa, ya - 15, z0 + 80, xb, ya + 15, z0 + 120)
+        else:
+            box(f'{path}/Leuning_{i}', 'Staal_Antraciet', xa - 25, ya, z0 + h - 50, xa + 25, yb, z0 + h)
+            box(f'{path}/Onderregel_{i}', 'Staal_Antraciet', xa - 15, ya, z0 + 80, xa + 15, yb, z0 + 120)
+        n = max(1, int(L // 1500))
+        for j in range(n + 1):
+            t = j / n
+            x, y = xa + (xb - xa) * t, ya + (yb - ya) * t
+            box(f'{path}/Staander_{i}_{j}', 'Staal_Antraciet', x - 25, y - 25, z0, x + 25, y + 25, z0 + h)
+
+# ---------------- materials per volume ----------------
+MAT = {'E': 'MW_Rood', 'E2': 'Zink_Grijs', 'F': 'MW_Zand', 'D': 'MW_Aubergine', 'C': 'MW_Zand', 'B': 'MW_Oranjerood', 'A': 'MW_Rood', 'K': 'Beton_Kelder'}
+LV = {0: 'BG', 1: '1e', 2: '2e'}
+FH = 3000
+
+# ================= KELDER (-3000) =================
+zk = -3000
+for nm, x0, y0, x1, y1 in [('KW', 20635, 1691, 29760, 2041), ('KS', 29760, 1691, 30110, 10974), ('KE', 20635, 10624, 29760, 10974)]:
+    box(f'Casco/Gevel_Kelder/{nm}', 'Beton_Kelder', x0, y0, zk, x1, y1, -300)
+ext('Casco/Vloeren/Vloer_Kelder', 'Vloer_Beton', rect(16910, 1691, 30110, 10974), zk - 300, zk)
+# bergingen
+kn = 0
+w7 = (29760 - 20635 - 600) / 7
+for i in range(7):
+    x0 = 20635 + i * (w7 + 100); x1 = x0 + w7
+    kn += 1; room(f'K.{kn:02d}', 'berging', rect(x0, 2041, x1, 5600), zk)
+    if i < 6: iwall(f'Binnenwanden/Kelder_Z_{i}', 'Binnenwand', x1, 2041, x1 + 100, 5600, zk, -300, leaf=False)
+w6 = (29760 - 20635 - 500) / 6
+for i in range(6):
+    x0 = 20635 + i * (w6 + 100); x1 = x0 + w6
+    kn += 1; room(f'K.{kn:02d}', 'berging', rect(x0, 7000, x1, 10624), zk)
+    if i < 5: iwall(f'Binnenwanden/Kelder_N_{i}', 'Binnenwand', x1, 7000, x1 + 100, 10624, zk, -300, leaf=False)
+iwall('Binnenwanden/Kelder_Gang_Z', 'Binnenwand', 20635, 5600, 29760, 5700, zk, -300,
+      doors=[20635 + i * (w7 + 100) + w7 / 2 for i in range(7)], dw=800)
+iwall('Binnenwanden/Kelder_Gang_N', 'Binnenwand', 20635, 6900, 29760, 7000, zk, -300,
+      doors=[20635 + i * (w6 + 100) + w6 / 2 for i in range(6)], dw=800)
+room('K.20', 'gang', rect(20635, 5700, 29760, 6900), zk)
+
+# ================= KERN (trappenhuis + lift) =================
+CORE = (16910, 2691, 20510, 10973)
+def core_level(z, lvl, top):
+    tag = LV.get(lvl, 'Kelder')
+    zt = z + (2700 if top is None else top)
+    # trappenhuiswanden (party walls) - full height per level
+    box(f'Casco/Trappenhuis_Wanden/Wand_D_{tag}', 'KZS_Trappenhuis', 16785, 194 if lvl is not None else 2691, z, 17035, 10973, zt)
+    if lvl is None:
+        iwall(f'Casco/Trappenhuis_Wanden/Wand_B_{tag}', 'KZS_Trappenhuis', 20385, 2691, 20635, 10974, z, zt, doors=[6300], dw=1100, head=2300, leaf=False)
+    elif lvl == 2:
+        facade('Kern_Z', MAT['C'], 20385, 2691, 20635, 10973, z, zt, '+x', [('R', 6300)], tag)
+    else:
+        box(f'Casco/Trappenhuis_Wanden/Wand_B_{tag}', 'KZS_Trappenhuis', 20385, 1691, z, 20635, 10974, zt)
+    # liftschacht
+    iwall(f'Casco/Trappenhuis_Wanden/Lift_Z_{tag}', 'KZS_Trappenhuis', 17035, 7161, 19135, 7311, z, zt, doors=[18085], dw=1000, head=2300, leaf=False)
+    box(f'Casco/Trappenhuis_Wanden/Lift_N_{tag}', 'KZS_Trappenhuis', 17035, 9123, z, 19135, 9273, zt)
+    box(f'Casco/Trappenhuis_Wanden/Lift_O_{tag}', 'KZS_Trappenhuis', 18985, 7311, z, 19135, 9123, zt)
+    if lvl is None:
+        box('Casco/Gevel_Kelder/Kern_W', 'Beton_Kelder', 17035, 2691, z, 20385, 2941, zt)
+        box('Casco/Gevel_Kelder/Kern_O', 'Beton_Kelder', 17035, 10723, z, 20385, 10973, zt)
+        iwall('Binnenwanden/Kelder_Techniek', 'Binnenwand', 17035, 9273, 19135, 9373, z, zt, doors=[18600], dw=900)
+        room('K.30', 'techniek', rect(17035, 9373, 19135, 10723), z)
+    else:
+        mat = MAT['C']
+        ops_w = [('P', 18085)] + ([('D', 19760)] if lvl == 0 else [('R', 19760)])
+        facade('Kern_W', mat, 17035, 2691, 20385, 2941, z, zt, '-y', ops_w, tag)
+        facade('Kern_O', mat, 17035, 10723, 20385, 10973, z, zt, '+y', [('D', 18100), ('R', 19760)], tag)
+    nr = {None: 'K', 0: '0', 1: '1', 2: '2'}[lvl]
+    if lvl is None:
+        tp = [(17035, 2941), (20385, 2941), (20385, 10723), (19135, 10723), (19135, 7161), (17035, 7161)]
+    else:
+        tp = [(17035, 2941), (20385, 2941), (20385, 10723), (17035, 10723), (17035, 9273), (19135, 9273), (19135, 7161), (17035, 7161)]
+    room(f'{nr}.T', 'trappenhuis', tp, z)
+    room(f'{nr}.L', 'lift', rect(17185, 7311, 18985, 9123), z)
+
+def flight(path, y0, d, n, z0, r, x0, x1):
+    """n treads of 240 starting at Y=y0 (floor of the flight at z0) going in direction d (+1/-1)."""
+    pts = [(y0, z0)]
+    for k in range(1, n + 1):
+        pts += [(y0 + d * 240 * (k - 1), z0 + k * r), (y0 + d * 240 * k, z0 + k * r)]
+    ye = y0 + d * 240 * n
+    pts += [(ye, z0 + n * r - 250), (y0 + d * 300, z0)]
+    prof(path, 'Trap_Beton', 'x', pts, x0, x1)
+
+def stair(z, tag):
+    r = 3000 / 17
+    base = f'Trappenhuis/Trap_{tag}'
+    flight(f'{base}/Trap_Arm1', 5961, -1, 8, z, r, 18135, 19135)
+    box(f'{base}/Trap_Bordes', 'Trap_Beton', 17035, 2941, z + 9 * r - 200, 19135, 4041, z + 9 * r)
+    flight(f'{base}/Trap_Arm2', 4041, +1, 7, z + 9 * r, r, 17035, 18035)
+
+# ================= VLOEREN =================
+def core_slab(z, tag):
+    zz = z
+    ext(f'Casco/Vloeren/Vloer_{tag}_Kern_Gang', 'Vloer_Beton', rect(19135, 2691, 20510, 10973), zz - 300, zz)
+    ext(f'Casco/Vloeren/Vloer_{tag}_Kern_Bordes', 'Vloer_Beton',
+        [(17035, 5721), (18035, 5721), (18035, 5961), (19135, 5961), (19135, 7161), (16910, 7161), (16910, 5721)], zz - 300, zz)
+    ext(f'Casco/Vloeren/Vloer_{tag}_Kern_Hal', 'Vloer_Beton', rect(16910, 9273, 19135, 10973), zz - 300, zz)
+
+E_POLY = [(2795, 0), (10000, 0), (10000, 8300), (8500, 8300), (8500, 10973), (10000, 10973), (10000, 8300)]
+E_FOOT = [(2795, 0), (10000, 0), (10000, 10973), (8500, 10973), (8500, 8300), (0, 8300), (0, 2795)]
+E2_FOOT = [(2920, 378), (6935, 378), (6935, 1959), (10000, 1959), (10000, 10973), (8500, 10973), (8500, 8300), (300, 8300), (300, 2997)]
+F_FOOT = rect(0, 8300, 8500, 17612)
+D_FOOT = rect(10000, 194, 16910, 10973)
+B_FOOT = rect(20510, 1691, 25310, 10974)
+A_FOOT = rect(25310, 1691, 30110, 12626)
+
+def slabs(lvl):
+    z = lvl * FH; tag = 'BG' if lvl == 0 else LV[lvl]
+    for nm, poly in [('E', E_FOOT), ('F', F_FOOT), ('D', D_FOOT)]:
+        ext(f'Casco/Vloeren/Vloer_{tag}_{nm}', 'Vloer_Beton', poly, z - 300, z)
+    if lvl < 2:
+        for nm, poly in [('B', B_FOOT), ('A', A_FOOT)]:
+            ext(f'Casco/Vloeren/Vloer_{tag}_{nm}', 'Vloer_Beton', poly, z - 300, z)
+    if lvl == 0:
+        ext('Casco/Vloeren/Vloer_BG_Kern', 'Vloer_Beton', [(19135, 2691), (20510, 2691), (20510, 10973), (16910, 10973), (16910, 9273), (19135, 9273), (19135, 7161), (16910, 7161), (16910, 5721), (18035, 5721), (18035, 5961), (19135, 5961)], -300, 0)
+    else:
+        core_slab(z, tag)
+    if lvl >= 1:
+        # galerij
+        x1 = 25310 if lvl == 1 else 16910
+        ext(f'Casco/Vloeren/Vloer_{tag}_Galerij', 'Vloer_Beton', rect(8500, 10973, x1, 12373), z - 250, z)
+        rails(f'Hekwerken/Galerij_{tag}', [(8500, 12348), (x1 - 25, 12348)] + ([(x1 - 25, 10973)] if lvl == 2 else []), z)
+        room(f'{lvl}.G', 'galerij', rect(8500, 10973, x1, 12373), z)
+
+# ================= WONINGEN =================
+apps = {}  # nr -> list
+def app_rooms(nr, z, rooms):
+    for i, (name, poly) in enumerate(rooms):
+        room(f'{nr:02d}.{i + 1}', name, poly, z)
+
+def sanitair(base, items, z):
+    for kind, x0, y0, x1, y1 in items:
+        if kind == 'douche':
+            box(f'{base}/Sanitair/Douchebak', 'Sanitair_Wit', x0, y0, z, x1, y1, z + 40)
+        elif kind == 'wastafel':
+            box(f'{base}/Sanitair/Wastafel', 'Sanitair_Wit', x0, y0, z + 780, x1, y1, z + 900)
+        elif kind == 'toilet':
+            box(f'{base}/Sanitair/Toiletpot', 'Sanitair_Wit', x0, y0, z, x1, y1, z + 400)
+        elif kind == 'fontein':
+            box(f'{base}/Sanitair/Fontein', 'Sanitair_Wit', x0, y0, z + 750, x1, y1, z + 850)
+
+def kitchen(base, x0, y0, x1, y1, z):
+    box(f'{base}/Keuken/Onderkasten', 'Keuken_Wit', x0, y0, z, x1, y1, z + 900)
+
+def walls_A(z, zt, tag, nr):
+    b = f'Woning_{nr:02d}'
+    iwall(f'Binnenwanden/{b}/A1', 'Binnenwand', 25435, 6941, 29760, 7041, z, zt, doors=[26125])
+    iwall(f'Binnenwanden/{b}/A2', 'Binnenwand', 26860, 7041, 26960, 12276, z, zt, doors=[7800, 10050])
+    iwall(f'Binnenwanden/{b}/A3', 'Binnenwand', 26960, 9041, 29760, 9141, z, zt)
+    app_rooms(nr, z, [('woonkamer/keuken', rect(25435, 2041, 29760, 6941)),
+                      ('hal', [(25435, 7041), (26860, 7041), (26860, 12276), (25660, 12276), (25660, 10974), (25435, 10974)]),
+                      ('badkamer', rect(26960, 7041, 29760, 9041)),
+                      ('slaapkamer', rect(26960, 9141, 29760, 12276))])
+    sanitair(f'Inrichting/{b}', [('douche', 28860, 8141, 29760, 9041), ('wastafel', 27100, 7041, 27700, 7491), ('toilet', 28100, 7041, 28480, 7641)], z)
+    kitchen(f'Inrichting/{b}', 27200, 6341, 29500, 6941, z)
+
+def walls_B(z, zt, tag, nr):
+    b = f'Woning_{nr:02d}'
+    iwall(f'Binnenwanden/{b}/B1', 'Binnenwand', 20635, 6041, 25185, 6141, z, zt, doors=[21460])
+    iwall(f'Binnenwanden/{b}/B2', 'Binnenwand', 22285, 6141, 22385, 10624, z, zt, doors=[6800, 9000])
+    iwall(f'Binnenwanden/{b}/B3', 'Binnenwand', 22385, 7391, 25185, 7491, z, zt)
+    app_rooms(nr, z, [('woonkamer/keuken', rect(20635, 2041, 25185, 6041)),
+                      ('hal', rect(20635, 6141, 22285, 10624)),
+                      ('badkamer', rect(22385, 6141, 25185, 7391)),
+                      ('slaapkamer', rect(22385, 7491, 25185, 10624))])
+    sanitair(f'Inrichting/{b}', [('douche', 24285, 6491, 25185, 7391), ('wastafel', 22600, 6141, 23200, 6591), ('toilet', 23500, 6141, 23880, 6741)], z)
+    kitchen(f'Inrichting/{b}', 22800, 5441, 25000, 6041, z)
+
+def walls_D(z, zt, tag, nr):
+    b = f'Woning_{nr:02d}'
+    iwall(f'Binnenwanden/{b}/D1', 'Binnenwand', 10125, 5050, 16785, 5150, z, zt, doors=[13700])
+    iwall(f'Binnenwanden/{b}/D2', 'Binnenwand', 13005, 5150, 13105, 10623, z, zt, doors=[6000, 8500])
+    iwall(f'Binnenwanden/{b}/D3', 'Binnenwand', 10125, 7200, 13005, 7300, z, zt)
+    iwall(f'Binnenwanden/{b}/D4', 'Binnenwand', 14505, 5150, 14605, 10623, z, zt, doors=[5800, 7050, 8900])
+    iwall(f'Binnenwanden/{b}/D5', 'Binnenwand', 15605, 5150, 15705, 6450, z, zt)
+    iwall(f'Binnenwanden/{b}/D6', 'Binnenwand', 14605, 6450, 15705, 6550, z, zt)
+    iwall(f'Binnenwanden/{b}/D7', 'Binnenwand', 14605, 7550, 16785, 7650, z, zt)
+    app_rooms(nr, z, [('woonkamer/keuken', [(10125, 544), (13105, 544), (13105, 2270), (16785, 2270), (16785, 5050), (10125, 5050)]),
+                      ('hal', rect(13105, 5150, 14505, 10623)),
+                      ('badkamer', rect(10125, 5150, 13005, 7200)),
+                      ('slaapkamer', rect(10125, 7300, 13005, 10623)),
+                      ('toilet', rect(14605, 5150, 15605, 6450)),
+                      ('berging', [(14605, 6550), (15705, 6550), (15705, 5150), (16785, 5150), (16785, 7550), (14605, 7550)]),
+                      ('slaapkamer', rect(14605, 7650, 16785, 10623)),
+                      ('loggia', rect(13455, 194, 16336, 1920))])
+    sanitair(f'Inrichting/{b}', [('douche', 10125, 6300, 11025, 7200), ('wastafel', 11300, 5150, 11900, 5600), ('toilet', 15005, 5610, 15605, 5990)], z)
+    kitchen(f'Inrichting/{b}', 14300, 4450, 16700, 5050, z)
+
+def walls_E(z, zt, tag, nr, top=False):
+    b = f'Woning_{nr:02d}'
+    ys = 2309 if top else 2270
+    xw = 650 if top else 350
+    iwall(f'Binnenwanden/{b}/E1', 'Binnenwand', xw, 5250, 9875, 5350, z, zt, doors=[4000])
+    iwall(f'Binnenwanden/{b}/E2', 'Binnenwand', 3400, 5350, 3500, 8175, z, zt, doors=[7600])
+    iwall(f'Binnenwanden/{b}/E3', 'Binnenwand', 4500, 6975, 9875, 7075, z, zt, doors=[5075, 6125, 7400])
+    iwall(f'Binnenwanden/{b}/E4', 'Binnenwand', 4500, 5350, 4600, 6975, z, zt)
+    iwall(f'Binnenwanden/{b}/E5', 'Binnenwand', 5550, 5350, 5650, 6975, z, zt)
+    iwall(f'Binnenwanden/{b}/E6', 'Binnenwand', 6585, ys, 6685, 6975, z, zt, doors=[4700])
+    if top:
+        wk = [(xw, 3142), (xw, 5250), (6585, 5250), (6585, 728), (3064, 728)]
+    else:
+        wk = [(350, 2940), (350, 5250), (6585, 5250), (6585, 350), (2940, 350)]
+    rooms = [('woonkamer/keuken', wk),
+             ('slaapkamer', rect(6685, ys, 9875, 5250)),
+             ('slaapkamer', rect(xw, 5350, 3400, 8175)),
+             ('hal', [(3500, 5350), (4500, 5350), (4500, 7075), (9875, 7075), (9875, 10623), (8500, 10623), (8500, 8175), (3500, 8175)]),
+             ('toilet', rect(4600, 5350, 5550, 6975)),
+             ('berging', rect(5650, 5350, 6585, 6975)),
+             ('badkamer', rect(6685, 5350, 9875, 6975))]
+    rooms.append(('dakterras', rect(6935, 378, 9875, 1959)) if top else ('loggia', rect(6935, 0, 9435, 1920)))
+    app_rooms(nr, z, rooms)
+    sanitair(f'Inrichting/{b}', [('douche', 8975, 6075, 9875, 6975), ('wastafel', 7300, 5350, 7900, 5800), ('toilet', 4885, 5350, 5265, 5950), ('fontein', 4600, 6500, 4850, 6850)], z)
+    kitchen(f'Inrichting/{b}', 4700, 4650, 6400, 5250, z)
+
+def walls_F(z, zt, tag, nr):
+    b = f'Woning_{nr:02d}'
+    iwall(f'Binnenwanden/{b}/F1', 'Binnenwand', 4800, 8425, 4900, 15400, z, zt, doors=[11025, 12100])
+    iwall(f'Binnenwanden/{b}/F2', 'Binnenwand', 350, 11500, 4800, 11600, z, zt)
+    iwall(f'Binnenwanden/{b}/F3', 'Binnenwand', 6950, 8425, 7050, 10400, z, zt)
+    iwall(f'Binnenwanden/{b}/F4', 'Binnenwand', 4900, 10400, 8150, 10500, z, zt, doors=[5800, 7600])
+    iwall(f'Binnenwanden/{b}/F5', 'Binnenwand', 4900, 12600, 8150, 12700, z, zt, doors=[5600])
+    iwall(f'Binnenwanden/{b}/F6', 'Binnenwand', 4900, 15300, 8150, 15400, z, zt)
+    app_rooms(nr, z, [('slaapkamer', rect(350, 8425, 4800, 11500)),
+                      ('woonkamer/keuken', [(350, 11600), (4800, 11600), (4800, 15400), (8150, 15400), (8150, 17262), (350, 17262)]),
+                      ('badkamer', rect(4900, 8425, 6950, 10400)),
+                      ('toilet', rect(7050, 8425, 8150, 10400)),
+                      ('hal', rect(4900, 10500, 8150, 12600)),
+                      ('slaapkamer', rect(4900, 12700, 8150, 15300))])
+    sanitair(f'Inrichting/{b}', [('douche', 4900, 8425, 5800, 9325), ('wastafel', 6100, 8425, 6700, 8875), ('toilet', 7410, 8425, 7790, 9025), ('fontein', 7900, 9600, 8150, 9950)], z)
+    kitchen(f'Inrichting/{b}', 5200, 15400, 8000, 16000, z)
+
+def party(z, zt, tag, lvl):
+    box(f'Binnenwanden/WSW_{tag}/D_E', 'Woningscheidend', 9875, 194 if lvl < 2 else 1959, z, 10125, 10973, z + (3000 if lvl == 2 else 2700))
+    box(f'Binnenwanden/WSW_{tag}/E_F', 'Woningscheidend', 350, 8175, z, 8150, 8425, zt)
+    box(f'Binnenwanden/WSW_{tag}/F_Ehal', 'Woningscheidend', 8150, 8175, z, 8500, 10973, zt)
+    if lvl < 2:
+        box(f'Binnenwanden/WSW_{tag}/B_A', 'Woningscheidend', 25185, 1691, z, 25435, 10974, zt)
+
+# ---------------- per level ----------------
+nr_by = {0: {'F': 1, 'E': 2, 'D': 3, 'B': 4, 'A': 5}, 1: {'F': 6, 'E': 7, 'D': 8, 'B': 9, 'A': 10}, 2: {'F': 11, 'E': 12, 'D': 13}}
+for lvl in (0, 1, 2):
+    z = lvl * FH; tag = LV[lvl]
+    zt = z + 2700
+    slabs(lvl)
+    party(z, z + 2700, tag, lvl)
+    n = nr_by[lvl]
+    # ---- E ----
+    if lvl < 2:
+        m = MAT['E']
+        facade('E_W', m, 2795, 0, 6585, 350, z, zt, '-y', [('F', 3800), ('F', 5600)], tag)
+        facade('E_LoggiaW', m, 6585, 0, 6935, 2270, z, zt, '+x', [], tag)
+        facade('E_LoggiaA', m, 6935, 1920, 9435, 2270, z, zt, '-y', [('F', 8185)], tag)
+        facade('E_LoggiaO', m, 9435, 0, 10000, 2270, z, zt, '-x', [], tag)
+        facade('E_N', m, 0, 2795, 350, 8300, z, zt, '-x', [('F', 4000), ('R', 6800)], tag)
+        facade('E_Hal', m, 8500, 10623, 9875, 10973, z, zt, '+y', [('D', 9187)], tag)
+        # afschuining
+        L = 2795 * math.sqrt(2)
+        rbox(f'Casco/Gevel_E_Hoek/{tag}/Deel_0', m, (0, 2795), -45, 0, L / 2 - 550, 0, 350, z, zt)
+        rbox(f'Casco/Gevel_E_Hoek/{tag}/Deel_1', m, (0, 2795), -45, L / 2 + 550, L, 0, 350, z, zt)
+        rbox(f'Casco/Gevel_E_Hoek/{tag}/Deel_2', m, (0, 2795), -45, L / 2 - 550, L / 2 + 550, 0, 350, z + 2500, zt)
+        rbox(f'Kozijnen/E_Hoek_{tag}/Kozijn', 'Kozijn_Antraciet', (0, 2795), -45, L / 2 - 550, L / 2 + 550, FR, FR + FD, z, z + 2500)
+        rbox(f'Kozijnen/E_Hoek_{tag}/Glas', 'Glas', (0, 2795), -45, L / 2 - 490, L / 2 + 490, FR - 10, FR, z + 60, z + 2440)
+        if lvl == 1:
+            rbox(f'Kozijnen/E_Hoek_{tag}/Hekwerk', 'Staal_Antraciet', (0, 2795), -45, L / 2 - 490, L / 2 + 490, 30, 70, z + 950, z + 1000)
+            rails(f'Hekwerken/Loggia_E_{tag}', [(6935, 25), (9435, 25)], z)
+        walls_E(z, zt, tag, n['E'])
+    else:
+        m = MAT['E2']
+        facade('E2_W', m, 2920, 378, 6585, 728, z, zt, '-y', [('F', 3900), ('F', 5600)], tag)
+        facade('E2_Terug', m, 6585, 378, 6935, 2309, z, zt, '+x', [], tag)
+        facade('E2_Terras', m, 6935, 1959, 9875, 2309, z, zt, '-y', [('F', 8400)], tag)
+        facade('E2_N', m, 300, 2997, 650, 8175, z, zt, '-x', [('F', 4100), ('R', 6800)], tag)
+        facade('E2_Hal', m, 8500, 10623, 9875, 10973, z, zt, '+y', [('D', 9187)], tag)
+        L = 2620 * math.sqrt(2)
+        o = (300, 2997)
+        rbox(f'Casco/Gevel_E2_Hoek/{tag}/Deel_0', m, o, -45, 0, L / 2 - 550, 0, 350, z, zt)
+        rbox(f'Casco/Gevel_E2_Hoek/{tag}/Deel_1', m, o, -45, L / 2 + 550, L, 0, 350, z, zt)
+        rbox(f'Casco/Gevel_E2_Hoek/{tag}/Deel_2', m, o, -45, L / 2 - 550, L / 2 + 550, 0, 350, z + 2500, zt)
+        rbox(f'Kozijnen/E2_Hoek/Kozijn', 'Kozijn_Antraciet', o, -45, L / 2 - 550, L / 2 + 550, FR, FR + FD, z, z + 2500)
+        rbox(f'Kozijnen/E2_Hoek/Glas', 'Glas', o, -45, L / 2 - 490, L / 2 + 490, FR - 10, FR, z + 60, z + 2440)
+        walls_E(z, zt, tag, n['E'], top=True)
+        # dakterras + borstwering op 1e-verdieping-dak van E
+        rails('Hekwerken/Dakterras_E', [(6935, 175), (9875, 175)], z)
+        mE = MAT['E']
+        box('Casco/Gevel_E_Dakrand/W', mE, 2795, 0, z, 10000, 350, z + 300)
+        box('Casco/Gevel_E_Dakrand/N', mE, 0, 2795, z, 350, 8300, z + 300)
+        rbox('Casco/Gevel_E_Dakrand/Hoek', mE, (0, 2795), -45, 0, 2795 * math.sqrt(2), 0, 350, z, z + 300)
+        # dak E2 + strook + plat deel F
+        ext('Dak/Plat_E/Dakvlak_E2', 'Dak_Plat', E2_FOOT, z + 2700, z + 3000)
+        ext('Dak/Plat_F/Dakvlak_F_plat', 'Dak_Plat', rect(0, 8300, 8500, 11351), z + 2700, z + 3000)
+        for nm, x0, y0, x1, y1 in [('W', 2920, 378, 6935, 578), ('N', 300, 2997, 500, 8300), ('F_N', 0, 8300, 200, 11351)]:
+            box(f'Casco/Gevel_E2/Dakrand/{nm}', m if nm != 'F_N' else MAT['F'], x0, y0, z + 3000, x1, y1, z + 3200)
+    # ---- F ----
+    m = MAT['F']
+    ztF = zt
+    facade('F_N', m, 0, 8300, 350, 17262, z, ztF, '-x', [('R', 9960), ('F', 13300), ('F', 15800)], tag)
+    facade('F_O', m, 0, 17262, 8500, 17612, z, ztF, '+y', [('G', 2575), ('F', 6500)], tag)
+    facade('F_Z', m, 8150, 10973, 8500, 17262, z, ztF, '+x', [('D', 11700), ('R', 14000), ('F', 16330)], tag)
+    walls_F(z, ztF, tag, n['F'])
+    # ---- D ----
+    m = MAT['D']
+    ztD = z + (3000 if lvl == 2 else 2700)
+    facade('D_W', m, 10000, 194, 13105, 544, z, ztD, '-y', [('G16', 11550)], tag)
+    facade('D_LoggiaW', m, 13105, 194, 13455, 2270, z, ztD, '+x', [], tag)
+    facade('D_LoggiaA', m, 13455, 1920, 16336, 2270, z, ztD, '-y', [('G', 14900)], tag)
+    facade('D_LoggiaO', m, 16336, 194, 16785, 2270, z, ztD, '-x', [], tag)
+    facade('D_O', m, 10125, 10623, 16785, 10973, z, ztD, '+y', [('R', 11565), ('D', 13800), ('R', 15700)], tag)
+    if lvl >= 1:
+        rails(f'Hekwerken/Loggia_D_{tag}', [(13455, 25), (16336, 25)], z)
+    if lvl == 2:
+        box('Casco/Gevel_D_LoggiaBand/2e', m, 13455, 194, z + 2700, 16336, 544, z + 3000)
+    walls_D(z, ztD, tag, n['D'])
+    # ---- kern ----
+    core_level(z, lvl, 2700)
+    # ---- B, A ----
+    if lvl < 2:
+        m = MAT['B']
+        facade('B_W', m, 20635, 1691, 25185, 2041, z, zt, '-y', [('F', 21700), ('F', 24100)], tag)
+        facade('B_O', m, 20635, 10624, 25185, 10974, z, zt, '+y', [('D', 21460), ('R', 23785)], tag)
+        walls_B(z, zt, tag, n['B'])
+        m = MAT['A']
+        facade('A_W', m, 25435, 1691, 29760, 2041, z, zt, '-y', [('F', 26500), ('F', 28700)], tag)
+        facade('A_Z', m, 29760, 1691, 30110, 12626, z, zt, '+x', [('F', 4500), ('K', 8040), ('R', 10700)], tag)
+        facade('A_O', m, 25310, 12276, 29760, 12626, z, zt, '+y', [('K', 26260), ('R', 28360)], tag)
+        facade('A_N', m, 25310, 10974, 25660, 12276, z, zt, '-x', [('D', 11625)], tag)
+        walls_A(z, zt, tag, n['A'])
+
+# kelder trap + kern
+core_level(-3000, None, 2700)
+for z, tag in [(-3000, 'Kelder'), (0, 'BG'), (3000, '1e')]:
+    stair(z, tag)
+core_slab(6000, '2e')
+
+# ---------------- daken ----------------
+# A/B plat dak op 6000
+for nm, poly, mat in [('B', B_FOOT, MAT['B']), ('A', A_FOOT, MAT['A'])]:
+    ext(f'Dak/Plat_{nm}/Dakvlak_{nm}', 'Dak_Plat', poly, 5700, 6000)
+for nm, x0, y0, x1, y1, m in [('B_W', 20510, 1691, 25310, 1891, MAT['B']), ('B_O', 20510, 10774, 25310, 10974, MAT['B']),
+                              ('A_W', 25310, 1691, 30110, 1891, MAT['A']), ('A_Z', 29910, 1691, 30110, 12626, MAT['A']),
+                              ('A_O', 25310, 12426, 30110, 12626, MAT['A']), ('A_N', 25310, 10974, 25510, 12626, MAT['A'])]:
+    box(f'Casco/Gevel_Dakrand/{nm}', m, x0, y0, 6000, x1, y1, 6300)
+# kern
+ext('Dak/Plat_Kern/Dakvlak_Kern', 'Dak_Plat', rect(16910, 2691, 20510, 10973), 8700, 9000)
+for nm, x0, y0, x1, y1 in [('W', 16910, 2691, 20510, 2891), ('O', 16910, 10773, 20510, 10973), ('Z', 20310, 2691, 20510, 10973)]:
+    box(f'Casco/Gevel_Kern_Dakrand/{nm}', MAT['C'], x0, y0, 9000, x1, y1, 9200)
+# kern boven 2e verdieping (8700..9000 rondom = deel gevel) is meegenomen in dakvlak
+# D zadeldak (nok evenwijdig aan Y): eaves 9300 bij X 10000/16910, nok 10950 bij X 13455
+prof('Dak/Kap_D/Dakvlak_N', 'Dakpan_Antraciet', 'y', [(10000, 9000), (13455, 10650), (13455, 10950), (10000, 9300)], 194, 10973)
+prof('Dak/Kap_D/Dakvlak_Z', 'Dakpan_Antraciet', 'y', [(13455, 10650), (16910, 9000), (16910, 9300), (13455, 10950)], 194, 10973)
+prof('Casco/Gevel_D_Top/W', MAT['D'], 'y', [(10000, 9000), (16910, 9000), (13455, 10650)], 194, 544)
+prof('Casco/Gevel_D_Top/O', MAT['D'], 'y', [(10000, 9000), (16910, 9000), (13455, 10650)], 10623, 10973)
+# F zadeldak (nok evenwijdig aan X): eaves 9000 bij Y 11351/17612, nok 10500 bij Y 14481
+prof('Dak/Kap_F/Dakvlak_W', 'Dakpan_Antraciet', 'x', [(11351, 8700), (14481, 10200), (14481, 10500), (11351, 9000)], 0, 8500)
+prof('Dak/Kap_F/Dakvlak_O', 'Dakpan_Antraciet', 'x', [(14481, 10200), (17612, 8700), (17612, 9000), (14481, 10500)], 0, 8500)
+prof('Casco/Gevel_F_Top/N', MAT['F'], 'x', [(11351, 8700), (17612, 8700), (14481, 10200)], 0, 350)
+prof('Casco/Gevel_F_Top/Z', MAT['F'], 'x', [(11351, 8700), (17612, 8700), (14481, 10200)], 8150, 8500)
+
+json.dump(P, open(sys.argv[1], 'w'))
+from collections import Counter
+print(len(P), Counter(p['t'] for p in P), len(json.dumps(P)))

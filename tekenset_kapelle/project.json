@@ -1,39 +1,298 @@
 {
-  "export": "data/model_export.txt",
-  "output": "output",
-  "prefix": "KPL_AP_00.01",
-  "project": "Nieuwbouw 13 appartementen Kerkplein 65 Kapelle",
-  "plaats": "Kapelle",
-  "onderdeelPrefix": "",
-  "fase": "voorlopig ontwerp",
-  "fasecode": "VO",
-  "opdrachtgever": "-",
-  "werknummer": "-",
-  "getekend": "KD",
-  "gecontroleerd": "-",
-  "datum": "auto",
-  "wijziging": "-",
-  "status": "CONCEPT",
-  "logoSvg": null,
-  "bureau": { "adres1": "Stationspark 7", "adres2": "4462 DZ Goes", "tel": "T 088 446 2000", "mail": "E info@archikon.nl", "web": "ARCHIKON.NL" },
-  "plancut": 1500,
-  "grids": { "x": [0, 10000, 16910, 20510, 25310, 30110], "y": [0, 10973, 17612] },
-  "levels": [
-    { "key": "planK", "name": "-1 kelder", "z": -3000 },
-    { "key": "plan0", "name": "00 begane grond", "z": 0 },
-    { "key": "plan1", "name": "01 eerste verdieping", "z": 3000 },
-    { "key": "plan2", "name": "02 tweede verdieping", "z": 6000 }
+ "export": "data/model_export.txt",
+ "output": "output",
+ "prefix": "KPL_AP_00.01",
+ "project": "Nieuwbouw 13 appartementen Kerkplein 65 Kapelle",
+ "plaats": "Kapelle",
+ "onderdeelPrefix": "",
+ "fase": "voorlopig ontwerp",
+ "fasecode": "VO",
+ "opdrachtgever": "-",
+ "werknummer": "-",
+ "getekend": "KD",
+ "gecontroleerd": "-",
+ "datum": "auto",
+ "wijziging": "-",
+ "status": "CONCEPT",
+ "logoSvg": null,
+ "bureau": {
+  "adres1": "Stationspark 7",
+  "adres2": "4462 DZ Goes",
+  "tel": "T 088 446 2000",
+  "mail": "E info@archikon.nl",
+  "web": "ARCHIKON.NL"
+ },
+ "plancut": 1500,
+ "grids": {
+  "x": [
+   0,
+   10000,
+   16910,
+   20510,
+   25310,
+   30110
   ],
-  "sections": [
-    { "name": "A-A", "axis": "y", "at": 6200, "look": "+" },
-    { "name": "B-B", "axis": "x", "at": 18600, "look": "-" },
-    { "name": "C-C", "axis": "x", "at": 4200, "look": "+" }
-  ],
-  "sheets": [
-    { "nr": "01-00", "onderdeel": "Plattegronden kelder en begane grond", "rows": [["planK"], ["plan0"]] },
-    { "nr": "01-01", "onderdeel": "Plattegronden eerste en tweede verdieping", "rows": [["plan1"], ["plan2"]] },
-    { "nr": "01-02", "onderdeel": "Dakaanzicht", "rows": [["dak"]] },
-    { "nr": "02-00", "onderdeel": "Gevelaanzichten", "rows": [["front", "west"], ["back", "east"]] },
-    { "nr": "03-00", "onderdeel": "Doorsneden", "rows": [["sec0"], ["sec1", "sec2"]] }
+  "y": [
+   0,
+   10973,
+   17612
   ]
+ },
+ "levels": [
+  {
+   "key": "planK",
+   "name": "-1 kelder",
+   "z": -3000
+  },
+  {
+   "key": "plan0",
+   "name": "00 begane grond",
+   "z": 0
+  },
+  {
+   "key": "plan1",
+   "name": "01 eerste verdieping",
+   "z": 3000
+  },
+  {
+   "key": "plan2",
+   "name": "02 tweede verdieping",
+   "z": 6000
+  }
+ ],
+ "sections": [
+  {
+   "name": "A-A",
+   "axis": "y",
+   "at": 6200,
+   "look": "+"
+  },
+  {
+   "name": "B-B",
+   "axis": "x",
+   "at": 18600,
+   "look": "-"
+  },
+  {
+   "name": "C-C",
+   "axis": "x",
+   "at": 4200,
+   "look": "+"
+  }
+ ],
+ "sheets": [
+  {
+   "nr": "01-00",
+   "onderdeel": "Plattegronden kelder en begane grond",
+   "rows": [
+    [
+     "planK"
+    ],
+    [
+     "plan0"
+    ]
+   ]
+  },
+  {
+   "nr": "01-01",
+   "onderdeel": "Plattegronden eerste en tweede verdieping",
+   "rows": [
+    [
+     "plan1"
+    ],
+    [
+     "plan2"
+    ]
+   ]
+  },
+  {
+   "nr": "01-02",
+   "onderdeel": "Dakaanzicht",
+   "rows": [
+    [
+     "dak"
+    ]
+   ]
+  },
+  {
+   "nr": "02-00",
+   "onderdeel": "Gevelaanzichten straat en hof",
+   "rows": [
+    [
+     "front"
+    ],
+    [
+     "back"
+    ]
+   ]
+  },
+  {
+   "nr": "02-01",
+   "onderdeel": "Gevelaanzichten zijgevels",
+   "rows": [
+    [
+     "west"
+    ],
+    [
+     "east"
+    ]
+   ]
+  },
+  {
+   "nr": "03-00",
+   "onderdeel": "Doorsneden",
+   "rows": [
+    [
+     "sec0"
+    ],
+    [
+     "sec1",
+     "sec2"
+    ]
+   ]
+  }
+ ],
+ "ruimteStijl": "nummer",
+ "ruimtestaat": "woningen",
+ "ruimtestaatNoot": "nummer 07.4 = woning 07, ruimte 4",
+ "noordHoek": -108,
+ "binnenmaten": false,
+ "gevelmaten": false,
+ "kapMaatBuiten": true,
+ "wandmaatY": {
+  "plan0": [
+   {
+    "op": 5000
+   },
+   {
+    "op": 14000
+   }
+  ],
+  "plan1": [
+   {
+    "op": 5000
+   },
+   {
+    "op": 14000
+   }
+  ],
+  "plan2": [
+   {
+    "op": 5000
+   },
+   {
+    "op": 14000
+   }
+  ],
+  "planK": [
+   {
+    "op": 4000
+   }
+  ]
+ },
+ "wandmaatX": {
+  "plan0": [
+   {
+    "op": 4500
+   },
+   {
+    "op": 27500
+   }
+  ],
+  "plan1": [
+   {
+    "op": 4500
+   },
+   {
+    "op": 27500
+   }
+  ],
+  "plan2": [
+   {
+    "op": 4500
+   }
+  ]
+ },
+ "gevelMaterialen": {
+  "MW_Rood": {
+   "label": "gevelmetselwerk wildverband, rood",
+   "textuur": "wildverband"
+  },
+  "MW_Rood_Staand": {
+   "label": "metselwerk staand verband, rood",
+   "textuur": "staand"
+  },
+  "MW_Rood_Plint": {
+   "label": "plint metselwerk, donker rood",
+   "textuur": "wildverband"
+  },
+  "MW_Aubergine": {
+   "label": "gevelmetselwerk wildverband, aubergine",
+   "textuur": "wildverband"
+  },
+  "MW_Aubergine_Staand": {
+   "label": "metselwerk staand verband, aubergine",
+   "textuur": "staand"
+  },
+  "MW_Aubergine_Plint": {
+   "label": "plint metselwerk, donker aubergine",
+   "textuur": "wildverband"
+  },
+  "MW_Oranjerood": {
+   "label": "gevelmetselwerk wildverband, oranjerood",
+   "textuur": "wildverband"
+  },
+  "MW_Oranjerood_Staand": {
+   "label": "metselwerk staand verband, oranjerood",
+   "textuur": "staand"
+  },
+  "MW_Oranjerood_Plint": {
+   "label": "plint metselwerk, donker oranjerood",
+   "textuur": "wildverband"
+  },
+  "MW_Zand": {
+   "label": "gevelmetselwerk wildverband, zandkleur",
+   "textuur": "wildverband"
+  },
+  "MW_Zand_Staand": {
+   "label": "metselwerk staand verband, zandkleur",
+   "textuur": "staand"
+  },
+  "MW_Zand_Plint": {
+   "label": "plint metselwerk, donker zandkleur",
+   "textuur": "wildverband"
+  },
+  "Zink_Grijs": {
+   "label": "zink, grijs (teruggelegde bouwlaag)",
+   "textuur": "zink"
+  },
+  "Dakpan_Antraciet": {
+   "label": "dakpannen, antraciet",
+   "textuur": "pannen"
+  },
+  "Dak_Plat": {
+   "label": null,
+   "textuur": "zink"
+  },
+  "Kozijn_Antraciet": {
+   "label": "kozijnen, antraciet",
+   "textuur": "kozijn"
+  },
+  "Glas": {
+   "label": "beglazing",
+   "textuur": "glas"
+  },
+  "Voordeur_Hout": {
+   "label": "voordeur, hout",
+   "textuur": "verticaal"
+  },
+  "Staal_Antraciet": {
+   "label": "hekwerk staal, antraciet",
+   "textuur": "kozijn"
+  },
+  "Beton_Kelder": {
+   "label": null,
+   "textuur": "zink"
+  }
+ }
 }
