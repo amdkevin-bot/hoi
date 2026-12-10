@@ -58,8 +58,8 @@ for (name, L), f in sorted(byname.items()):
         hoog = [(o0, o1) for o0, o1, s, h, t in f['opens'] if h > LAAG[0]]
         for i, (a, b) in enumerate(subtract([(f['a0'], f['a1'])], panels + hoog)):
             cnt['laag'] += 1
-            skin(f, f'{base}/Staande_Laag_{i}', m + '_Staand', a, b, z0 + LAAG[0], z0 + LAAG[1])
-            skin(f, f'{base}/Vloerrand_{i}', m, a, b, z0 + LAAG[1], z0 + 3000)
+            # v10: geen staande laag meer; gewoon metselwerk over de vloerrand
+            skin(f, f'{base}/Vloerrand_{i}', m, a, b, z0 + LAAG[0], z0 + 3000)
     # plint op de begane grond
     if L == 0:
         laag = [(o0, o1) for o0, o1, s, h, t in f['opens'] if s < PLINT]
@@ -73,15 +73,13 @@ mE = G['MAT']['E']
 for z, tag in [(0, 'BG'), (3000, '1e')]:
     b = f'Casco/Gevel_E_Hoek_Metselwerk/{tag}'
     for i, (s0, s1) in enumerate([(0, L / 2 - 550), (L / 2 + 550, L)]):
-        rbox(f'{b}/Staande_Laag_{i}', mE + '_Staand', (0, 2795), -45, s0, s1, -SK, 0, z + LAAG[0], z + LAAG[1])
-        rbox(f'{b}/Vloerrand_{i}', mE, (0, 2795), -45, s0, s1, -SK, 0, z + LAAG[1], z + 3000)
+        rbox(f'{b}/Vloerrand_{i}', mE, (0, 2795), -45, s0, s1, -SK, 0, z + LAAG[0], z + 3000)
         if z == 0: rbox(f'{b}/Plint_{i}', mE + '_Plint', (0, 2795), -45, s0, s1, -SK, 0, 0, PLINT)
     if z == 0:
         rbox(f'{b}/Staand_Hoek', mE + '_Staand', (0, 2795), -45, L / 2 - 550, L / 2 + 550, -SK, 0, 2500, 3000)
     else:
         # boven de 1e-pui: dakterras E2 -> staande laag + dakrand loopt door (dakrand bestaat al op 6000..6300)
-        rbox(f'{b}/Staande_Laag_M', mE + '_Staand', (0, 2795), -45, L / 2 - 550, L / 2 + 550, -SK, 0, z + LAAG[0], z + LAAG[1])
-        rbox(f'{b}/Vloerrand_M', mE, (0, 2795), -45, L / 2 - 550, L / 2 + 550, -SK, 0, z + LAAG[1], z + 3000)
+        rbox(f'{b}/Vloerrand_M', mE, (0, 2795), -45, L / 2 - 550, L / 2 + 550, -SK, 0, z + LAAG[0], z + 3000)
 
 NEW = P[n0:]
 json.dump(NEW, open(sys.argv[1], 'w'))
@@ -95,9 +93,6 @@ FILL = [
     ('Voor_DK', 16785, 189, 17035, 194, 9000, 'MW1_Aubergine'),
     ('Voor_KB', 20502, 1686, 20752, 1691, 6000, 'MW3_Oranjerood'),
     ('Voor_BA', 25477, 1686, 25727, 1691, 6000, 'MW5_Rood'),
-    ('Achter_ED', 9875, 10973, 10125, 10978, 9000, 'MW1_Aubergine'),
-    ('Achter_DK', 16785, 10973, 16910, 10978, 9000, 'MW1_Aubergine'),
-    ('Achter_DK2', 16910, 10973, 17035, 10978, 9000, 'MW5_Roodbruin'),
     ('Oost_D', 17035, 194, 17040, 2691, 9000, 'MW1_Aubergine'),
 ]
 n1 = len(P)
@@ -114,9 +109,12 @@ for nm, x0, y0, x1, y1, z1, m in FILL:
         elif sy < 0: box(f'{b}/{k}', mm_, x0, y0 - 5, za, x1, y0, zb)
         else: box(f'{b}/{k}', mm_, x0, y1, za, x1, y1 + 5, zb)
     det('Plint', m + '_Plint', 0, PLINT)
-    det('Staande_Laag_BG', m + '_Staand', 2500, 2710)
-    det('Staande_Laag_1e', m + '_Staand', 5500, 5710)
-    if z1 >= 9000 and m == 'MW5_Roodbruin': det('Staande_Laag_2e', m + '_Staand', 8500, 8710)
+
+# v8: achter de galerij hout boven de BG
+HG = G['HG']
+for nm, x0, x1, za, zb, m in [('Achter_ED', 9875, 10125, 0, 9000, HG), ('Achter_DK', 16785, 16910, 0, 9000, HG),
+                              ('Achter_DK2', 16910, 17035, 0, 6000, HG), ('Achter_DK2_2e', 16910, 17035, 6000, 9000, 'MW5_Roodbruin')]:
+    box(f'Casco/Gevel_Vulling_Metselwerk/{nm}/Vulling_Boven', m, x0, 10973, za, x1, 10978, zb)
 FILLP = P[n1:]
 json.dump(FILLP, open(sys.argv[1].replace('.json', '_vulling.json'), 'w'))
 print('vulling', len(FILLP))
