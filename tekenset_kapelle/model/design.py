@@ -45,8 +45,8 @@ WT = {
     'L17': (1700, 0, 2500),
     'L20': (2000, 0, 2500),      # loggiapui
 }
-NOHEK = {'B_W', 'A_W', 'E2_Terras', 'E_LoggiaA', 'D_LoggiaA'}           # puien naar balkon/terras: geen frans balkon
-NOOML = {'B_W', 'A_W', 'E_LoggiaA', 'D_LoggiaA', 'E2_Terras'}   # geen omlijsting (balkon-/loggiavlak)
+NOHEK = {'B_W', 'A_W', 'F_LoggiaA', 'E2_Terras', 'E_LoggiaA', 'D_LoggiaA'}           # puien naar balkon/terras: geen frans balkon
+NOOML = {'B_W', 'A_W', 'F_LoggiaA', 'E_LoggiaA', 'D_LoggiaA', 'E2_Terras'}   # geen omlijsting (balkon-/loggiavlak)
 KW = 'Kozijn_Wit'
 def spijlen(path, mat, a0, a1, t0, t1, z0, z1, along, hoh=120, d=20):
     n = max(1, int((a1 - a0) // hoh))
@@ -392,44 +392,46 @@ def walls_D(z, zt, tag, nr):
     kitchen(f'Inrichting/{b}', 14300, 4450, 16700, 5050, z)
 
 def walls_E(z, zt, tag, nr, top=False):
-    # v6: woonkamer loopt door achter de loggia/het terras (loggia vanuit de woonkamer bereikbaar),
-    # slaapkamers en badkamer aan de achterzijde langs een gang, entree vanaf de galerij.
     b = f'Woning_{nr:02d}'
     ys = 2309 if top else 2270
     xw = 650 if top else 350
-    iwall(f'Binnenwanden/{b}/E1', 'Binnenwand', xw, 4700, 9875, 4800, z, zt, doors=[4000])
-    iwall(f'Binnenwanden/{b}/E2', 'Binnenwand', 3400, 4800, 3500, 8175, z, zt, doors=[5300])
-    iwall(f'Binnenwanden/{b}/E3', 'Binnenwand', 3500, 5800, 8400, 5900, z, zt, doors=[5000, 7950])
-    iwall(f'Binnenwanden/{b}/E4', 'Binnenwand', 8400, 5800, 8500, 8175, z, zt)
-    iwall(f'Binnenwanden/{b}/E5', 'Binnenwand', 6550, 5900, 6650, 8175, z, zt)
+    iwall(f'Binnenwanden/{b}/E1', 'Binnenwand', xw, 5250, 9875, 5350, z, zt, doors=[4000])
+    iwall(f'Binnenwanden/{b}/E2', 'Binnenwand', 3400, 5350, 3500, 8175, z, zt, doors=[7600])
+    iwall(f'Binnenwanden/{b}/E3', 'Binnenwand', 4500, 6975, 9875, 7075, z, zt, doors=[5075, 6125, 7400])
+    iwall(f'Binnenwanden/{b}/E4', 'Binnenwand', 4500, 5350, 4600, 6975, z, zt)
+    iwall(f'Binnenwanden/{b}/E5', 'Binnenwand', 5550, 5350, 5650, 6975, z, zt)
+    iwall(f'Binnenwanden/{b}/E6', 'Binnenwand', 6585, ys, 6685, 6975, z, zt, doors=[4700])
     if top:
-        wk = [(xw, 3142), (xw, 4700), (9875, 4700), (9875, ys), (6585, ys), (6585, 728), (3064, 728)]
+        wk = [(xw, 3142), (xw, 5250), (6585, 5250), (6585, 728), (3064, 728)]
     else:
-        wk = [(350, 2940), (350, 4700), (9875, 4700), (9875, ys), (6585, ys), (6585, 350), (2940, 350)]
+        wk = [(350, 2940), (350, 5250), (6585, 5250), (6585, 350), (2940, 350)]
     rooms = [('woonkamer/keuken', wk),
-             ('slaapkamer', rect(xw, 4800, 3400, 8175)),
-             ('slaapkamer', rect(3500, 5900, 6550, 8175)),
-             ('hal', [(3500, 4800), (9875, 4800), (9875, 10623), (8500, 10623), (8500, 5800), (3500, 5800)]),
-             ('badkamer', rect(6650, 5900, 8400, 8175))]
+             ('slaapkamer', rect(6685, ys, 9875, 5250)),
+             ('slaapkamer', rect(xw, 5350, 3400, 8175)),
+             ('hal', [(3500, 5350), (4500, 5350), (4500, 7075), (9875, 7075), (9875, 10623), (8500, 10623), (8500, 8175), (3500, 8175)]),
+             ('toilet', rect(4600, 5350, 5550, 6975)),
+             ('berging', rect(5650, 5350, 6585, 6975)),
+             ('badkamer', rect(6685, 5350, 9875, 6975))]
     rooms.append(('dakterras', rect(6935, 378, 9875, 1959)) if top else ('loggia', rect(6935, 0, 9435, 1920)))
     app_rooms(nr, z, rooms)
-    sanitair(f'Inrichting/{b}', [('douche', 7500, 7275, 8400, 8175), ('wastafel', 6750, 5900, 7350, 6350), ('toilet', 6700, 7575, 7080, 8175)], z)
-    kitchen(f'Inrichting/{b}', 4600, 4100, 6500, 4700, z)
+    sanitair(f'Inrichting/{b}', [('douche', 8975, 6075, 9875, 6975), ('wastafel', 7300, 5350, 7900, 5800), ('toilet', 4885, 5350, 5265, 5950), ('fontein', 4600, 6500, 4850, 6850)], z)
+    kitchen(f'Inrichting/{b}', 4700, 4650, 6400, 5250, z)
 
 def walls_F(z, zt, tag, nr):
     b = f'Woning_{nr:02d}'
     iwall(f'Binnenwanden/{b}/F1', 'Binnenwand', 4800, 8425, 4900, 15400, z, zt, doors=[11025, 12100])
-    iwall(f'Binnenwanden/{b}/F2', 'Binnenwand', 350, 11500, 4800, 11600, z, zt)
+    iwall(f'Binnenwanden/{b}/F2', 'Binnenwand', 2150, 11600, 4800, 11700, z, zt)
     iwall(f'Binnenwanden/{b}/F3', 'Binnenwand', 6950, 8425, 7050, 10400, z, zt)
     iwall(f'Binnenwanden/{b}/F4', 'Binnenwand', 4900, 10400, 8150, 10500, z, zt, doors=[5800, 7600])
     iwall(f'Binnenwanden/{b}/F5', 'Binnenwand', 4900, 12600, 8150, 12700, z, zt, doors=[5600])
     iwall(f'Binnenwanden/{b}/F6', 'Binnenwand', 4900, 15300, 8150, 15400, z, zt)
-    app_rooms(nr, z, [('slaapkamer', rect(350, 8425, 4800, 11500)),
-                      ('woonkamer/keuken', [(350, 11600), (4800, 11600), (4800, 15400), (8150, 15400), (8150, 17262), (350, 17262)]),
+    app_rooms(nr, z, [('slaapkamer', rect(2150, 8425, 4800, 11600)),
+                      ('woonkamer/keuken', [(350, 11700), (4800, 11700), (4800, 15400), (8150, 15400), (8150, 17262), (350, 17262)]),
                       ('badkamer', rect(4900, 8425, 6950, 10400)),
                       ('toilet', rect(7050, 8425, 8150, 10400)),
                       ('hal', rect(4900, 10500, 8150, 12600)),
-                      ('slaapkamer', rect(4900, 12700, 8150, 15300))])
+                      ('slaapkamer', rect(4900, 12700, 8150, 15300)),
+                      ('loggia', rect(0, 8650, 1800, 11350))])
     sanitair(f'Inrichting/{b}', [('douche', 4900, 8425, 5800, 9325), ('wastafel', 6100, 8425, 6700, 8875), ('toilet', 7410, 8425, 7790, 9025), ('fontein', 7900, 9600, 8150, 9950)], z)
     kitchen(f'Inrichting/{b}', 5200, 15400, 8000, 16000, z)
 
@@ -499,7 +501,15 @@ for lvl in (0, 1, 2):
     # ---- F ----
     m = MAT['F']
     ztF = zt
-    facade('F_N', m, 0, 8300, 350, 17262, z, ztF, '-x', [('R', 9960), ('F', 13300), ('F', 15800)], tag)
+    facade('F_N', m, 0, 11700, 350, 17262, z, ztF, '-x', [('F', 13300), ('F', 15800)], tag)
+    # v7: inpandige loggia in de noordgevel van F voor de slaapkamer (01.1 / 06.1 / 11.1)
+    facade('F_LoggiaZ', m, 0, 8300, 2150, 8650, z, ztF, '+y', [], tag)
+    facade('F_LoggiaN', m, 0, 11350, 2150, 11700, z, ztF, '-y', [], tag)
+    facade('F_LoggiaA', 'Paneel_Antraciet', 1800, 8650, 2150, 11350, z, ztF, '-x', [('L17', 10000)], tag)
+    for nm_, y0_, y1_ in [('Z', 8650, 8662), ('N', 11338, 11350)]:
+        box(f'Casco/Gevel_Loggia_Paneel/F_{tag}_{nm_}', 'Paneel_Antraciet', 0, y0_, z, 1800, y1_, z + 3000)
+    if lvl >= 1:
+        rails(f'Hekwerken/Loggia_F_{tag}', [(25, 8650), (25, 11350)], z)
     facade('F_O', m, 0, 17262, 8500, 17612, z, ztF, '+y', [('G', 2575), ('F', 6500)], tag)
     facade('F_Z', m, 8150, 10973, 8500, 17262, z, ztF, '+x', [('D', 12030), ('R', 14000), ('F', 16300)], tag)
     walls_F(z, ztF, tag, n['F'])
