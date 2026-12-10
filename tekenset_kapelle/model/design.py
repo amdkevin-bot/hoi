@@ -47,7 +47,8 @@ WT = {
 }
 NOHEK = {'B_W', 'A_W', 'F_LoggiaA', 'E2_Terras', 'E_LoggiaA', 'D_LoggiaA'}           # puien naar balkon/terras: geen frans balkon
 NOOML = {'B_W', 'A_W', 'F_LoggiaA', 'E_LoggiaA', 'D_LoggiaA', 'E2_Terras'}   # geen omlijsting (balkon-/loggiavlak)
-KW = 'Kozijn_Wit'
+KW = 'Kozijn_Antraciet'
+HG = 'Hout_Grijs'   # v8: grijs hout achter de galerij (1e/2e)
 def spijlen(path, mat, a0, a1, t0, t1, z0, z1, along, hoh=120, d=20):
     n = max(1, int((a1 - a0) // hoh))
     st = (a1 - a0) / n
@@ -116,7 +117,7 @@ def facade(name, mat, x0, y0, x1, y1, z0, z1, out, ops, lvl):
                 spijlen(f'{kp}/Frans_Balkon', 'Staal_Antraciet', o0 + 30, o1 - 30, min(n0, n1), max(n0, n1), z0 + 100, z0 + 960, along)
         if name not in NOOML and typ != 'P':
             bg = lvl == 'BG'
-            kw, km = (150, 'Kader_Grijs') if bg else (80, 'Omlijsting_Wit')
+            kw, km = (150, 'Omlijsting_Antraciet') if bg else (80, 'Omlijsting_Antraciet')
             zb = z0 + s - kw if s > 0 else z0
             zt_ = min(z0 + h + kw, z1)
             slab('Omlijsting_L', km, o0 - kw, o0, -20, 0, zb, zt_)
@@ -220,7 +221,7 @@ def core_level(z, lvl, top):
         mat = MAT['C']
         ops_w = [('P', 18085)] + ([('D', 19760)] if lvl == 0 else [('R', 19760)])
         facade('Kern_W', mat, 17035, 2691, 20502, 2941, z, zt, '-y', ops_w, tag)
-        facade('Kern_O', mat, 17035, 10723, 20502, 10973, z, zt, '+y', [('D', 18100), ('R', 19760)], tag)
+        facade('Kern_O', HG if lvl == 1 else mat, 17035, 10723, 20502, 10973, z, zt, '+y', [('D', 18100), ('R', 19760)], tag)
     nr = {None: 'K', 0: '0', 1: '1', 2: '2'}[lvl]
     if lvl is None:
         tp = [(17035, 2941), (20502, 2941), (20502, 10723), (19135, 10723), (19135, 7161), (17035, 7161)]
@@ -458,7 +459,7 @@ for lvl in (0, 1, 2):
         facade('E_LoggiaA', 'Paneel_Antraciet', 6935, 1920, 9435, 2270, z, zt, '-y', [('L17', 8185)], tag)
         facade('E_LoggiaO', m, 9435, 0, 10000, 2270, z, zt, '-x', [], tag)
         facade('E_N', m, 0, 2795, 350, 8300, z, zt, '-x', [('F', 4100), ('R', 6800)], tag)
-        facade('E_Hal', m, 8500, 10623, 9875, 10973, z, zt, '+y', [('D', 9187)], tag)
+        facade('E_Hal', HG if lvl == 1 else m, 8500, 10623, 9875, 10973, z, zt, '+y', [('D', 9187)], tag)
         # afschuining
         L = 2795 * math.sqrt(2)
         rbox(f'Casco/Gevel_E_Hoek/{tag}/Deel_0', m, (0, 2795), -45, 0, L / 2 - 550, 0, 350, z, zt)
@@ -478,7 +479,7 @@ for lvl in (0, 1, 2):
         facade('E2_Terug', m, 6585, 378, 6935, 2309, z, zt, '+x', [], tag)
         facade('E2_Terras', m, 6935, 1959, 9875, 2309, z, zt, '-y', [('F', 8400)], tag)
         facade('E2_N', m, 300, 2997, 650, 8175, z, zt, '-x', [('F', 4100), ('R', 6800)], tag)
-        facade('E2_Hal', m, 8500, 10623, 9875, 10973, z, zt, '+y', [('D', 9187)], tag)
+        facade('E2_Hal', HG, 8500, 10623, 9875, 10973, z, zt, '+y', [('D', 9187)], tag)
         L = 2620 * math.sqrt(2)
         o = (300, 2997)
         rbox(f'Casco/Gevel_E2_Hoek/{tag}/Deel_0', m, o, -45, 0, L / 2 - 550, 0, 350, z, zt)
@@ -511,7 +512,11 @@ for lvl in (0, 1, 2):
     if lvl >= 1:
         rails(f'Hekwerken/Loggia_F_{tag}', [(25, 8650), (25, 11350)], z)
     facade('F_O', m, 0, 17262, 8500, 17612, z, ztF, '+y', [('G', 2575), ('F', 6500)], tag)
-    facade('F_Z', m, 8150, 10973, 8500, 17262, z, ztF, '+x', [('D', 12030), ('R', 14000), ('F', 16300)], tag)
+    if lvl == 0:
+        facade('F_Z', m, 8150, 10973, 8500, 17262, z, ztF, '+x', [('D', 12030), ('R', 14000), ('F', 16300)], tag)
+    else:
+        facade('F_Z_Gal', HG, 8150, 10973, 8500, 12700, z, ztF, '+x', [('D', 12030)], tag)
+        facade('F_Z', m, 8150, 12700, 8500, 17262, z, ztF, '+x', [('R', 14000), ('F', 16300)], tag)
     walls_F(z, ztF, tag, n['F'])
     # ---- D ----
     m = MAT['D']
@@ -520,9 +525,13 @@ for lvl in (0, 1, 2):
     facade('D_LoggiaW', m, 13105, 194, 13455, 2270, z, ztD, '+x', [], tag)
     facade('D_LoggiaA', 'Paneel_Antraciet', 13455, 1920, 16336, 2270, z, ztD, '-y', [('L20', 14895)], tag)
     facade('D_LoggiaO', m, 16336, 194, 16785, 2270, z, ztD, '-x', [], tag)
-    facade('D_O', m, 10125, 10623, 16785, 10973, z, ztD, '+y', [('R', 11565), ('D', 13800), ('R', 15600)], tag)
+    facade('D_O', HG if lvl >= 1 else m, 10125, 10623, 16785, 10973, z, ztD, '+y', [('R', 11565), ('D', 13800), ('R', 15600)], tag)
     if lvl >= 1:
         rails(f'Hekwerken/Loggia_D_{tag}', [(13455, 25), (16336, 25)], z)
+    if lvl == 1:
+        box('Casco/Gevel_Hout_Vloerrand/D_O', HG, 10125, 10973, 5700, 16785, 10983, 6000)
+        box('Casco/Gevel_Hout_Vloerrand/E_Hal', HG, 8500, 10973, 5700, 9875, 10983, 6000)
+        box('Casco/Gevel_Hout_Vloerrand/F_Z', HG, 8500, 10973, 5700, 8510, 12700, 6000)
     if lvl == 2:
         box('Casco/Gevel_D_LoggiaBand/2e', m, 13455, 194, z + 2700, 16336, 544, z + 3000)
     walls_D(z, ztD, tag, n['D'])
@@ -534,8 +543,8 @@ for lvl in (0, 1, 2):
     if lvl < 2:
         m = MAT['B']
         facade('B_W', m, 20752, 1691, 25477, 2041, z, zt, '-y', [('G', 23045)], tag)
-        facade('B_O', m, 20502, 11904, 25477, 12254, z, zt, '+y', [('R', 22176), ('D', 24200)], tag)
-        facade('B_N', m, 20502, 10974, 20752, 11904, z, zt, '-x', [], tag)
+        facade('B_O', HG if lvl == 1 else m, 20502, 11904, 25477, 12254, z, zt, '+y', [('R', 22176), ('D', 24200)], tag)
+        facade('B_N', HG if lvl == 1 else m, 20502, 10974, 20752, 11904, z, zt, '-x', [], tag)
         for nm_, x0_, x1_, za, zb_ in [('L', 21705, 21845, z, z + 3000), ('R', 24245, 24386, z, z + 3000), ('B', 21845, 24245, z + 2500, z + 3000)]:
             box(f'Casco/Gevel_Balkon_Paneel/B_{tag}_{nm_}', 'Paneel_Antraciet', x0_, 1674, za, x1_, 1691, zb_)
         # terras (BG) / balkon (1e) 2680 x 884 voor de straatgevel, volgens schets
@@ -555,7 +564,17 @@ for lvl in (0, 1, 2):
             box('Balkons/Balkonplaat_10', 'Vloer_Beton', 26403, 807, z - 220, 29084, 1691, z - 20)
             rails('Hekwerken/Balkon_10', [(26428, 1691), (26428, 832), (29059, 832), (29059, 1691)], z - 20)
         facade('A_Z', m, 29760, 1691, 30110, 12626, z, zt, '+x', [('F', 3400), ('F', 5600), ('K', 8040), ('R', 10700)], tag)
-        facade('A_O', m, 25477, 12276, 29760, 12626, z, zt, '+y', [('D', 26730), ('R', 28480)], tag)
+        if lvl == 0:
+            facade('A_O', m, 25477, 12276, 29760, 12626, z, zt, '+y', [('D', 26730), ('R', 28480)], tag)
+        else:
+            facade('A_O_Gal', HG, 25477, 12276, 27400, 12626, z, zt, '+y', [('D', 26730)], tag)
+            facade('A_O', m, 27400, 12276, 29760, 12626, z, zt, '+y', [('R', 28480)], tag)
+        if lvl == 1:
+            # hout over de vloerrand onder de dakrand (5700..6000)
+            box('Casco/Gevel_Hout_Vloerrand/A_O', HG, 25477, 12626, 5700, 27400, 12636, 6000)
+            box('Casco/Gevel_Hout_Vloerrand/B_O', HG, 20502, 12254, 5700, 25477, 12264, 6000)
+            box('Casco/Gevel_Hout_Vloerrand/B_N', HG, 20492, 10974, 5700, 20502, 11904, 6000)
+            box('Casco/Gevel_Hout_Vloerrand/Kern_O', HG, 17035, 10973, 5700, 20502, 10983, 6000)
         walls_A(z, zt, tag, n['A'])
 
 # kelder trap + kern
