@@ -1,0 +1,39 @@
+{
+  "export": "data/model_export.txt",
+  "output": "output",
+  "prefix": "KPL_AP_00.01",
+  "project": "Nieuwbouw 13 appartementen Kerkplein 65 Kapelle",
+  "plaats": "Kapelle",
+  "onderdeelPrefix": "",
+  "fase": "voorlopig ontwerp",
+  "fasecode": "VO",
+  "opdrachtgever": "-",
+  "werknummer": "-",
+  "getekend": "KD",
+  "gecontroleerd": "-",
+  "datum": "auto",
+  "wijziging": "-",
+  "status": "CONCEPT",
+  "logoSvg": null,
+  "bureau": { "adres1": "Stationspark 7", "adres2": "4462 DZ Goes", "tel": "T 088 446 2000", "mail": "E info@archikon.nl", "web": "ARCHIKON.NL" },
+  "plancut": 1500,
+  "grids": { "x": [0, 10000, 16910, 20510, 25310, 30110], "y": [0, 10973, 17612] },
+  "levels": [
+    { "key": "planK", "name": "-1 kelder", "z": -3000 },
+    { "key": "plan0", "name": "00 begane grond", "z": 0 },
+    { "key": "plan1", "name": "01 eerste verdieping", "z": 3000 },
+    { "key": "plan2", "name": "02 tweede verdieping", "z": 6000 }
+  ],
+  "sections": [
+    { "name": "A-A", "axis": "y", "at": 6200, "look": "+" },
+    { "name": "B-B", "axis": "x", "at": 18600, "look": "-" },
+    { "name": "C-C", "axis": "x", "at": 4200, "look": "+" }
+  ],
+  "sheets": [
+    { "nr": "01-00", "onderdeel": "Plattegronden kelder en begane grond", "rows": [["planK"], ["plan0"]] },
+    { "nr": "01-01", "onderdeel": "Plattegronden eerste en tweede verdieping", "rows": [["plan1"], ["plan2"]] },
+    { "nr": "01-02", "onderdeel": "Dakaanzicht", "rows": [["dak"]] },
+    { "nr": "02-00", "onderdeel": "Gevelaanzichten", "rows": [["front", "west"], ["back", "east"]] },
+    { "nr": "03-00", "onderdeel": "Doorsneden", "rows": [["sec0"], ["sec1", "sec2"]] }
+  ]
+}
