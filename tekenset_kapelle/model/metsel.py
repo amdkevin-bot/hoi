@@ -34,7 +34,7 @@ def key(f): return (f['name'], f['lvl'])
 LVN = {'BG': 0, '1e': 1, '2e': 2}
 byname = {}
 for f in FACS:
-    if not f['mat'].startswith('MW_') or f['lvl'] not in LVN: continue
+    if not f['mat'].startswith('MW') or f['lvl'] not in LVN: continue
     byname[(f['name'], LVN[f['lvl']])] = f
 
 cnt = {'staand': 0, 'laag': 0, 'plint': 0}
@@ -91,14 +91,14 @@ print(len(NEW), cnt, mats)
 # ---- vullingen: kopse kanten van woningscheidende/trappenhuiswanden en vloerranden in het gevelvlak ----
 # 5 mm dik (achter de details van 10 mm), met plint en staande laag doorgezet. (x0,y0,x1,y1, z1, mat)
 FILL = [
-    ('Voor_DE', 10000, 189, 10125, 194, 6000, 'MW_Aubergine'),
-    ('Voor_DK', 16785, 189, 17035, 194, 9000, 'MW_Aubergine'),
-    ('Voor_KB', 20502, 1686, 20752, 1691, 6000, 'MW_Oranjerood'),
-    ('Voor_BA', 25477, 1686, 25727, 1691, 6000, 'MW_Rood'),
-    ('Achter_ED', 9875, 10973, 10125, 10978, 9000, 'MW_Aubergine'),
-    ('Achter_DK', 16785, 10973, 16910, 10978, 9000, 'MW_Aubergine'),
-    ('Achter_DK2', 16910, 10973, 17035, 10978, 9000, 'MW_Zand'),
-    ('Oost_D', 17035, 194, 17040, 2691, 9000, 'MW_Aubergine'),
+    ('Voor_DE', 10000, 189, 10125, 194, 6000, 'MW1_Aubergine'),
+    ('Voor_DK', 16785, 189, 17035, 194, 9000, 'MW1_Aubergine'),
+    ('Voor_KB', 20502, 1686, 20752, 1691, 6000, 'MW3_Oranjerood'),
+    ('Voor_BA', 25477, 1686, 25727, 1691, 6000, 'MW5_Rood'),
+    ('Achter_ED', 9875, 10973, 10125, 10978, 9000, 'MW1_Aubergine'),
+    ('Achter_DK', 16785, 10973, 16910, 10978, 9000, 'MW1_Aubergine'),
+    ('Achter_DK2', 16910, 10973, 17035, 10978, 9000, 'MW5_Roodbruin'),
+    ('Oost_D', 17035, 194, 17040, 2691, 9000, 'MW1_Aubergine'),
 ]
 n1 = len(P)
 for nm, x0, y0, x1, y1, z1, m in FILL:
@@ -116,7 +116,7 @@ for nm, x0, y0, x1, y1, z1, m in FILL:
     det('Plint', m + '_Plint', 0, PLINT)
     det('Staande_Laag_BG', m + '_Staand', 2500, 2710)
     det('Staande_Laag_1e', m + '_Staand', 5500, 5710)
-    if z1 >= 9000 and m == 'MW_Zand': det('Staande_Laag_2e', m + '_Staand', 8500, 8710)
+    if z1 >= 9000 and m == 'MW5_Roodbruin': det('Staande_Laag_2e', m + '_Staand', 8500, 8710)
 FILLP = P[n1:]
 json.dump(FILLP, open(sys.argv[1].replace('.json', '_vulling.json'), 'w'))
 print('vulling', len(FILLP))

@@ -214,57 +214,85 @@
   ]
  },
  "gevelMaterialen": {
-  "MW_Rood": {
-   "label": "gevelmetselwerk wildverband, rood",
+  "MW1_Aubergine": {
+   "label": "gevelmetselwerk wildverband, aubergine (MW1)",
    "textuur": "wildverband"
   },
-  "MW_Rood_Staand": {
-   "label": "metselwerk staand verband, rood",
+  "MW1_Aubergine_Staand": {
+   "label": "metselwerk staand verband, aubergine (MW1)",
    "textuur": "staand"
   },
-  "MW_Rood_Plint": {
-   "label": "plint metselwerk, donker rood",
+  "MW1_Aubergine_Plint": {
+   "label": "plint metselwerk, donker aubergine (MW1)",
    "textuur": "wildverband"
   },
-  "MW_Aubergine": {
-   "label": "gevelmetselwerk wildverband, aubergine",
+  "MW2_Rozerood": {
+   "label": "gevelmetselwerk wildverband, roze-rood (MW2)",
    "textuur": "wildverband"
   },
-  "MW_Aubergine_Staand": {
-   "label": "metselwerk staand verband, aubergine",
+  "MW2_Rozerood_Staand": {
+   "label": "metselwerk staand verband, roze-rood (MW2)",
    "textuur": "staand"
   },
-  "MW_Aubergine_Plint": {
-   "label": "plint metselwerk, donker aubergine",
+  "MW2_Rozerood_Plint": {
+   "label": "plint metselwerk, donker roze-rood (MW2)",
    "textuur": "wildverband"
   },
-  "MW_Oranjerood": {
-   "label": "gevelmetselwerk wildverband, oranjerood",
+  "MW3_Oranjerood": {
+   "label": "gevelmetselwerk wildverband, oranjerood (MW3)",
    "textuur": "wildverband"
   },
-  "MW_Oranjerood_Staand": {
-   "label": "metselwerk staand verband, oranjerood",
+  "MW3_Oranjerood_Staand": {
+   "label": "metselwerk staand verband, oranjerood (MW3)",
    "textuur": "staand"
   },
-  "MW_Oranjerood_Plint": {
-   "label": "plint metselwerk, donker oranjerood",
+  "MW3_Oranjerood_Plint": {
+   "label": "plint metselwerk, donker oranjerood (MW3)",
    "textuur": "wildverband"
   },
-  "MW_Zand": {
-   "label": "gevelmetselwerk wildverband, zandkleur",
+  "MW5_Rood": {
+   "label": "gevelmetselwerk wildverband, helder rood (MW5)",
    "textuur": "wildverband"
   },
-  "MW_Zand_Staand": {
-   "label": "metselwerk staand verband, zandkleur",
+  "MW5_Rood_Staand": {
+   "label": "metselwerk staand verband, helder rood (MW5)",
    "textuur": "staand"
   },
-  "MW_Zand_Plint": {
-   "label": "plint metselwerk, donker zandkleur",
+  "MW5_Rood_Plint": {
+   "label": "plint metselwerk, donker helder rood (MW5)",
    "textuur": "wildverband"
   },
-  "Zink_Grijs": {
-   "label": "zink, grijs (teruggelegde bouwlaag)",
+  "MW5_Roodbruin": {
+   "label": "gevelmetselwerk wildverband, donker roodbruin (MW5)",
+   "textuur": "wildverband"
+  },
+  "MW5_Roodbruin_Staand": {
+   "label": "metselwerk staand verband, donker roodbruin (MW5)",
+   "textuur": "staand"
+  },
+  "MW5_Roodbruin_Plint": {
+   "label": "plint metselwerk, extra donker roodbruin (MW5)",
+   "textuur": "wildverband"
+  },
+  "Zink_Licht": {
+   "label": "zink felsnaad, lichtgrijs (teruggelegde bouwlaag)",
    "textuur": "zink"
+  },
+  "Paneel_Antraciet": {
+   "label": "gevelpaneel antraciet (loggia’s, balkonvlak)",
+   "textuur": "verticaal"
+  },
+  "Kozijn_Wit": {
+   "label": "kozijnen, wit",
+   "textuur": "kozijn"
+  },
+  "Omlijsting_Wit": {
+   "label": "omlijsting kozijnen, wit",
+   "textuur": "kozijn"
+  },
+  "Kader_Grijs": {
+   "label": "kader begane grond, grijs beton",
+   "textuur": "kozijn"
   },
   "Dakpan_Antraciet": {
    "label": "dakpannen, antraciet",
@@ -273,10 +301,6 @@
   "Dak_Plat": {
    "label": null,
    "textuur": "zink"
-  },
-  "Kozijn_Antraciet": {
-   "label": "kozijnen, antraciet",
-   "textuur": "kozijn"
   },
   "Glas": {
    "label": "beglazing",
