@@ -115,7 +115,7 @@ def facade(name, mat, x0, y0, x1, y1, z0, z1, out, ops, lvl):
                 slab('Frans_Balkon/Onderregel', 'Staal_Antraciet', o0 + 30, o1 - 30, 35, 65, z0 + 100, z0 + 130)
                 n0, n1 = outer + sg * 40, outer + sg * 60
                 spijlen(f'{kp}/Frans_Balkon', 'Staal_Antraciet', o0 + 30, o1 - 30, min(n0, n1), max(n0, n1), z0 + 100, z0 + 960, along)
-        if name not in NOOML and typ != 'P':
+        if False and name not in NOOML and typ != 'P':   # v11: geen omlijstingen meer
             bg = lvl == 'BG'
             kw, km = (150, 'Omlijsting_Antraciet') if bg else (80, 'Omlijsting_Antraciet')
             zb = z0 + s - kw if s > 0 else z0
