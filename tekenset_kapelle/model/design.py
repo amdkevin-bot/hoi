@@ -498,17 +498,17 @@ def mansarde_E(z, tag):
             # dakkapel
             dk = f'Dak/Kap_E/Dakkapel_{i}_{k}'
             wang = [(DF, ZS), (kap_out(ZS, z) + KAP_T, ZS), (kap_out(ZR, z) + KAP_T, ZR), (DF, ZR)]
-            kap_vol(f'{dk}/Wang_L', 'Zink_Antraciet', i, a, a + 100, wang)
-            kap_vol(f'{dk}/Wang_R', 'Zink_Antraciet', i, b - 100, b, wang)
-            kap_vol(f'{dk}/Boeiboord', 'Zink_Antraciet', i, a + 100, b - 100, [(DF, ZH), (DF + 100, ZH), (DF + 100, ZR), (DF, ZR)])
-            kap_vol(f'{dk}/Dak', 'Zink_Antraciet', i, a - 50, b + 50, [(DF - 80, ZR), (kap_out(ZR, z) + KAP_T, ZR), (kap_out(ZR, z) + KAP_T, ZR + 120), (DF - 80, ZR + 120)])
+            kap_vol(f'{dk}/Wang_L', 'Zink_Middengrijs', i, a, a + 100, wang)
+            kap_vol(f'{dk}/Wang_R', 'Zink_Middengrijs', i, b - 100, b, wang)
+            kap_vol(f'{dk}/Boeiboord', 'Zink_Middengrijs', i, a + 100, b - 100, [(DF, ZH), (DF + 100, ZH), (DF + 100, ZR), (DF, ZR)])
+            kap_vol(f'{dk}/Dak', 'Zink_Middengrijs', i, a - 50, b + 50, [(DF - 80, ZR), (kap_out(ZR, z) + KAP_T, ZR), (kap_out(ZR, z) + KAP_T, ZR + 120), (DF - 80, ZR + 120)])
             kp = f'Kozijnen/E2_Dakkapel_{i}_{k}'
             kap_vol(f'{kp}/Kozijn', KW, i, a + 100, b - 100, [(DF + 20, ZS), (DF + 90, ZS), (DF + 90, ZH), (DF + 20, ZH)])
             kap_vol(f'{kp}/Glas', 'Glas', i, a + 160, b - 160, [(DF + 10, ZS + 60), (DF + 20, ZS + 60), (DF + 20, ZH - 60), (DF + 10, ZH - 60)])
             cur = b
         kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, L, band(z, zt))
         # goot langs de voet van de kap
-        kap_vol(f'Dak/Kap_E/Goot_{i}', 'Zink_Antraciet', i, 0, L, [(-150, z - 100), (150, z - 100), (150, z + 100), (-150, z + 100)])
+        kap_vol(f'Dak/Kap_E/Goot_{i}', 'Zink_Middengrijs', i, 0, L, [(-150, z - 100), (150, z - 100), (150, z + 100), (-150, z + 100)])
     # dakterras: achterwand (pui) en zijwang in de kap
     wid[0] += 2   # v12: kozijnnummering gelijk houden (vervallen ramen E2_W)
     facade('E2_Terras', 'Paneel_Antraciet', 6935, 1959, 9875, 2309, z, z + 2700, '-y', [('F', 8400)], tag)
