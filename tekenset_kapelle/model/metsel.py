@@ -81,6 +81,16 @@ for z, tag in [(0, 'BG'), (3000, '1e')]:
         # boven de 1e-pui: dakterras E2 -> staande laag + dakrand loopt door (dakrand bestaat al op 6000..6300)
         rbox(f'{b}/Vloerrand_M', mE, (0, 2795), -45, L / 2 - 550, L / 2 + 550, -SK, 0, z + LAAG[0], z + 3000)
 
+# v19: hoek A (geroteerd, 45 graden) - zelfde opbouw als hoek E
+AHm = G['AH']; LAm = AHm * math.sqrt(2); oAm = (30110 - AHm, 1691)
+mA = G['MAT']['A']
+for z, tag in [(0, 'BG'), (3000, '1e')]:
+    b = f'Casco/Gevel_A_Hoek_Metselwerk/{tag}'
+    for i, (s0, s1) in enumerate([(0, LAm / 2 - 550), (LAm / 2 + 550, LAm)]):
+        rbox(f'{b}/Vloerrand_{i}', mA, oAm, 45, s0, s1, -SK, 0, z + LAAG[0], z + 3000)
+        if z == 0: rbox(f'{b}/Plint_{i}', mA + '_Plint', oAm, 45, s0, s1, -SK, 0, 0, PLINT)
+    rbox(f'{b}/Vloerrand_M', mA, oAm, 45, LAm / 2 - 550, LAm / 2 + 550, -SK, 0, z + 2500, z + 3000)
+
 NEW = P[n0:]
 json.dump(NEW, open(sys.argv[1], 'w'))
 mats = sorted(set(p['m'] for p in NEW))
