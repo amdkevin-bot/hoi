@@ -1200,8 +1200,10 @@ function sectionExtras(model, M, view, cut, solids) {
       const u = want + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 100;
       if (u < ua + 400 || u > ub - 400) continue;
       // vloerniveau: bovenkant van de doorgesneden vloer bij u
-      let top = fl;
-      for (const L of loops) { let lo = Infinity, hi = -Infinity, inX = false; for (const q of L) { if (Math.abs(q[0] - u) < 5000) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); } } if (G.pointInPoly([u, fl - 20], L) && hi < fl + 400) top = Math.max(top, hi); }
+      let top = fl, opVloer = false;
+      for (const L of loops) { let lo = Infinity, hi = -Infinity, inX = false; for (const q of L) { if (Math.abs(q[0] - u) < 5000) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); } } if (G.pointInPoly([u, fl - 20], L) && hi < fl + 400) { top = Math.max(top, hi); opVloer = true; } }
+      // alleen op een doorgesneden vloer (niet zwevend of in het maaiveld naast de kelder)
+      if (!opVloer) continue;
       if (free(u, top, 1850)) { prims.push(...silhouet(u, top, i % 2 === 1, i % 2 ? 2 : 0)); break; }
     }
   });
