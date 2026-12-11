@@ -454,6 +454,7 @@ def party(z, zt, tag, lvl):
 KAP_HELLING = 75
 KAP_T = 300 / math.sin(math.radians(KAP_HELLING))       # horizontale dikte schild
 KAP_TAN = math.tan(math.radians(KAP_HELLING))
+KAP_VOET = 850       # v14: dakrand (voet van de kap) 850 boven de vloer van de 2e
 KAP_PL = [(0, 8300), (0, 2795), (2795, 0), (6935, 0)]     # buitenrand kap (noord, hoek, straat)
 # dakkapellen per segment: (s hart vanaf segmentbegin, raambreedte)
 KAP_DK = {0: [(1500, 1100), (4200, 1100)], 1: [(2795 * math.sqrt(2) / 2, 1100)], 2: [(1225, 950), (2915, 950)]}
@@ -484,43 +485,46 @@ def kap_out(z, z0):
 
 def mansarde_E(z, tag):
     zt = z + 3000
-    ZS, ZH, ZR = z + 850, z + 2550, z + 2800          # dakkapel: onderkant raam, bovenkant raam, dak
-    DF = kap_out(ZS, z)                                 # voorvlak dakkapel ligt op het schild bij de borstwering
-    band = lambda za, zb: [(kap_out(za, z), za), (kap_out(za, z) + KAP_T, za), (kap_out(zb, z) + KAP_T, zb), (kap_out(zb, z), zb)]
+    ZB = z + KAP_VOET                                   # v14: gevel tot 850 boven de vloer, kap begint op de dakrand
+    ZS, ZH, ZR = ZB + 150, z + 2550, z + 2800          # dakkapel: onderkant raam (boven de goot), bovenkant raam, dak
+    DF = kap_out(ZS, ZB)                                # voorvlak dakkapel ligt op het schild
+    band = lambda za, zb: [(kap_out(za, ZB), za), (kap_out(za, ZB) + KAP_T, za), (kap_out(zb, ZB) + KAP_T, zb), (kap_out(zb, ZB), zb)]
     for i in range(len(KAP_PL) - 1):
         A, u, nv, L = kap_seg(i)
         cuts = sorted((c - w / 2 - 100, c + w / 2 + 100, w) for c, w in KAP_DK.get(i, []))
         cur = 0; k = 0
         for a, b, w in cuts:
-            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, a, band(z, zt)); k += 1
-            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, a, b, band(z, ZS)); k += 1
+            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, a, band(ZB, zt)); k += 1
+            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, a, b, band(ZB, ZS)); k += 1
             kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, a, b, band(ZR, zt)); k += 1
             # dakkapel
             dk = f'Dak/Kap_E/Dakkapel_{i}_{k}'
-            wang = [(DF, ZS), (kap_out(ZS, z) + KAP_T, ZS), (kap_out(ZR, z) + KAP_T, ZR), (DF, ZR)]
+            wang = [(DF, ZS), (kap_out(ZS, ZB) + KAP_T, ZS), (kap_out(ZR, ZB) + KAP_T, ZR), (DF, ZR)]
             kap_vol(f'{dk}/Wang_L', 'Zink_Middengrijs', i, a, a + 100, wang)
             kap_vol(f'{dk}/Wang_R', 'Zink_Middengrijs', i, b - 100, b, wang)
             kap_vol(f'{dk}/Boeiboord', 'Zink_Middengrijs', i, a + 100, b - 100, [(DF, ZH), (DF + 100, ZH), (DF + 100, ZR), (DF, ZR)])
-            kap_vol(f'{dk}/Dak', 'Zink_Middengrijs', i, a - 50, b + 50, [(DF - 80, ZR), (kap_out(ZR, z) + KAP_T, ZR), (kap_out(ZR, z) + KAP_T, ZR + 120), (DF - 80, ZR + 120)])
+            kap_vol(f'{dk}/Dak', 'Zink_Middengrijs', i, a - 50, b + 50, [(DF - 80, ZR), (kap_out(ZR, ZB) + KAP_T, ZR), (kap_out(ZR, ZB) + KAP_T, ZR + 120), (DF - 80, ZR + 120)])
             kp = f'Kozijnen/E2_Dakkapel_{i}_{k}'
             kap_vol(f'{kp}/Kozijn', KW, i, a + 100, b - 100, [(DF + 20, ZS), (DF + 90, ZS), (DF + 90, ZH), (DF + 20, ZH)])
             kap_vol(f'{kp}/Glas', 'Glas', i, a + 160, b - 160, [(DF + 10, ZS + 60), (DF + 20, ZS + 60), (DF + 20, ZH - 60), (DF + 10, ZH - 60)])
             cur = b
-        kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, L, band(z, zt))
-        # goot langs de voet van de kap
-        kap_vol(f'Dak/Kap_E/Goot_{i}', 'Zink_Middengrijs', i, 0, L, [(-150, z - 100), (150, z - 100), (150, z + 100), (-150, z + 100)])
+        kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, L, band(ZB, zt))
+        # v14: opgaand metselwerk tot de dakrand, rollaag (staand verband) als afdekking, goot erop
+        kap_vol(f'Casco/Gevel_E2_Borstwering/2e/Deel_{i}', MAT['E'], i, 0, L, [(0, z), (350, z), (350, ZB), (0, ZB)])
+        kap_vol(f'Casco/Gevel_E2_Borstwering_Metselwerk/2e/Rollaag_{i}', MAT['E'] + '_Staand', i, 0, L, [(-10, ZB - 210), (0, ZB - 210), (0, ZB), (-10, ZB)])
+        kap_vol(f'Dak/Kap_E/Goot_{i}', 'Zink_Middengrijs', i, 0, L, [(-150, ZB), (150, ZB), (150, ZB + 150), (-150, ZB + 150)])
     # dakterras: achterwand (pui) en zijwang in de kap
     wid[0] += 2   # v12: kozijnnummering gelijk houden (vervallen ramen E2_W)
     facade('E2_Terras', 'Paneel_Antraciet', 6935, 1959, 9875, 2309, z, z + 2700, '-y', [('F', 8400)], tag)
     wid[0] += 2   # v12: idem (vervallen ramen E2_N)
     facade('E2_Hal', HG, 8500, 10623, 9875, 10973, z, z + 2700, '+y', [('D', 9187)], tag)
     prof('Casco/Gevel_E2_Terras_Wang/2e', 'Paneel_Antraciet', 'x',
-         [(KAP_T, z), (2309, z), (2309, z + 2700), (kap_out(z + 2700, z) + KAP_T, z + 2700)], 6585, 6935)
+         [(350, z), (2309, z), (2309, z + 2700), (kap_out(z + 2700, ZB) + KAP_T, z + 2700), (KAP_T, ZB), (350, ZB)], 6585, 6935)
     # plat dak boven de kap
-    inner = [kap_pt(0, 0, kap_out(zt, z) + KAP_T, 0)[:2]]
+    inner = [kap_pt(0, 0, kap_out(zt, ZB) + KAP_T, 0)[:2]]
     for i in range(len(KAP_PL) - 1):
         L = kap_seg(i)[3]
-        inner.append(kap_pt(i, L, kap_out(zt, z) + KAP_T, 0)[:2])
+        inner.append(kap_pt(i, L, kap_out(zt, ZB) + KAP_T, 0)[:2])
     ext('Dak/Plat_E/Dakvlak_E2', 'Dak_Plat', inner + [(6935, 1959), (10000, 1959), (10000, 10973), (8500, 10973), (8500, 8300)], zt - 300, zt)
     ext('Dak/Plat_F/Dakvlak_F_plat', 'Dak_Plat', rect(1800, 8300, 8500, 11351), zt - 300, zt)
     # v13: dakrand F_N vervalt (dak achter de stille kap, geen opstand in de gevel)
@@ -641,9 +645,9 @@ for lvl in (0, 1, 2):
 for p in P:
     if p['t'] == 'b' and p['p'] in ('Binnenwanden/WSW_2e/E_F', 'Binnenwanden/Woning_12/E1_0'):
         x0, y0, z0, x1, y1, z1 = p['v']
-        xin = lambda zz: kap_out(zz, 6000) + KAP_T
+        xin = lambda zz: kap_out(zz, 6000 + KAP_VOET) + KAP_T
         pts = [(x0, z0), (x1, z0), (x1, z1), (xin(z1), z1)]
-        if xin(z0) < x0: pts.append((x0, 6000 + (x0 - KAP_T) * KAP_TAN))
+        if x0 > KAP_T: pts.append((x0, 6000 + KAP_VOET + (x0 - KAP_T) * KAP_TAN))
         q = [(round(a), round(b)) for a, b in pts]
         if area(q) < 0: q = q[::-1]
         p.update({'t': 'p', 'ax': 'y', 'poly': [list(v) for v in q], 'c': [y0, y1]}); del p['v']
