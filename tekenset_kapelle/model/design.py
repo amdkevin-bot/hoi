@@ -78,6 +78,8 @@ def facade(name, mat, x0, y0, x1, y1, z0, z1, out, ops, lvl):
     H = z1 - z0
     opens = []
     for typ, c in ops:
+        if typ == 'VG':   # v16: volglazen pui over de hele wand, vloer tot plafond; c = positie schuifpui
+            opens.append((a0, a1, 0, H, typ)); vg_c = c; continue
         w, s, h = WT[typ]
         h = min(h, H)
         opens.append((c - w / 2, c + w / 2, s, h, typ))
@@ -101,7 +103,25 @@ def facade(name, mat, x0, y0, x1, y1, z0, z1, out, ops, lvl):
             n0, n1 = outer + sg * d0, outer + sg * d1
             if along == 'x': box(f'{kp}/{nm}', m, b0, n0, zz0, b1, n1, zz1)
             else: box(f'{kp}/{nm}', m, n0, b0, zz0, n1, b1, zz1)
-        if typ == 'D':
+        if typ == 'VG':
+            # v16: volglazen pui, vakken ~900 mm, antraciete stijlen, 1 schuifdeel
+            slab('Kozijn', KW, o0, o1, FR, FR + FD, z0, z0 + h)
+            slab('Glas', 'Glas', o0 + 60, o1 - 60, FR - 10, FR, z0 + 60, z0 + h - 60)
+            w = o1 - o0
+            nv = max(1, round(w / 900))
+            st = w / nv
+            for i in range(1, nv):
+                m = o0 + i * st
+                slab(f'Stijl_{i - 1}', KW, m - 35, m + 35, FR - 30, FR - 10, z0 + 60, z0 + h - 60)
+            j = min(nv - 1, max(0, int((vg_c - o0) // st)))
+            v0, v1 = o0 + j * st + (35 if j > 0 else 60), o0 + (j + 1) * st - (35 if j < nv - 1 else 60)
+            slab('Schuifpui/Stijl_L', KW, v0, v0 + 50, FR - 50, FR - 30, z0 + 60, z0 + h - 60)
+            slab('Schuifpui/Stijl_R', KW, v1 - 50, v1, FR - 50, FR - 30, z0 + 60, z0 + h - 60)
+            slab('Schuifpui/Onderregel', KW, v0 + 50, v1 - 50, FR - 50, FR - 30, z0 + 60, z0 + 130)
+            slab('Schuifpui/Bovenregel', KW, v0 + 50, v1 - 50, FR - 50, FR - 30, z0 + h - 130, z0 + h - 60)
+            g = v0 + 50 + 30 if (vg_c - o0) < w / 2 else v1 - 50 - 50
+            slab('Schuifpui/Greep', 'Staal_Antraciet', g, g + 20, FR - 80, FR - 50, z0 + 900, z0 + 1300)
+        elif typ == 'D':
             slab('Kozijn', KW, o0, o1, FR, FR + FD, z0 + h - 70, z0 + h)
             slab('Kozijn_L', KW, o0, o0 + 70, FR, FR + FD, z0, z0 + h - 70)
             slab('Kozijn_R', KW, o1 - 70, o1, FR, FR + FD, z0, z0 + h - 70)
@@ -515,7 +535,7 @@ def mansarde_E(z, tag):
         kap_vol(f'Dak/Kap_E/Goot_{i}', 'Zink_Middengrijs', i, 0, L, [(-150, ZB), (150, ZB), (150, ZB + 150), (-150, ZB + 150)])
     # dakterras: achterwand (pui) en zijwang in de kap
     wid[0] += 2   # v12: kozijnnummering gelijk houden (vervallen ramen E2_W)
-    facade('E2_Terras', 'Paneel_Antraciet', 6935, 1959, 9875, 2309, z, z + 2700, '-y', [('F', 8400)], tag)
+    facade('E2_Terras', 'Paneel_Antraciet', 6935, 1959, 9875, 2309, z, z + 2700, '-y', [('VG', 8400)], tag)
     wid[0] += 2   # v12: idem (vervallen ramen E2_N)
     facade('E2_Hal', HG, 8500, 10623, 9875, 10973, z, z + 2700, '+y', [('D', 9187)], tag)
     prof('Casco/Gevel_E2_Terras_Wang/2e', 'Paneel_Antraciet', 'x',
@@ -542,7 +562,7 @@ for lvl in (0, 1, 2):
         m = MAT['E']
         facade('E_W', m, 2795, 0, 6585, 350, z, zt, '-y', [('F95', 4020), ('F95', 5710)], tag)
         facade('E_LoggiaW', m, 6585, 0, 6935, 2270, z, zt, '+x', [], tag)
-        facade('E_LoggiaA', 'Paneel_Antraciet', 6935, 1920, 9435, 2270, z, zt, '-y', [('L17', 8185)], tag)
+        facade('E_LoggiaA', 'Paneel_Antraciet', 6935, 1920, 9435, 2270, z, zt, '-y', [('VG', 8185)], tag)
         facade('E_LoggiaO', m, 9435, 0, 10000, 2270, z, zt, '-x', [], tag)
         facade('E_N', m, 0, 2795, 350, 8300, z, zt, '-x', [('F', 4100), ('R', 6800)], tag)
         facade('E_Hal', HG, 8500, 10623, 9875, 10973, z, zt, '+y', [('D', 9187)], tag)
@@ -577,7 +597,7 @@ for lvl in (0, 1, 2):
         # v13: loggia app. 11 wordt open dakterras; alleen een neut naast de pui sluit de slaapkamer af
         box('Casco/Gevel_F_Terras/2e/Neut', 'Paneel_Antraciet', 1800, 8425, z, 2150, 8650, ztF)
     facade('F_LoggiaN', m, 0, 11350, 2150, 11700, z, ztF, '-y', [], tag)
-    facade('F_LoggiaA', 'Paneel_Antraciet', 1800, 8650, 2150, 11350, z, ztF, '-x', [('L17', 10000)], tag)
+    facade('F_LoggiaA', 'Paneel_Antraciet', 1800, 8650, 2150, 11350, z, ztF, '-x', [('VG', 10000)], tag)
     for nm_, y0_, y1_ in ([('Z', 8650, 8662), ('N', 11338, 11350)] if lvl < 2 else [('N', 11338, 11350)]):
         box(f'Casco/Gevel_Loggia_Paneel/F_{tag}_{nm_}', 'Paneel_Antraciet', 0, y0_, z, 1800, y1_, z + (3000 if lvl < 2 else 2700))
     if lvl >= 1:
@@ -591,7 +611,7 @@ for lvl in (0, 1, 2):
     ztD = z + (3000 if lvl == 2 else 2700)
     facade('D_W', m, 10000, 194, 13105, 544, z, ztD, '-y', [('G16', 11727)], tag)
     facade('D_LoggiaW', m, 13105, 194, 13455, 2270, z, ztD, '+x', [], tag)
-    facade('D_LoggiaA', 'Paneel_Antraciet', 13455, 1920, 16336, 2270, z, ztD, '-y', [('L20', 14895)], tag)
+    facade('D_LoggiaA', 'Paneel_Antraciet', 13455, 1920, 16336, 2270, z, ztD, '-y', [('VG', 14895)], tag)
     facade('D_LoggiaO', m, 16336, 194, 16785, 2270, z, ztD, '-x', [], tag)
     facade('D_O', HG, 10125, 10623, 16785, 10973, z, ztD, '+y', [('R', 11565), ('D', 13800), ('R', 15600)], tag)
     if lvl >= 1:
