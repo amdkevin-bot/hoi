@@ -474,6 +474,7 @@ def party(z, zt, tag, lvl):
 KAP_HELLING = 75
 KAP_T = 300 / math.sin(math.radians(KAP_HELLING))       # horizontale dikte schild
 KAP_TAN = math.tan(math.radians(KAP_HELLING))
+KAP_TOP = 3500       # v17: schild loopt door tot 3500 boven de vloer van de 2e (+9500), plat dak blijft +9000
 KAP_VOET = 850       # v14: dakrand (voet van de kap) 850 boven de vloer van de 2e
 KAP_PL = [(0, 8300), (0, 2795), (2795, 0), (6935, 0)]     # buitenrand kap (noord, hoek, straat)
 # dakkapellen per segment: (s hart vanaf segmentbegin, raambreedte)
@@ -514,9 +515,9 @@ def mansarde_E(z, tag):
         cuts = sorted((c - w / 2 - 100, c + w / 2 + 100, w) for c, w in KAP_DK.get(i, []))
         cur = 0; k = 0
         for a, b, w in cuts:
-            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, a, band(ZB, zt)); k += 1
+            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, a, band(ZB, z + KAP_TOP)); k += 1
             kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, a, b, band(ZB, ZS)); k += 1
-            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, a, b, band(ZR, zt)); k += 1
+            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, a, b, band(ZR, z + KAP_TOP)); k += 1
             # dakkapel
             dk = f'Dak/Kap_E/Dakkapel_{i}_{k}'
             wang = [(DF, ZS), (kap_out(ZS, ZB) + KAP_T, ZS), (kap_out(ZR, ZB) + KAP_T, ZR), (DF, ZR)]
@@ -528,7 +529,7 @@ def mansarde_E(z, tag):
             kap_vol(f'{kp}/Kozijn', KW, i, a + 100, b - 100, [(DF + 20, ZS), (DF + 90, ZS), (DF + 90, ZH), (DF + 20, ZH)])
             kap_vol(f'{kp}/Glas', 'Glas', i, a + 160, b - 160, [(DF + 10, ZS + 60), (DF + 20, ZS + 60), (DF + 20, ZH - 60), (DF + 10, ZH - 60)])
             cur = b
-        kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, L, band(ZB, zt))
+        kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, L, band(ZB, z + KAP_TOP))
         # v14: opgaand metselwerk tot de dakrand, rollaag (staand verband) als afdekking, goot erop
         kap_vol(f'Casco/Gevel_E2_Borstwering/2e/Deel_{i}', MAT['E'], i, 0, L, [(0, z), (350, z), (350, ZB), (0, ZB)])
         kap_vol(f'Casco/Gevel_E2_Borstwering_Metselwerk/2e/Rollaag_{i}', MAT['E'] + '_Staand', i, 0, L, [(-10, ZB - 210), (0, ZB - 210), (0, ZB), (-10, ZB)])
@@ -548,6 +549,16 @@ def mansarde_E(z, tag):
     ext('Dak/Plat_E/Dakvlak_E2', 'Dak_Plat', inner + [(6935, 1959), (10000, 1959), (10000, 10973), (8500, 10973), (8500, 8300)], zt - 300, zt)
     ext('Dak/Plat_F/Dakvlak_F_plat', 'Dak_Plat', rect(1800, 8300, 8500, 11351), zt - 300, zt)
     # v13: dakrand F_N vervalt (dak achter de stille kap, geen opstand in de gevel)
+    # v17: dakopstand rondom tot de bovenkant van de kap (+9500), plat dak ligt erachter op +9000
+    ZK = z + KAP_TOP
+    zi = lambda zz: kap_out(zz, ZB) + KAP_T     # binnenvlak schild
+    OP = 'Casco/Gevel_E2_Opstand'
+    prof(f'{OP}/Terras_12_Wang', 'Paneel_Antraciet', 'x', [(zi(zt), zt), (2159, zt), (2159, ZK), (zi(ZK), ZK)], 6735, 6935)
+    box(f'{OP}/Terras_12', 'Paneel_Antraciet', 6935, 1959, zt, 10000, 2159, ZK)
+    prof(f'{OP}/Terras_11_Kop', 'Paneel_Antraciet', 'y', [(zi(zt), zt), (1800, zt), (1800, ZK), (zi(ZK), ZK)], 8300, 8500)
+    box(f'{OP}/Terras_11', 'Paneel_Antraciet', 1800, 8300, zt, 2000, 11351, ZK)
+    box(f'{OP}/Hof_E', 'Paneel_Antraciet', 8500, 10773, zt, 10000, 10973, ZK)
+    box(f'{OP}/Hof_F', 'Paneel_Antraciet', 8300, 10973, zt, 8500, 11351, ZK)
 
 # ---------------- per level ----------------
 nr_by = {0: {'F': 1, 'E': 2, 'D': 3, 'B': 4, 'A': 5}, 1: {'F': 6, 'E': 7, 'D': 8, 'B': 9, 'A': 10}, 2: {'F': 11, 'E': 12, 'D': 13}}
