@@ -193,6 +193,7 @@ function plan(model, M, cfg, level) {
     && !(meubelHide(cfg, level) && meubelHide(cfg, level).test(s.path)) // vervangen door de meubels uit de DXF
     && !/\/(Wastafel|Douche)[^/]*$/i.test(s.path) // eigen symbool (SYM.sanitairSymbols)
     && !/\/Balkons\//.test(s.path) // balkons/terrassen: eigen symbool (balconyPrims)
+    && !PLINT_ONDER.test(s.path) // plint/fundering onder maaiveld: niet in plattegronden (ook niet in de kelder)
     && !/\/Dak\/(?:[^/]*\/)*[^/]*(Goot|HWA|Boeiboord|Kantpan|Daktrim|Windveer|Hemelwater)[^/]*$/.test(s.path)); // dak in plattegrond: alleen de dakvlakken
   const near = -zc, far = -(z0 - 200);
   const prims = [];
@@ -529,6 +530,35 @@ function plan(model, M, cfg, level) {
 }
 
 // ---------- ELEVATION / SECTION ----------
+// plint/fundering tot onder het maaiveld (modelgroep Gevel_Plint_Onder): wel in de gevel, ook al ligt hij onder peil
+const PLINT_ONDER = /\/Gevel_Plint_Onder\//;
+// prims verticaal verschuiven (staffage op het maaiveld zetten)
+function schuif(arr, dz) {
+  if (!dz) return arr;
+  const P = (q) => [q[0], q[1] + dz];
+  return arr.map((p) => {
+    if (p.loops) return { ...p, loops: p.loops.map((L) => L.map(P)) };
+    if (p.pts) return { ...p, pts: p.pts.map(P) };
+    if (p.c) return { ...p, c: P(p.c) };
+    if (p.at) return { ...p, at: P(p.at) };
+    return p;
+  });
+}
+const napStr = (m) => (m < 0 ? '-' : '+') + Math.abs(m).toFixed(2).replace('.', ',');
+// maaiveldhoogtes (t.o.v. peil en NAP) bij de beide gevelhoeken en het laagste punt daartussen
+function maaiveldMaten(prof, u0, u1, nap) {
+  const out = [], at = (u) => { let b = prof[0]; for (const q of prof) if (Math.abs(q[0] - u) < Math.abs(b[0] - u)) b = q; return b; };
+  const pts = [at(u0 + 600), at(u1 - 600)];
+  for (const [u, z] of pts) {
+    if (Math.abs(z) < 30) continue;
+    const s = 1.6 * S;
+    // onder de maaiveldlijn (in de grijze band), driehoek met de punt op het maaiveld
+    out.push({ t: 'path', loops: [[[u, z], [u - 0.9 * s, z - 1.2 * s], [u + 0.9 * s, z - 1.2 * s]]], fill: '#ffffff', stroke: '#000', lw: 0.13, layer: 'PEILMATEN' });
+    const str = 'mv ' + (z >= 0 ? '+' : '-') + Math.abs(Math.round(z)) + ' (NAP ' + napStr(nap + z / 1000) + ')';
+    out.push(txt([u, z - 1.2 * s - 2.2 * S], str, 1.6, { layer: 'PEILMATEN' }));
+  }
+  return out;
+}
 function elevation(model, M, cfg, side, opts = {}) {
   const view = G.makeView(side);
   const prims = [];
@@ -544,6 +574,37 @@ function elevation(model, M, cfg, side, opts = {}) {
   const gx0 = u0 - (sfeer ? (sec ? 70 : 45) : 25) * S, gx1 = u1 + (sfeer ? 45 : 25) * S;
   const kleur = cfg.gevelBomen !== 'lijn';
   let grond;
+  // maaiveld uit het model (groep /Maaiveld/): profiel langs de gevel (800 voor het gevelvlak) of in het snijvlak
+  const T = model.terrein;
+  let prof = null, gz = () => MV;
+  if (T) {
+    const W = (u, d) => [u * view.u[0] + d * view.d[0], u * view.u[1] + d * view.d[1]];
+    let dAt;
+    if (sec) dAt = () => near;
+    else {
+      const iv = solids.filter((s) => s.cat === 'gevel' && !s.huid && s.bbox[2] < 500 && (s.bbox[5] > 1 || PLINT_ONDER.test(s.path))).map((s) => {
+        const a = G.toView(view, [s.bbox[0], s.bbox[1], 0]), b = G.toView(view, [s.bbox[3], s.bbox[4], 0]);
+        return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[2], b[2])];
+      });
+      const dmin = Math.min(...iv.map((i) => i[2]));
+      dAt = (u) => {
+        let best = Infinity;
+        for (const i of iv) if (u >= i[0] - 1 && u <= i[1] + 1) best = Math.min(best, i[2]);
+        if (!isFinite(best)) { let du = Infinity; for (const i of iv) { const dd = u < i[0] ? i[0] - u : u - i[1]; if (dd < du) { du = dd; best = i[2]; } } }
+        return Math.min(best, dmin + 3000) - 800;   // hooguit 3 m achter de voorste gevel (geen sprong naar verre gevels)
+      };
+    }
+    prof = [];
+    for (let u = gx0; u < gx1 + 250; u += 250) { const uu = Math.min(u, gx1), [x, y] = W(uu, dAt(uu)), z = T.h(x, y); prof.push([uu, z == null ? MV : Math.round(z)]); }
+    gz = (u) => {
+      if (u <= prof[0][0]) return prof[0][1];
+      for (let i = 1; i < prof.length; i++) if (u <= prof[i][0]) { const [a, za] = prof[i - 1], [b, zb] = prof[i]; return za + (zb - za) * (u - a) / ((b - a) || 1); }
+      return prof[prof.length - 1][1];
+    };
+  }
+  const zlo = prof ? Math.min(MV, ...prof.map((q) => q[1])) : MV;
+  // staffage (bomen, struiken, mensen) op het maaiveld bij u zetten
+  const opGrond = (arr, u) => schuif(arr, gz(u) - MV);
   const STL = kleur ? staffLib(cfg) : null;
   const B = STL ? boomFig(STL) : kleur ? boomKleur : boom, Z = STL ? struikFig(STL) : kleur ? struikKleur : struik;
   if (sfeer) {
@@ -552,34 +613,35 @@ function elevation(model, M, cfg, side, opts = {}) {
     if (kleur) {
       // lucht: licht grijsblauw aan de horizon dat naar boven en opzij in wit overgaat
       const yt = top + 2200;
-      prims.push({ t: 'path', loops: [[[gx0, MV], [gx1, MV], [gx1, yt], [gx0, yt]]], fill: '#eef1f3', grad: [[0, '#ffffff'], [0.55, '#f1f3f5'], [1, '#e4e9ec']], stroke: null, layer: 'SFEER' });
+      prims.push({ t: 'path', loops: [[[gx0, zlo], [gx1, zlo], [gx1, yt], [gx0, yt]]], fill: '#eef1f3', grad: [[0, '#ffffff'], [0.55, '#f1f3f5'], [1, '#e4e9ec']], stroke: null, layer: 'SFEER' });
       const fw = Math.min(6000, (gx1 - gx0) * 0.12);
-      prims.push({ t: 'path', loops: [[[gx0, MV], [gx0 + fw, MV], [gx0 + fw, yt], [gx0, yt]]], fill: '#ffffff', grad: [[0, '#ffffff', 1], [1, '#ffffff', 0]], gradDir: 'h', stroke: null, layer: 'SFEER' });
-      prims.push({ t: 'path', loops: [[[gx1 - fw, MV], [gx1, MV], [gx1, yt], [gx1 - fw, yt]]], fill: '#ffffff', grad: [[0, '#ffffff', 1], [1, '#ffffff', 0]], gradDir: 'hr', stroke: null, layer: 'SFEER' });
+      prims.push({ t: 'path', loops: [[[gx0, zlo], [gx0 + fw, zlo], [gx0 + fw, yt], [gx0, yt]]], fill: '#ffffff', grad: [[0, '#ffffff', 1], [1, '#ffffff', 0]], gradDir: 'h', stroke: null, layer: 'SFEER' });
+      prims.push({ t: 'path', loops: [[[gx1 - fw, zlo], [gx1, zlo], [gx1, yt], [gx1 - fw, yt]]], fill: '#ffffff', grad: [[0, '#ffffff', 1], [1, '#ffffff', 0]], gradDir: 'hr', stroke: null, layer: 'SFEER' });
     }
     // achter het dak uitstekend
-    for (const [f, h, k] of (w > 20000 ? [[0.2, top + 3400, 1], [0.55, top + 2600, 2], [0.84, top + 3100, 3]] : [[0.72, top + 2600, 2]])) prims.push(...B(u0 + w * f, h, Math.min(6000, 0.55 * h), seed0 + k, true));
+    for (const [f, h, k] of (w > 20000 ? [[0.2, top + 3400, 1], [0.55, top + 2600, 2], [0.84, top + 3100, 3]] : [[0.72, top + 2600, 2]])) prims.push(...opGrond(B(u0 + w * f, h, Math.min(6000, 0.55 * h), seed0 + k, true), u0 + w * f));
     // naast het gebouw
     const ul = sec ? u0 - 5000 : u0 - 2600; // in doorsneden links van de maatketens
-    if (w > 20000) prims.push(...B(ul, 8600, 4600, seed0 + 4), ...B(gx1 - 2200, 7600, 4200, seed0 + 5, false, 'herfst'));
-    else prims.push(...B(sec ? u0 - 4800 : u0 - 2400, 6800, 3600, seed0 + 4));
+    if (w > 20000) prims.push(...opGrond(B(ul, 8600, 4600, seed0 + 4), ul), ...opGrond(B(gx1 - 2200, 7600, 4200, seed0 + 5, false, 'herfst'), gx1 - 2200));
+    else { const ub = sec ? u0 - 4800 : u0 - 2400; prims.push(...opGrond(B(ub, 6800, 3600, seed0 + 4), ub)); }
     // maaiveld: zachte grijze band die naar onder wegloopt in wit
-    grond = ({ t: 'path', loops: [[[gx0, -1800], [gx1, -1800], [gx1, MV], [gx0, MV]]], fill: '#e0e0e0', grad: [[0, '#d2d4d6'], [0.35, '#e6e7e8'], [1, '#ffffff']], stroke: null, layer: 'MAAIVELD' });
-  } else grond = { t: 'path', loops: [[[u0 - 25 * S, -450], [u1 + 25 * S, -450], [u1 + 25 * S, MV], [u0 - 25 * S, MV]]], fill: '#ebe7de', stroke: null, layer: 'MAAIVELD' };
+    grond = ({ t: 'path', loops: [prof ? [[gx0, zlo - 1800], [gx1, zlo - 1800], ...prof.slice().reverse()] : [[gx0, -1800], [gx1, -1800], [gx1, MV], [gx0, MV]]], fill: '#e0e0e0', grad: [[0, '#d2d4d6'], [0.35, '#e6e7e8'], [1, '#ffffff']], stroke: null, layer: 'MAAIVELD' });
+  } else grond = { t: 'path', loops: [prof ? [[gx0, zlo - 450], [gx1, zlo - 450], ...prof.slice().reverse()] : [[u0 - 25 * S, -450], [u1 + 25 * S, -450], [u1 + 25 * S, MV], [u0 - 25 * S, MV]]], fill: '#ebe7de', stroke: null, layer: 'MAAIVELD' };
   if (sec) prims.push(...D.projPrims(solids, view, near, Infinity, 'section'));
-  else prims.push(...elevationWithShadows(cfg.gevelOnderMaaiveld ? solids : solids.filter((s) => s.bbox[5] > 1), view, cfg)); // kelder onder maaiveld niet in de gevel
+  else prims.push(...elevationWithShadows(cfg.gevelOnderMaaiveld ? solids : solids.filter((s) => s.bbox[5] > 1 || PLINT_ONDER.test(s.path)), view, cfg)); // kelder onder maaiveld niet in de gevel (wel de plint tot onder het maaiveld)
   // maaiveld over de voet van het gebouw (alles onder peil 0 valt weg), daarna de schaduwplekjes van bomen
   const gs = prims.filter((p) => p.layer === 'SFEER-GROND');
   for (let i = prims.length - 1; i >= 0; i--) if (prims[i].layer === 'SFEER-GROND') prims.splice(i, 1);
   prims.push(grond, ...gs);
-  if (sfeer) prims.push(...Z(u0 - 1100, 2000, side.length), ...Z(u1 + 1500, 2400, side.length + 3));
+  if (sfeer) prims.push(...opGrond(Z(u0 - 1100, 2000, side.length), u0 - 1100), ...opGrond(Z(u1 + 1500, 2400, side.length + 3), u1 + 1500));
   // mensen voor de schaal (gevels, niet in doorsneden: daar staan ze al binnen)
   if (sfeer && kleur && !sec && !STL) {
-    const mens = (u, flip, v) => silhouet(u, MV, flip, v).map((p) => ({ ...p, layer: 'SFEER' }));
+    const mens = (u, flip, v) => silhouet(u, gz(u), flip, v).map((p) => ({ ...p, layer: 'SFEER' }));
     if (u1 - u0 > 20000) prims.push(...mens(u0 + (u1 - u0) * 0.37, false, side === 'back' ? 2 : 0), ...mens(u1 + 750, true, 1));
     else prims.push(...mens(u1 + 750, true, side === 'west' ? 1 : 2));
   }
-  prims.push(ln([[gx0, MV], [gx1, MV]], { lw: 0.35, layer: 'MAAIVELD' }));
+  prims.push(ln(prof || [[gx0, MV], [gx1, MV]], { lw: 0.35, layer: 'MAAIVELD' }));
+  if (prof && cfg.peilNAP != null) prims.push(...maaiveldMaten(prof, u0, u1, cfg.peilNAP));
   if (sec) {
     const cut = D.cutPrims(solids, view, near, M, 'DOORSNEDE');
     prims.push(...cut);
@@ -653,13 +715,14 @@ function elevation(model, M, cfg, side, opts = {}) {
     }
   }
   // mensen en heggen uit de bibliotheek als laatste, zodat ze vóór de gevel en de draairichtingslijnen liggen
-  if (sfeer && kleur && !sec && STL) prims.push(...staffageGevel(STL, model, view, side, solids, u1));
+  if (sfeer && kleur && !sec && STL) prims.push(...staffageGevel(STL, model, view, side, solids, u1, opGrond));
   // grids
   const horiz = side === 'front' || side === 'back';
   const grids = horiz ? M.gridsX : M.gridsY;
   const axis = horiz ? [1, 0, 0] : [0, 1, 0];
   prims.push(...gridLinesVertical(grids, (pos) => G.dot(view.u, axis.map((a) => a * pos)), -12 * S, M.top + 12 * S));
   prims.push(...levelMarks(M.levels, M.nok, u0 - 15 * S, u1 + 25 * S));
+  if (cfg.peilNAP != null) prims.push(txt([u1 + 25 * S + 1.6 * S, MV - 2.4 * S], 'P = NAP ' + napStr(cfg.peilNAP), 1.8, { anchor: 'start', layer: 'PEILMATEN' }));
   return { prims, title: opts.title };
 }
 
@@ -1067,7 +1130,7 @@ function silhouet(u, z, flip, variant = 0) {
 }
 // mensen en heggen in de gevels (keuze gebruiker): voorgevel heggen in de voortuinen (onderbroken voor de voordeuren)
 // + 4 mensen (bij een voordeur, met hond, fietser, wandelaar rechts); achtergevel 2 in de tuinen; zijgevels 1.
-function staffageGevel(lib, model, view, side, solids, uEind) {
+function staffageGevel(lib, model, view, side, solids, uEind, opGrond = (a) => a) {
   const out = [];
   // rijwoningen: groepen Woning_nn; anders (appartementen e.d.) de gevels boven maaiveld als gebouwbreedte
   let woning = solids.filter((s) => /\/Woning_\d+</.test(s.path));
@@ -1078,7 +1141,7 @@ function staffageGevel(lib, model, view, side, solids, uEind) {
   const uOf = (s) => { const a = G.dot(view.u, [s.bbox[0], s.bbox[1], 0]), b = G.dot(view.u, [s.bbox[3], s.bbox[4], 0]); return [Math.min(a, b), Math.max(a, b)]; };
   let w0 = Infinity, w1 = -Infinity; for (const s of woning) { const [a, b] = uOf(s); w0 = Math.min(w0, a); w1 = Math.max(w1, b); }
   if (!isFinite(w0)) return out;
-  const W = w1 - w0, F = (k, u, o) => figuur(lib, k, u, MV, o);
+  const W = w1 - w0, F = (k, u, o) => opGrond(figuur(lib, k, u, MV, o), u);
   if (side === 'front') {
     // voordeuren (kozijn), aaneengesloten deuren samen; vóór elke deur een pad van 1400 vrij
     const deuren = (algemeen
@@ -1096,7 +1159,7 @@ function staffageGevel(lib, model, view, side, solids, uEind) {
       const n = Math.max(1, Math.round((x1 - x0) / 1550)), sw = (x1 - x0) / n, rij = [];
       for (let i = 0; i < n; i++) {
         const c = x0 + sw * (i + 0.5), knip = [i === 0 ? -Infinity : c - sw / 2, i === n - 1 ? Infinity : c + sw / 2];
-        rij.push(...hegAquarel(lib, 'straight_bush_s_front_view', c, { w: sw + (n > 1 ? 400 : 0), h: 850, flip: i % 2 === 1, knip }, 31 + i + Math.round(c / 1000), false));
+        rij.push(...opGrond(hegAquarel(lib, 'straight_bush_s_front_view', c, { w: sw + (n > 1 ? 400 : 0), h: 850, flip: i % 2 === 1, knip }, 31 + i + Math.round(c / 1000), false), c));
       }
       const g = 'hrij' + Math.round(x0);
       out.push(...rij.filter((p) => p.t === 'path'), ...rij.filter((p) => p.t === 'circle').map((p) => ({ ...p, grp: g })), ...rij.filter((p) => p.t === 'line'));

@@ -1,6 +1,6 @@
 # Kapelle Kerkplein 65 - VO ontwerp, genereert primitieven (mm, lokaal assenstelsel).
 # X = noord -> zuid langs Kerkplein, Y = straat (0) -> hof. z = 0 = maaiveld / peil BG.
-import json, math, sys
+import json, os, math, sys
 
 P = []  # primitives
 
@@ -713,6 +713,62 @@ prof('Dak/Kap_F/Dakvlak_W', 'Dakpan_Antraciet', 'x', [(11351, 8700), (14481, 102
 prof('Dak/Kap_F/Dakvlak_O', 'Dakpan_Antraciet', 'x', [(14481, 10200), (17612, 8700), (17612, 9000), (14481, 10500)], 0, 8500)
 prof('Casco/Gevel_F_Top/N', MAT['F'], 'x', [(11351, 8700), (17612, 8700), (14481, 10200)], 0, 350)
 prof('Casco/Gevel_F_Top/Z', MAT['F'], 'x', [(11351, 8700), (17612, 8700), (14481, 10200)], 8150, 8500)
+
+# ---------------- v18: maaiveld (AHN) en plint tot onder maaiveld ----------------
+# peil (BG-vloer) = NAP +2,30; maaiveld uit AHN4 DTM (PDOK), in mm t.o.v. peil
+MVJ = json.load(open(os.path.join(os.path.dirname(os.path.abspath(globals().get('__file__', sys.argv[0]))), 'maaiveld_ahn.json')))
+mvp, mvf = [], []
+nx_ = len(MVJ['xs'])
+for j, y in enumerate(MVJ['ys']):
+    for i, x in enumerate(MVJ['xs']): mvp.append((x, y, MVJ['z'][j][i]))
+for j in range(len(MVJ['ys']) - 1):
+    for i in range(nx_ - 1):
+        a_, b_, c_, d_ = j * nx_ + i, j * nx_ + i + 1, (j + 1) * nx_ + i + 1, (j + 1) * nx_ + i
+        mvf += [[a_, b_, c_], [a_, c_, d_]]
+solid('Maaiveld/AHN_DTM', 'Maaiveld', mvp, mvf)
+# plint: buitenrand van de BG-vloeren, 350 dik, van -1500 tot 0 in het plintmetselwerk van het blok
+KERN_BG = [(19135, 2691), (20627, 2691), (20627, 10973), (16910, 10973), (16910, 9273), (19135, 9273), (19135, 7161), (16910, 7161), (16910, 5721), (18035, 5721), (18035, 5961), (19135, 5961)]
+FOOTS = [('E', E_FOOT), ('F', F_FOOT), ('D', D_FOOT), ('C', rect(16910, 2691, 20627, 10973)),   # kern als rechthoek: inkepingen zijn binnen
+         ('B', B_FOOT), ('A', A_FOOT)]
+def _edges(poly):
+    if area(poly) < 0: poly = poly[::-1]
+    return [(poly[i], poly[(i + 1) % len(poly)]) for i in range(len(poly))]
+def _vrij(nm, p, q):
+    # delen van rand p-q die niet samenvallen met een rand van een andere vloer (as-evenwijdig)
+    if p[0] == q[0]: ax_, c_, a0, a1 = 1, p[0], p[1], q[1]
+    elif p[1] == q[1]: ax_, c_, a0, a1 = 0, p[1], p[0], q[0]
+    else: return [(p, q)]
+    lo, hi = min(a0, a1), max(a0, a1); iv = [(lo, hi)]
+    for nm2, poly2 in FOOTS:
+        if nm2 == nm: continue
+        for r, t in _edges(poly2):
+            if ax_ == 1 and r[0] == t[0] == c_: o = (min(r[1], t[1]), max(r[1], t[1]))
+            elif ax_ == 0 and r[1] == t[1] == c_: o = (min(r[0], t[0]), max(r[0], t[0]))
+            else: continue
+            nw = []
+            for u0, u1 in iv:
+                if o[1] <= u0 or o[0] >= u1: nw.append((u0, u1)); continue
+                if o[0] > u0: nw.append((u0, o[0]))
+                if o[1] < u1: nw.append((o[1], u1))
+            iv = nw
+    out = []
+    for u0, u1 in iv:
+        if u1 - u0 < 50: continue
+        if a0 > a1: u0, u1 = u1, u0
+        out.append(((c_, u0), (c_, u1)) if ax_ == 1 else ((u0, c_), (u1, c_)))
+    return out
+PL_T, PL_Z = 350, -1500
+k_ = 0
+for nm, poly in FOOTS:
+    mat = MAT[nm] + '_Plint'
+    for p, q in _edges(poly):
+        for (p2, q2) in _vrij(nm, p, q):
+            L = math.hypot(q2[0] - p2[0], q2[1] - p2[1]); ux, uy = (q2[0] - p2[0]) / L, (q2[1] - p2[1]) / L
+            nx2, ny2 = -uy, ux   # links = binnen (polygoon tegen de klok in)
+            c = [(p2[0], p2[1]), (q2[0], q2[1]), (q2[0] + nx2 * PL_T, q2[1] + ny2 * PL_T), (p2[0] + nx2 * PL_T, p2[1] + ny2 * PL_T)]
+            pts = [(x, y, PL_Z) for x, y in c] + [(x, y, 0) for x, y in c]
+            solid(f'Casco/Gevel_Plint_Onder/{nm}_{k_}', mat, pts, [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
+            k_ += 1
 
 json.dump(P, open(sys.argv[1], 'w'))
 from collections import Counter
