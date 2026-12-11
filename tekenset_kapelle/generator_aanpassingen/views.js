@@ -1069,14 +1069,22 @@ function silhouet(u, z, flip, variant = 0) {
 // + 4 mensen (bij een voordeur, met hond, fietser, wandelaar rechts); achtergevel 2 in de tuinen; zijgevels 1.
 function staffageGevel(lib, model, view, side, solids, uEind) {
   const out = [];
-  const woning = solids.filter((s) => /\/Woning_\d+</.test(s.path));
+  // rijwoningen: groepen Woning_nn; anders (appartementen e.d.) de gevels boven maaiveld als gebouwbreedte
+  let woning = solids.filter((s) => /\/Woning_\d+</.test(s.path));
+  const algemeen = !woning.length;
+  if (algemeen) woning = solids.filter((s) => s.cat === 'gevel' && !s.huid && s.bbox[5] > 1);
+  const diep = (s) => Math.min(G.toView(view, [s.bbox[0], s.bbox[1], 0])[2], G.toView(view, [s.bbox[3], s.bbox[4], 0])[2]);
+  const voorvlak = woning.reduce((m, s) => Math.min(m, diep(s)), Infinity);
   const uOf = (s) => { const a = G.dot(view.u, [s.bbox[0], s.bbox[1], 0]), b = G.dot(view.u, [s.bbox[3], s.bbox[4], 0]); return [Math.min(a, b), Math.max(a, b)]; };
   let w0 = Infinity, w1 = -Infinity; for (const s of woning) { const [a, b] = uOf(s); w0 = Math.min(w0, a); w1 = Math.max(w1, b); }
   if (!isFinite(w0)) return out;
   const W = w1 - w0, F = (k, u, o) => figuur(lib, k, u, MV, o);
   if (side === 'front') {
     // voordeuren (kozijn), aaneengesloten deuren samen; vóór elke deur een pad van 1400 vrij
-    const deuren = woning.filter((s) => /\/Kozijnen\/Voordeur\//.test(s.path)).map(uOf).sort((a, b) => a[0] - b[0]);
+    const deuren = (algemeen
+      // voordeuren op maaiveld aan de voorzijde (niet die op galerijen of aan de hof)
+      ? solids.filter((s) => /\/Voordeur(\/|$)/.test(s.path) && s.bbox[2] < 200 && diep(s) - voorvlak < 4000) // ook iets teruggelegen entrees
+      : woning.filter((s) => /\/Kozijnen\/Voordeur\//.test(s.path))).map(uOf).sort((a, b) => a[0] - b[0]);
     const vrij = [];
     for (const d of deuren) { const l = vrij[vrij.length - 1]; if (l && d[0] < l[1] + 200) l[1] = Math.max(l[1], d[1]); else vrij.push([d[0], d[1]]); }
     let a = w0 + 150;
