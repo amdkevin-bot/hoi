@@ -24,6 +24,13 @@ def prof(path, mat, axis, poly, c0, c1):
 def rbox(path, mat, o, ang, s0, s1, n0, n1, z0, z1):
     P.append({'t': 'r', 'p': path, 'm': mat, 'o': [round(o[0]), round(o[1])], 'a': ang, 'v': [round(s0), round(n0), round(z0), round(s1), round(n1), round(z1)]})
 
+def solid(path, mat, pts, faces):
+    P.append({'t': 'f', 'p': path, 'm': mat, 'pts': [[round(c, 1) for c in q] for q in pts], 'f': faces})
+
+def hexa(path, mat, c):
+    # c: 8 hoekpunten, volgorde (s0,a),(s1,a),(s1,b),(s0,b) onder en daarna boven (zelfde volgorde)
+    solid(path, mat, c, [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
+
 def room(nr, name, poly, z):
     if area(poly) < 0: poly = poly[::-1]
     P.append({'t': 'room', 'nr': nr, 'name': name, 'poly': [[round(a), round(b)] for a, b in poly], 'z': z + 12})
@@ -413,7 +420,7 @@ def walls_E(z, zt, tag, nr, top=False):
              ('toilet', rect(4600, 5350, 5550, 6975)),
              ('berging', rect(5650, 5350, 6585, 6975)),
              ('badkamer', rect(6685, 5350, 9875, 6975))]
-    rooms.append(('dakterras', rect(6935, 378, 9875, 1959)) if top else ('loggia', rect(6935, 0, 9435, 1920)))
+    rooms.append(('dakterras', rect(6935, 350, 9875, 1959)) if top else ('loggia', rect(6935, 0, 9435, 1920)))
     app_rooms(nr, z, rooms)
     sanitair(f'Inrichting/{b}', [('douche', 8975, 6075, 9875, 6975), ('wastafel', 7300, 5350, 7900, 5800), ('toilet', 4885, 5350, 5265, 5950), ('fontein', 4600, 6500, 4850, 6850)], z)
     kitchen(f'Inrichting/{b}', 4700, 4650, 6400, 5250, z)
@@ -442,6 +449,81 @@ def party(z, zt, tag, lvl):
     box(f'Binnenwanden/WSW_{tag}/F_Ehal', 'Woningscheidend', 8150, 8175, z, 8500, 10973, zt)
     if lvl < 2:
         box(f'Binnenwanden/WSW_{tag}/B_A', 'Woningscheidend', 25477, 1691, z, 25727, 12276, zt)
+
+# ---------------- v12: mansardekap (stille kap) op hoekblok E ----------------
+KAP_HELLING = 75
+KAP_T = 300 / math.sin(math.radians(KAP_HELLING))       # horizontale dikte schild
+KAP_TAN = math.tan(math.radians(KAP_HELLING))
+KAP_PL = [(0, 8300), (0, 2795), (2795, 0), (6935, 0)]     # buitenrand kap (noord, hoek, straat)
+# dakkapellen per segment: (s hart vanaf segmentbegin, raambreedte)
+KAP_DK = {0: [(1500, 1100), (4200, 1100)], 1: [(2795 * math.sqrt(2) / 2, 1100)], 2: [(1225, 950), (2915, 950)]}
+
+def kap_seg(i):
+    (ax, ay), (bx, by) = KAP_PL[i], KAP_PL[i + 1]
+    L = math.hypot(bx - ax, by - ay); u = ((bx - ax) / L, (by - ay) / L)
+    return (ax, ay), u, (-u[1], u[0]), L
+
+def kap_pt(i, s, n, z):
+    A, u, nv, L = kap_seg(i)
+    j = None
+    if s <= 0.01 and i > 0: j = i - 1
+    if s >= L - 0.01 and i < len(KAP_PL) - 2: j = i + 1
+    if j is not None:
+        V = A if s <= 0.01 else (A[0] + u[0] * L, A[1] + u[1] * L)
+        n2 = kap_seg(j)[2]; k = n / (1 + nv[0] * n2[0] + nv[1] * n2[1])
+        return (V[0] + k * (nv[0] + n2[0]), V[1] + k * (nv[1] + n2[1]), z)
+    return (A[0] + u[0] * s + nv[0] * n, A[1] + u[1] * s + nv[1] * n, z)
+
+def kap_vol(path, mat, i, s0, s1, quad):
+    # quad: 4 punten (n, z) in volgorde rond; uitgezet tussen s0 en s1
+    c = [kap_pt(i, s0, n, z) for n, z in quad] + [kap_pt(i, s1, n, z) for n, z in quad]
+    solid(path, mat, c, [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]])
+
+def kap_out(z, z0):
+    return (z - z0) / KAP_TAN
+
+def mansarde_E(z, tag):
+    zt = z + 3000
+    ZS, ZH, ZR = z + 850, z + 2550, z + 2800          # dakkapel: onderkant raam, bovenkant raam, dak
+    DF = kap_out(ZS, z)                                 # voorvlak dakkapel ligt op het schild bij de borstwering
+    band = lambda za, zb: [(kap_out(za, z), za), (kap_out(za, z) + KAP_T, za), (kap_out(zb, z) + KAP_T, zb), (kap_out(zb, z), zb)]
+    for i in range(len(KAP_PL) - 1):
+        A, u, nv, L = kap_seg(i)
+        cuts = sorted((c - w / 2 - 100, c + w / 2 + 100, w) for c, w in KAP_DK.get(i, []))
+        cur = 0; k = 0
+        for a, b, w in cuts:
+            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, a, band(z, zt)); k += 1
+            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, a, b, band(z, ZS)); k += 1
+            kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, a, b, band(ZR, zt)); k += 1
+            # dakkapel
+            dk = f'Dak/Kap_E/Dakkapel_{i}_{k}'
+            wang = [(DF, ZS), (kap_out(ZS, z) + KAP_T, ZS), (kap_out(ZR, z) + KAP_T, ZR), (DF, ZR)]
+            kap_vol(f'{dk}/Wang_L', 'Zink_Antraciet', i, a, a + 100, wang)
+            kap_vol(f'{dk}/Wang_R', 'Zink_Antraciet', i, b - 100, b, wang)
+            kap_vol(f'{dk}/Boeiboord', 'Zink_Antraciet', i, a + 100, b - 100, [(DF, ZH), (DF + 100, ZH), (DF + 100, ZR), (DF, ZR)])
+            kap_vol(f'{dk}/Dak', 'Zink_Antraciet', i, a - 50, b + 50, [(DF - 80, ZR), (kap_out(ZR, z) + KAP_T, ZR), (kap_out(ZR, z) + KAP_T, ZR + 120), (DF - 80, ZR + 120)])
+            kp = f'Kozijnen/E2_Dakkapel_{i}_{k}'
+            kap_vol(f'{kp}/Kozijn', KW, i, a + 100, b - 100, [(DF + 20, ZS), (DF + 90, ZS), (DF + 90, ZH), (DF + 20, ZH)])
+            kap_vol(f'{kp}/Glas', 'Glas', i, a + 160, b - 160, [(DF + 10, ZS + 60), (DF + 20, ZS + 60), (DF + 20, ZH - 60), (DF + 10, ZH - 60)])
+            cur = b
+        kap_vol(f'Dak/Kap_E/Dakvlak_{i}_{k}', 'Dakpan_Antraciet', i, cur, L, band(z, zt))
+        # goot langs de voet van de kap
+        kap_vol(f'Dak/Kap_E/Goot_{i}', 'Zink_Antraciet', i, 0, L, [(-150, z - 100), (150, z - 100), (150, z + 100), (-150, z + 100)])
+    # dakterras: achterwand (pui) en zijwang in de kap
+    wid[0] += 2   # v12: kozijnnummering gelijk houden (vervallen ramen E2_W)
+    facade('E2_Terras', 'Paneel_Antraciet', 6935, 1959, 9875, 2309, z, z + 2700, '-y', [('F', 8400)], tag)
+    wid[0] += 2   # v12: idem (vervallen ramen E2_N)
+    facade('E2_Hal', HG, 8500, 10623, 9875, 10973, z, z + 2700, '+y', [('D', 9187)], tag)
+    prof('Casco/Gevel_E2_Terras_Wang/2e', 'Paneel_Antraciet', 'x',
+         [(KAP_T, z), (2309, z), (2309, z + 2700), (kap_out(z + 2700, z) + KAP_T, z + 2700)], 6585, 6935)
+    # plat dak boven de kap
+    inner = [kap_pt(0, 0, kap_out(zt, z) + KAP_T, 0)[:2]]
+    for i in range(len(KAP_PL) - 1):
+        L = kap_seg(i)[3]
+        inner.append(kap_pt(i, L, kap_out(zt, z) + KAP_T, 0)[:2])
+    ext('Dak/Plat_E/Dakvlak_E2', 'Dak_Plat', inner + [(6935, 1959), (10000, 1959), (10000, 10973), (8500, 10973), (8500, 8300)], zt - 300, zt)
+    ext('Dak/Plat_F/Dakvlak_F_plat', 'Dak_Plat', rect(0, 8300, 8500, 11351), zt - 300, zt)
+    box('Casco/Gevel_E2/Dakrand/F_N', MAT['F'], 0, 8300, zt, 200, 11351, zt + 200)
 
 # ---------------- per level ----------------
 nr_by = {0: {'F': 1, 'E': 2, 'D': 3, 'B': 4, 'A': 5}, 1: {'F': 6, 'E': 7, 'D': 8, 'B': 9, 'A': 10}, 2: {'F': 11, 'E': 12, 'D': 13}}
@@ -474,31 +556,12 @@ for lvl in (0, 1, 2):
         for nm_, x0_, x1_ in [('W', 6935, 6947), ('O', 9423, 9435)]:
             box(f'Casco/Gevel_Loggia_Paneel/E_{tag}_{nm_}', 'Paneel_Antraciet', x0_, 0, z, x1_, 1920, z + 3000)
     else:
-        m = MAT['E2']
-        facade('E2_W', m, 2920, 378, 6585, 728, z, zt, '-y', [('F95', 4020), ('F95', 5710)], tag)
-        facade('E2_Terug', m, 6585, 378, 6935, 2309, z, zt, '+x', [], tag)
-        facade('E2_Terras', m, 6935, 1959, 9875, 2309, z, zt, '-y', [('F', 8400)], tag)
-        facade('E2_N', m, 300, 2997, 650, 8175, z, zt, '-x', [('F', 4100), ('R', 6800)], tag)
-        facade('E2_Hal', HG, 8500, 10623, 9875, 10973, z, zt, '+y', [('D', 9187)], tag)
-        L = 2620 * math.sqrt(2)
-        o = (300, 2997)
-        rbox(f'Casco/Gevel_E2_Hoek/{tag}/Deel_0', m, o, -45, 0, L / 2 - 550, 0, 350, z, zt)
-        rbox(f'Casco/Gevel_E2_Hoek/{tag}/Deel_1', m, o, -45, L / 2 + 550, L, 0, 350, z, zt)
-        rbox(f'Casco/Gevel_E2_Hoek/{tag}/Deel_2', m, o, -45, L / 2 - 550, L / 2 + 550, 0, 350, z + 2500, zt)
-        rbox(f'Kozijnen/E2_Hoek/Kozijn', KW, o, -45, L / 2 - 550, L / 2 + 550, FR, FR + FD, z, z + 2500)
-        rbox(f'Kozijnen/E2_Hoek/Glas', 'Glas', o, -45, L / 2 - 490, L / 2 + 490, FR - 10, FR, z + 60, z + 2440)
+        mansarde_E(z, tag)
         walls_E(z, zt, tag, n['E'], top=True)
-        # dakterras + borstwering op 1e-verdieping-dak van E
-        rails('Hekwerken/Dakterras_E', [(6935, 175), (9875, 175)], z)
+        # dakterras in de kap + borstwering op het dak van de 1e verdieping
+        rails('Hekwerken/Dakterras_E', [(6985, 175), (9875, 175)], z)
         mE = MAT['E']
-        box('Casco/Gevel_E_Dakrand/W', mE, 2795, 0, z, 10000, 350, z + 300)
-        box('Casco/Gevel_E_Dakrand/N', mE, 0, 2795, z, 350, 8300, z + 300)
-        rbox('Casco/Gevel_E_Dakrand/Hoek', mE, (0, 2795), -45, 0, 2795 * math.sqrt(2), 0, 350, z, z + 300)
-        # dak E2 + strook + plat deel F
-        ext('Dak/Plat_E/Dakvlak_E2', 'Dak_Plat', E2_FOOT, z + 2700, z + 3000)
-        ext('Dak/Plat_F/Dakvlak_F_plat', 'Dak_Plat', rect(0, 8300, 8500, 11351), z + 2700, z + 3000)
-        for nm, x0, y0, x1, y1 in [('W', 2920, 378, 6935, 578), ('N', 300, 2997, 500, 8300), ('F_N', 0, 8300, 200, 11351)]:
-            box(f'Casco/Gevel_E2/Dakrand/{nm}', m if nm != 'F_N' else MAT['F'], x0, y0, z + 3000, x1, y1, z + 3200)
+        box('Casco/Gevel_E_Dakrand/W', mE, 6935, 0, z, 10000, 350, z + 300)
     # ---- F ----
     m = MAT['F']
     ztF = zt
@@ -570,6 +633,16 @@ for lvl in (0, 1, 2):
         box(f'Casco/Gevel_Hout_Vloerrand/Kern_O_{tag}', HG, 17035, 10973, z + 2700, 20502, 10983, z + 3000)
         walls_A(z, zt, tag, n['A'])
 
+# v12: wanden op de 2e verdieping van E aansluiten op de onderkant van de mansardekap
+for p in P:
+    if p['t'] == 'b' and p['p'] in ('Binnenwanden/WSW_2e/E_F', 'Binnenwanden/Woning_12/E1_0'):
+        x0, y0, z0, x1, y1, z1 = p['v']
+        xin = lambda zz: kap_out(zz, 6000) + KAP_T
+        pts = [(x0, z0), (x1, z0), (x1, z1), (xin(z1), z1)]
+        if xin(z0) < x0: pts.append((x0, 6000 + (x0 - KAP_T) * KAP_TAN))
+        q = [(round(a), round(b)) for a, b in pts]
+        if area(q) < 0: q = q[::-1]
+        p.update({'t': 'p', 'ax': 'y', 'poly': [list(v) for v in q], 'c': [y0, y1]}); del p['v']
 # kelder trap + kern
 core_level(-3000, None, 2700)
 for z, tag in [(-3000, 'Kelder'), (0, 'BG'), (3000, '1e')]:

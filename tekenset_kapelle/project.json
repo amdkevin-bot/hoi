@@ -317,6 +317,10 @@
   "Beton_Kelder": {
    "label": null,
    "textuur": "zink"
+  },
+  "Zink_Antraciet": {
+   "label": "zink, antraciet (dakkapellen, goot)",
+   "textuur": "zink"
   }
  }
 }

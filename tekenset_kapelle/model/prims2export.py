@@ -2,7 +2,7 @@ import json, math, sys
 P = json.load(open(sys.argv[1]))
 for f in sys.argv[2:-1]: P += json.load(open(f))
 COLS = {'MW1_Aubergine': (104, 30, 64), 'MW2_Rozerood': (160, 46, 72), 'MW3_Oranjerood': (180, 74, 50), 'MW5_Rood': (196, 50, 40),
-        'MW5_Roodbruin': (92, 30, 28), 'Zink_Licht': (184, 186, 188), 'Beton_Kelder': (160, 160, 155), 'Kozijn_Wit': (244, 244, 240),
+        'MW5_Roodbruin': (92, 30, 28), 'Zink_Licht': (184, 186, 188), 'Beton_Kelder': (160, 160, 155), 'Kozijn_Wit': (244, 244, 240), 'Kozijn_Antraciet': (52, 54, 58), 'Omlijsting_Antraciet': (66, 68, 72), 'Hout_Grijs': (150, 146, 138), 'Zink_Antraciet': (62, 64, 68),
         'Omlijsting_Wit': (238, 238, 234), 'Kader_Grijs': (120, 122, 124), 'Paneel_Antraciet': (70, 72, 76), 'Glas': (120, 150, 170, 150),
         'Voordeur_Hout': (90, 62, 40), 'Dakpan_Antraciet': (58, 60, 63), 'Dak_Plat': (110, 110, 110), 'Binnenwand': (225, 222, 215),
         'Woningscheidend': (205, 200, 190), 'KZS_Trappenhuis': (215, 210, 200), 'Vloer_Beton': (185, 185, 180), 'Trap_Beton': (170, 170, 165),
@@ -36,6 +36,8 @@ for p in P:
     elif t == 'r':
         s0, n0, z0, s1, n1, z1 = p['v']; o = p['o']; a = math.radians(p['a']); ca, sa = math.cos(a), math.sin(a)
         F = prism([(s0, n0), (s1, n0), (s1, n1), (s0, n1)], z0, z1, lambda s, n, z: (o[0] + ca * s - sa * n, o[1] + sa * s + ca * n, z))
+    elif t == 'f':
+        F = [[tuple(p['pts'][k]) for k in f] for f in p['f']]
     sid += 1; used.add(p['m'])
     L.append(f'S{sid}|root/Appartementengebouw/{p["p"]}|')
     for f in F: L.append(f'F{sid}|{p["m"]}|' + ','.join(','.join(fmt(c) for c in v) for v in f) + '|')
