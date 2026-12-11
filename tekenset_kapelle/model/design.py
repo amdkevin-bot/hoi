@@ -439,7 +439,7 @@ def walls_F(z, zt, tag, nr):
                       ('toilet', rect(7050, 8425, 8150, 10400)),
                       ('hal', rect(4900, 10500, 8150, 12600)),
                       ('slaapkamer', rect(4900, 12700, 8150, 15300)),
-                      ('loggia', rect(0, 8650, 1800, 11350))])
+                      ('loggia', rect(0, 8650, 1800, 11350)) if nr != 11 else ('dakterras', rect(0, 8425, 1800, 11350))])
     sanitair(f'Inrichting/{b}', [('douche', 4900, 8425, 5800, 9325), ('wastafel', 6100, 8425, 6700, 8875), ('toilet', 7410, 8425, 7790, 9025), ('fontein', 7900, 9600, 8150, 9950)], z)
     kitchen(f'Inrichting/{b}', 5200, 15400, 8000, 16000, z)
 
@@ -522,8 +522,8 @@ def mansarde_E(z, tag):
         L = kap_seg(i)[3]
         inner.append(kap_pt(i, L, kap_out(zt, z) + KAP_T, 0)[:2])
     ext('Dak/Plat_E/Dakvlak_E2', 'Dak_Plat', inner + [(6935, 1959), (10000, 1959), (10000, 10973), (8500, 10973), (8500, 8300)], zt - 300, zt)
-    ext('Dak/Plat_F/Dakvlak_F_plat', 'Dak_Plat', rect(0, 8300, 8500, 11351), zt - 300, zt)
-    box('Casco/Gevel_E2/Dakrand/F_N', MAT['F'], 0, 8300, zt, 200, 11351, zt + 200)
+    ext('Dak/Plat_F/Dakvlak_F_plat', 'Dak_Plat', rect(1800, 8300, 8500, 11351), zt - 300, zt)
+    # v13: dakrand F_N vervalt (dak achter de stille kap, geen opstand in de gevel)
 
 # ---------------- per level ----------------
 nr_by = {0: {'F': 1, 'E': 2, 'D': 3, 'B': 4, 'A': 5}, 1: {'F': 6, 'E': 7, 'D': 8, 'B': 9, 'A': 10}, 2: {'F': 11, 'E': 12, 'D': 13}}
@@ -567,13 +567,17 @@ for lvl in (0, 1, 2):
     ztF = zt
     facade('F_N', m, 0, 11700, 350, 17262, z, ztF, '-x', [('F', 13300), ('F', 15800)], tag)
     # v7: inpandige loggia in de noordgevel van F voor de slaapkamer (01.1 / 06.1 / 11.1)
-    facade('F_LoggiaZ', m, 0, 8300, 2150, 8650, z, ztF, '+y', [], tag)
+    if lvl < 2:
+        facade('F_LoggiaZ', m, 0, 8300, 2150, 8650, z, ztF, '+y', [], tag)
+    else:
+        # v13: loggia app. 11 wordt open dakterras; alleen een neut naast de pui sluit de slaapkamer af
+        box('Casco/Gevel_F_Terras/2e/Neut', 'Paneel_Antraciet', 1800, 8425, z, 2150, 8650, ztF)
     facade('F_LoggiaN', m, 0, 11350, 2150, 11700, z, ztF, '-y', [], tag)
     facade('F_LoggiaA', 'Paneel_Antraciet', 1800, 8650, 2150, 11350, z, ztF, '-x', [('L17', 10000)], tag)
-    for nm_, y0_, y1_ in [('Z', 8650, 8662), ('N', 11338, 11350)]:
-        box(f'Casco/Gevel_Loggia_Paneel/F_{tag}_{nm_}', 'Paneel_Antraciet', 0, y0_, z, 1800, y1_, z + 3000)
+    for nm_, y0_, y1_ in ([('Z', 8650, 8662), ('N', 11338, 11350)] if lvl < 2 else [('N', 11338, 11350)]):
+        box(f'Casco/Gevel_Loggia_Paneel/F_{tag}_{nm_}', 'Paneel_Antraciet', 0, y0_, z, 1800, y1_, z + (3000 if lvl < 2 else 2700))
     if lvl >= 1:
-        rails(f'Hekwerken/Loggia_F_{tag}', [(25, 8650), (25, 11350)], z)
+        rails(f'Hekwerken/Loggia_F_{tag}', [(25, 8650 if lvl < 2 else 8300), (25, 11350)], z)
     facade('F_O', m, 0, 17262, 8500, 17612, z, ztF, '+y', [('G', 2575), ('F', 6500)], tag)
     facade('F_Z_Gal', HG, 8150, 10973, 8500, 12700, z, ztF, '+x', [('D', 12030)], tag)
     facade('F_Z', m, 8150, 12700, 8500, 17262, z, ztF, '+x', [('R', 14000), ('F', 16300)], tag)
