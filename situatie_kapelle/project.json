@@ -60,40 +60,16 @@
      10973
     ],
     [
-     20502,
+     25377,
      10973
     ],
     [
-     20502,
-     12254
-    ],
-    [
-     25477,
-     12254
-    ],
-    [
-     25477,
+     25377,
      12626
-    ],
-    [
-     27200,
-     12626
-    ],
-    [
-     27200,
-     13900
-    ],
-    [
-     20502,
-     13900
-    ],
-    [
-     20502,
-     12373
     ],
     [
      8500,
-     12373
+     12626
     ]
    ]
   ]
@@ -107,24 +83,28 @@
      1691
     ],
     [
-     30110,
+     27315,
      1691
     ],
     [
      30110,
+     4486
+    ],
+    [
+     30110,
      12626
     ],
     [
-     25477,
+     25377,
      12626
     ],
     [
-     25477,
-     12254
+     25377,
+     10973
     ],
     [
      25602,
-     12254
+     10973
     ]
    ],
    "lagen": 2,
@@ -146,14 +126,6 @@
     ],
     [
      25602,
-     12254
-    ],
-    [
-     20502,
-     12254
-    ],
-    [
-     20502,
      10973
     ],
     [
@@ -537,8 +509,8 @@
  "kengetal_galerij": "galerij 1e verdieping (overstek)",
  "kengetallen_extra": [
   [
-   "woningen (BG 5, 1e 5, 2e 3)",
-   "13"
+   "woningen (BG 5, 1e 5, 2e 4)",
+   "14"
   ],
   [
    "hoogte: plat 6,3 / 9,2 m, nok D 10,95 m (t.o.v. peil)",
@@ -548,10 +520,10 @@
  "teksten": {
   "VO": [
    "Voorlopig ontwerp",
-   "13 appartementen aan het Kerkplein, hof als tuin",
+   "14 appartementen aan het Kerkplein, hof als tuin",
    [
     "Entree aan het Kerkplein via het teruggelegde trappenhuis; galerij aan de hofzijde.",
-    "Bergingen in de kelder; bezoekersfietsen in de hof."
+    "Bergingen in de kelder via hellingbaan en put; bezoekersfietsen in de hof."
    ]
   ],
   "toelichting": [
@@ -561,7 +533,7 @@
   ]
  },
  "titelblok": {
-  "project": "Nieuwbouw 13 appartementen\nKerkplein 65, Kapelle",
+  "project": "Nieuwbouw 14 appartementen\nKerkplein 65, Kapelle",
   "onderdeel": "Situatie",
   "fase": "voorlopig ontwerp",
   "opdrachtgever": "-",
@@ -569,5 +541,68 @@
   "gecontroleerd": "-",
   "werknummer": "-",
   "formaat": "A2"
- }
+ },
+ "extra_vlakken": [
+  {
+   "poly_lok": [
+    [
+     22000,
+     10973
+    ],
+    [
+     25377,
+     10973
+    ],
+    [
+     25377,
+     14126
+    ],
+    [
+     22000,
+     14126
+    ]
+   ],
+   "fill": "#8f8b85",
+   "stroke": "#3a3a3a",
+   "legenda": "open put -3,0 m (kelderentree), loopbrug op BG-peil"
+  },
+  {
+   "poly_lok": [
+    [
+     25377,
+     12826
+    ],
+    [
+     32577,
+     12826
+    ],
+    [
+     32577,
+     14126
+    ],
+    [
+     25377,
+     14126
+    ]
+   ],
+   "fill": "#a9a59e",
+   "stroke": "#3a3a3a",
+   "legenda": "hellingbaan naar de kelder (1:4, indicatief)",
+   "strepen": {
+    "as_lok": [
+     [
+      25377,
+      13476
+     ],
+     [
+      32577,
+      13476
+     ]
+    ],
+    "breedte": 1300,
+    "n": 14
+   },
+   "label": "hellingbaan ↓"
+  }
+ ]
 }
