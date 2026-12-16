@@ -387,7 +387,7 @@ def sanitair(base, items, z):
 def kitchen(base, x0, y0, x1, y1, z):
     box(f'{base}/Keuken/Onderkasten', 'Keuken_Wit', x0, y0, z, x1, y1, z + 900)
 
-def walls_A(z, zt, tag, nr):
+def walls_A_v21(z, zt, tag, nr):
     b = f'Woning_{nr:02d}'
     iwall(f'Binnenwanden/{b}/A1', 'Binnenwand', 25727, 6941, 29760, 7041, z, zt, doors=[26500])
     iwall(f'Binnenwanden/{b}/A2', 'Binnenwand', 27250, 7041, 27350, 12276, z, zt, doors=[7800, 10050])
@@ -399,7 +399,7 @@ def walls_A(z, zt, tag, nr):
     sanitair(f'Inrichting/{b}', [('douche', 28860, 8141, 29760, 9041), ('wastafel', 27500, 7041, 28100, 7491), ('toilet', 28300, 7041, 28680, 7641)], z)
     kitchen(f'Inrichting/{b}', 27200, 6341, 29500, 6941, z)
 
-def walls_B(z, zt, tag, nr):
+def walls_B_v21(z, zt, tag, nr):
     # indeling volgens handschets plattegrond 4: woonkamer straatzijde, berging/techniek + badkamer,
     # slaapkamer hofzijde bij de kern, hal langs de wand met A met voordeur in de hofgevel.
     b = f'Woning_{nr:02d}'
@@ -419,7 +419,7 @@ def walls_B(z, zt, tag, nr):
     kitchen(f'Inrichting/{b}', 20752, 2700, 21352, 5000, z)
     box(f'Inrichting/{b}/Kastenwand/Kasten', 'Keuken_Wit', 24877, 3800, z, 25477, 5710, z + 2400)
 
-def walls_D(z, zt, tag, nr):
+def walls_D_v21(z, zt, tag, nr):
     b = f'Woning_{nr:02d}'
     iwall(f'Binnenwanden/{b}/D1', 'Binnenwand', 10125, 5050, 16785, 5150, z, zt, doors=[13700])
     iwall(f'Binnenwanden/{b}/D2', 'Binnenwand', 13005, 5150, 13105, 10623, z, zt, doors=[6000, 8500])
@@ -439,7 +439,7 @@ def walls_D(z, zt, tag, nr):
     sanitair(f'Inrichting/{b}', [('douche', 10125, 6300, 11025, 7200), ('wastafel', 11300, 5150, 11900, 5600), ('toilet', 15005, 5610, 15605, 5990)], z)
     kitchen(f'Inrichting/{b}', 14300, 4450, 16700, 5050, z)
 
-def walls_E(z, zt, tag, nr, top=False):
+def walls_E_v21(z, zt, tag, nr, top=False):
     b = f'Woning_{nr:02d}'
     ys = 2309 if top else 2270
     xw = 650 if top else 350
@@ -465,7 +465,7 @@ def walls_E(z, zt, tag, nr, top=False):
     sanitair(f'Inrichting/{b}', [('douche', 8975, 6075, 9875, 6975), ('wastafel', 7300, 5350, 7900, 5800), ('toilet', 4885, 5350, 5265, 5950), ('fontein', 4600, 6500, 4850, 6850)], z)
     kitchen(f'Inrichting/{b}', 4700, 4650, 6400, 5250, z)
 
-def walls_F(z, zt, tag, nr):
+def walls_F_v21(z, zt, tag, nr):
     b = f'Woning_{nr:02d}'
     iwall(f'Binnenwanden/{b}/F1', 'Binnenwand', 4800, 8425, 4900, 15400, z, zt, doors=[11025, 12100])
     iwall(f'Binnenwanden/{b}/F2', 'Binnenwand', 2150, 11600, 4800, 11700, z, zt)
@@ -482,6 +482,99 @@ def walls_F(z, zt, tag, nr):
                       ('loggia', rect(0, 8650, 1800, 11350)) if nr != 11 else ('dakterras', rect(0, 8425, 1800, 11350))])
     sanitair(f'Inrichting/{b}', [('douche', 4900, 8425, 5800, 9325), ('wastafel', 6100, 8425, 6700, 8875), ('toilet', 7410, 8425, 7790, 9025), ('fontein', 7900, 9600, 8150, 9950)], z)
     kitchen(f'Inrichting/{b}', 5200, 15400, 8000, 16000, z)
+
+
+# ---------------- v22: interne indeling BG + 1e volgens rode schets van Kevin (contouren v21) ----------------
+# entree en halletjes max 1200 breed. De 2e verdieping (11, 12, 13) houdt de v21-indeling.
+def walls_F(z, zt, tag, nr):
+    if nr >= 11: return walls_F_v21(z, zt, tag, nr)
+    b = f'Woning_{nr:02d}'
+    iwall(f'Binnenwanden/{b}/F1', 'Binnenwand', 2150, 11600, 8150, 11700, z, zt, doors=[6100, 7400])
+    iwall(f'Binnenwanden/{b}/F2', 'Binnenwand', 5550, 11700, 5650, 17262, z, zt, doors=[12300, 16630])
+    iwall(f'Binnenwanden/{b}/F3', 'Binnenwand', 5650, 12900, 8150, 13000, z, zt, doors=[6900])
+    iwall(f'Binnenwanden/{b}/F4', 'Binnenwand', 5650, 15900, 8150, 16000, z, zt)
+    iwall(f'Binnenwanden/{b}/F5', 'Binnenwand', 6550, 8425, 6650, 11600, z, zt)
+    app_rooms(nr, z, [('slaapkamer', rect(2150, 8425, 6550, 11600)),
+                      ('woonkamer/keuken', rect(350, 11700, 5550, 17262)),
+                      ('badkamer', rect(6650, 8425, 8150, 11600)),
+                      ('hal', rect(5650, 11700, 8150, 12900)),
+                      ('slaapkamer', rect(5650, 13000, 8150, 15900)),
+                      ('berging', rect(5650, 16000, 8150, 17262)),
+                      ('loggia', rect(0, 8650, 1800, 11350))])
+    sanitair(f'Inrichting/{b}', [('douche', 7250, 8425, 8150, 9325), ('wastafel', 6650, 9600, 7100, 10200), ('toilet', 7550, 10600, 8150, 10980)], z)
+    kitchen(f'Inrichting/{b}', 4950, 13300, 5550, 16300, z)
+
+def walls_E(z, zt, tag, nr, top=False):
+    if top: return walls_E_v21(z, zt, tag, nr, top=True)
+    b = f'Woning_{nr:02d}'
+    iwall(f'Binnenwanden/{b}/E1', 'Binnenwand', 350, 6200, 4500, 6300, z, zt, doors=[3950])
+    iwall(f'Binnenwanden/{b}/E2', 'Binnenwand', 3300, 6300, 3400, 8175, z, zt, doors=[7600])
+    iwall(f'Binnenwanden/{b}/E3', 'Binnenwand', 4600, 6975, 9875, 7075, z, zt, doors=[5050, 6093, 7400])
+    iwall(f'Binnenwanden/{b}/E4', 'Binnenwand', 4500, 5150, 4600, 7075, z, zt)
+    iwall(f'Binnenwanden/{b}/E5', 'Binnenwand', 4600, 5150, 9875, 5250, z, zt)
+    iwall(f'Binnenwanden/{b}/E6', 'Binnenwand', 5500, 5250, 5600, 6975, z, zt)
+    iwall(f'Binnenwanden/{b}/E7', 'Binnenwand', 6585, 5250, 6685, 6975, z, zt)
+    iwall(f'Binnenwanden/{b}/E8', 'Binnenwand', 6585, 2270, 6685, 5150, z, zt, doors=[4600])
+    app_rooms(nr, z, [('woonkamer/keuken', [(350, 2940), (2940, 350), (6585, 350), (6585, 5150), (4500, 5150), (4500, 6200), (350, 6200)]),
+                      ('slaapkamer', rect(6685, 2270, 9875, 5150)),
+                      ('slaapkamer', rect(350, 6300, 3300, 8175)),
+                      ('hal', [(3400, 6300), (4500, 6300), (4500, 7075), (9875, 7075), (9875, 10623), (8500, 10623), (8500, 8175), (3400, 8175)]),
+                      ('toilet', rect(4600, 5250, 5500, 6975)),
+                      ('berging', rect(5600, 5250, 6585, 6975)),
+                      ('badkamer', rect(6685, 5250, 9875, 6975)),
+                      ('loggia', rect(6935, 0, 9435, 1920))])
+    sanitair(f'Inrichting/{b}', [('douche', 8975, 6075, 9875, 6975), ('wastafel', 7300, 5250, 7900, 5700), ('toilet', 4860, 5250, 5240, 5850), ('fontein', 4600, 6500, 4850, 6850)], z)
+    kitchen(f'Inrichting/{b}', 600, 5600, 3400, 6200, z)
+
+def walls_D(z, zt, tag, nr):
+    if nr >= 11: return walls_D_v21(z, zt, tag, nr)
+    b = f'Woning_{nr:02d}'
+    iwall(f'Binnenwanden/{b}/D1', 'Binnenwand', 10125, 5050, 16785, 5150, z, zt, doors=[13900])
+    iwall(f'Binnenwanden/{b}/D2', 'Binnenwand', 13200, 5150, 13300, 10623, z, zt, doors=[6100, 8600])
+    iwall(f'Binnenwanden/{b}/D3', 'Binnenwand', 10125, 7200, 13200, 7300, z, zt)
+    iwall(f'Binnenwanden/{b}/D4', 'Binnenwand', 14500, 5150, 14600, 10623, z, zt, doors=[5800, 7100, 8900])
+    iwall(f'Binnenwanden/{b}/D5', 'Binnenwand', 15450, 5150, 15550, 6450, z, zt)
+    iwall(f'Binnenwanden/{b}/D6', 'Binnenwand', 14600, 6450, 15550, 6550, z, zt)
+    iwall(f'Binnenwanden/{b}/D7', 'Binnenwand', 14600, 7650, 16785, 7750, z, zt)
+    app_rooms(nr, z, [('woonkamer/keuken', [(10125, 544), (13105, 544), (13105, 2270), (16785, 2270), (16785, 5050), (10125, 5050)]),
+                      ('hal', rect(13300, 5150, 14500, 10623)),
+                      ('badkamer', rect(10125, 5150, 13200, 7200)),
+                      ('slaapkamer', rect(10125, 7300, 13200, 10623)),
+                      ('toilet', rect(14600, 5150, 15450, 6450)),
+                      ('berging', [(14600, 6550), (15550, 6550), (15550, 5150), (16785, 5150), (16785, 7650), (14600, 7650)]),
+                      ('slaapkamer', rect(14600, 7750, 16785, 10623)),
+                      ('loggia', rect(13455, 194, 16336, 1920))])
+    sanitair(f'Inrichting/{b}', [('douche', 10125, 6300, 11025, 7200), ('wastafel', 11300, 5150, 11900, 5600), ('toilet', 14850, 5700, 15450, 6080)], z)
+    kitchen(f'Inrichting/{b}', 14300, 4450, 16700, 5050, z)
+
+def walls_B(z, zt, tag, nr):
+    b = f'Woning_{nr:02d}'
+    iwall(f'Binnenwanden/{b}/B1', 'Binnenwand', 20752, 5710, 25477, 5810, z, zt, doors=[24877])
+    iwall(f'Binnenwanden/{b}/B2', 'Binnenwand', 20752, 7630, 24177, 7730, z, zt)
+    iwall(f'Binnenwanden/{b}/B3', 'Binnenwand', 24177, 5810, 24277, 11204, z, zt, doors=[6700, 9000])
+    iwall(f'Binnenwanden/{b}/B4', 'Binnenwand', 24177, 11204, 24277, 11904, z, zt, doors=[11604], dw=600)
+    iwall(f'Binnenwanden/{b}/MK1', 'Binnenwand', 23477, 11204, 24177, 11304, z, zt)
+    iwall(f'Binnenwanden/{b}/MK2', 'Binnenwand', 23477, 11304, 23577, 11904, z, zt)
+    app_rooms(nr, z, [('woonkamer/keuken', rect(20752, 2041, 25477, 5710)),
+                      ('badkamer', rect(20752, 5810, 24177, 7630)),
+                      ('slaapkamer', [(20752, 7730), (24177, 7730), (24177, 11204), (23477, 11204), (23477, 11904), (20752, 11904)]),
+                      ('hal', rect(24277, 5810, 25477, 11904)),
+                      ('meterkast', rect(23577, 11304, 24177, 11904))])
+    sanitair(f'Inrichting/{b}', [('douche', 23277, 6730, 24177, 7630), ('wastafel', 21300, 5810, 21900, 6260), ('toilet', 20752, 7150, 21352, 7530)], z)
+    kitchen(f'Inrichting/{b}', 20752, 2700, 21352, 5000, z)
+    box(f'Inrichting/{b}/Kastenwand/Kasten', 'Keuken_Wit', 24877, 3800, z, 25477, 5710, z + 2400)
+
+def walls_A(z, zt, tag, nr):
+    b = f'Woning_{nr:02d}'
+    iwall(f'Binnenwanden/{b}/A1', 'Binnenwand', 25727, 6941, 29760, 7041, z, zt, doors=[26327])
+    iwall(f'Binnenwanden/{b}/A2', 'Binnenwand', 26927, 7041, 27027, 12276, z, zt, doors=[7900, 10300])
+    iwall(f'Binnenwanden/{b}/A3', 'Binnenwand', 27027, 8700, 29760, 8800, z, zt)
+    app_rooms(nr, z, [('woonkamer/keuken', [(25727, 2041), (27170, 2041), (29760, 4631), (29760, 6941), (25727, 6941)]),
+                      ('hal', rect(25727, 7041, 26927, 12276)),
+                      ('badkamer', rect(27027, 7041, 29760, 8700)),
+                      ('slaapkamer', rect(27027, 8800, 29760, 12276))])
+    sanitair(f'Inrichting/{b}', [('douche', 28860, 7800, 29760, 8700), ('wastafel', 27300, 7041, 27900, 7491), ('toilet', 28200, 7041, 28580, 7641)], z)
+    kitchen(f'Inrichting/{b}', 27200, 6341, 29500, 6941, z)
 
 def party(z, zt, tag, lvl):
     box(f'Binnenwanden/WSW_{tag}/D_E', 'Woningscheidend', 9875, 194 if lvl < 2 else 1959, z, 10125, 10973, z + (3000 if lvl == 2 else 2700))
@@ -769,7 +862,7 @@ for lvl in (0, 1, 2):
     if lvl < 2:
         m = MAT['B']
         facade('B_W', m, 20752, 1691, 25477, 2041, z, zt, '-y', [('G', 23045)], tag)
-        facade('B_O', HG, 20502, 11904, 25477, 12254, z, zt, '+y', [('R', 22176), ('D', 24200)], tag)
+        facade('B_O', HG, 20502, 11904, 25477, 12254, z, zt, '+y', [('R', 22176), ('D', 24877)], tag)
         facade('B_N', HG, 20502, 10974, 20752, 11904, z, zt, '-x', [], tag)
         for nm_, x0_, x1_, za, zb_ in [('L', 21705, 21845, z, z + 3000), ('R', 24245, 24386, z, z + 3000), ('B', 21845, 24245, z + 2500, z + 3000)]:
             box(f'Casco/Gevel_Balkon_Paneel/B_{tag}_{nm_}', 'Paneel_Antraciet', x0_, 1674, za, x1_, 1691, zb_)
@@ -792,7 +885,7 @@ for lvl in (0, 1, 2):
         if lvl == 1:
             rbox(f'Kozijnen/A_Hoek_{tag}/Hekwerk', 'Staal_Antraciet', oA, 45, LA / 2 - 490, LA / 2 + 490, 30, 70, z + 950, z + 1000)
         facade('A_Z', m, 29760, 1691 + AH, 30110, 12626, z, zt, '+x', [('F', 5600), ('K', 8040), ('R', 10700)], tag)
-        facade('A_O_Gal', HG, 25477, 12276, 27400, 12626, z, zt, '+y', [('D', 26730)], tag)
+        facade('A_O_Gal', HG, 25477, 12276, 27400, 12626, z, zt, '+y', [('D', 26327)], tag)
         facade('A_O', m, 27400, 12276, 29760, 12626, z, zt, '+y', [('R', 28480)], tag)
         # hout over de vloerranden (BG: 2700..3000, 1e: 5700..6000)
         box(f'Casco/Gevel_Hout_Vloerrand/A_O_{tag}', HG, 25477, 12626, z + 2700, 27400, 12636, z + 3000)
