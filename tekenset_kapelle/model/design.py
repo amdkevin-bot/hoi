@@ -214,8 +214,15 @@ def _kclip(poly):
         if (f(p) >= 0) != (f(q) >= 0):
             t = f(p) / (f(p) - f(q)); out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
     return out
-for nm, x0, y0, x1, y1 in [('KW', 20752, 1691, 30110 - _AHK, 2041), ('KS', 29760, 1691 + _AHK, 30110, 10974), ('KE', 20752, 10624, 29760, 10974)]:
+for nm, x0, y0, x1, y1 in [('KW', 20752, 1691, 30110 - _AHK, 2041), ('KS', 29760, 1691 + _AHK, 30110, 10974)]:
     box(f'Casco/Gevel_Kelder/{nm}', 'Beton_Kelder', x0, y0, zk, x1, y1, -300)
+# v24: hofmuur kelder met deur naar de open put onder de galerij (hellingbaan vanaf het achterterrein)
+KDX = 24497
+iwall('Casco/Gevel_Kelder/KE', 'Beton_Kelder', 20752, 10624, 29760, 10974, zk, -300, doors=[KDX], dw=1100, leaf=False)
+box('Kozijnen/Kelder_Put/Kozijn', 'Kozijn_Antraciet', KDX - 550, 10904, zk + 2230, KDX + 550, 10974, zk + 2300)
+box('Kozijnen/Kelder_Put/Kozijn_L', 'Kozijn_Antraciet', KDX - 550, 10904, zk, KDX - 480, 10974, zk + 2230)
+box('Kozijnen/Kelder_Put/Kozijn_R', 'Kozijn_Antraciet', KDX + 480, 10904, zk, KDX + 550, 10974, zk + 2230)
+box('Kozijnen/Kelder_Put/Voordeur', 'Voordeur_Hout', KDX - 480, 10914, zk, KDX + 480, 10964, zk + 2230)
 rbox('Casco/Gevel_Kelder/K_Hoek', 'Beton_Kelder', (30110 - _AHK, 1691), 45, 0, _AHK * _S2, 0, 350, zk, -300)
 ext('Casco/Vloeren/Vloer_Kelder', 'Vloer_Beton', [(16910, 1691), (30110 - _AHK, 1691), (30110, 1691 + _AHK), (30110, 10974), (16910, 10974)], zk - 300, zk)
 # bergingen
@@ -228,7 +235,7 @@ for i in range(7):
 w6 = (29760 - 20752 - 500) / 6
 for i in range(6):
     x0 = 20752 + i * (w6 + 100); x1 = x0 + w6
-    kn += 1; room(f'K.{kn:02d}', 'berging', rect(x0, 7000, x1, 10624), zk)
+    kn += 1; room(f'K.{kn:02d}', 'entree kelder' if i == 2 else 'berging', rect(x0, 7000, x1, 10624), zk)   # v24: i=2 = doorgang vanaf de put
     if i < 5: iwall(f'Binnenwanden/Kelder_N_{i}', 'Binnenwand', x1, 7000, x1 + 100, 10624, zk, -300, leaf=False)
 iwall('Binnenwanden/Kelder_Gang_Z', 'Binnenwand', 20752, 5600, 29760, 5700, zk, -300,
       doors=[20752 + i * (w7 + 100) + w7 / 2 for i in range(7)], dw=800)
@@ -317,16 +324,15 @@ E2_FOOT = [(2920, 378), (6935, 378), (6935, 1959), (10000, 1959), (10000, 10973)
 F_FOOT = rect(0, 8300, 8500, 17612)
 D_FOOT = rect(10000, 194, 16910, 10973)
 # blok B naar DXF-contour schets KK: binnenwerks 4725 x 9863, hofgevel 1280 dieper
-B_FOOT = [(20627, 1691), (25602, 1691), (25602, 12254), (20502, 12254), (20502, 10973), (20627, 10973)]
+B_FOOT = [(20627, 1691), (25602, 1691), (25602, 10973), (20627, 10973)]   # v24: hofgevel B op de stramienlijn
 AH = 2795   # v19: afschuining hoek A, zelfde maat als hoek E
-A_FOOT = [(25602, 1691), (30110 - AH, 1691), (30110, 1691 + AH), (30110, 12626), (25477, 12626), (25477, 12254), (25602, 12254)]
+A_FOOT = [(25602, 1691), (30110 - AH, 1691), (30110, 1691 + AH), (30110, 12626), (25377, 12626), (25377, 10973), (25602, 10973)]
 AB2_FOOT = [(20627, 1691), (30110 - AH, 1691), (30110, 1691 + AH), (30110, 12626), (20502, 12626), (20502, 10973), (20627, 10973)]
-GAL1 = [(8500, 10973), (20502, 10973), (20502, 12254), (25477, 12254), (25477, 12626), (27400, 12626),
-        (27400, 13900), (20502, 13900), (20502, 12373), (9875, 12373), (9875, 12700), (8500, 12700)]
-GAL2 = [(8500, 10973), (16910, 10973), (16910, 12373), (9875, 12373), (9875, 12700), (8500, 12700)]
+GAL1 = [(8500, 10973), (25377, 10973), (25377, 12626), (8500, 12626)]   # v24: een rechte galerij, buitenrand = hofgevel A
+GAL2 = [(8500, 10973), (16910, 10973), (16910, 12626), (8500, 12626)]
 
 # spiltrappen Ø2000 aan de uiteinden van de galerij: (cx, cy, galerijrand y, hoogste niveau)
-SPIL = {'W': (10900, 13373, 12373, 2), 'O': (26400, 14900, 13900, 1)}
+SPIL = {'W': (10900, 13626, 12626, 2)}   # v24: spiltrap O (bij A) vervalt
 def sector(cx, cy, r0, r1, a0, a1, n=4):
     pts = [(cx + r1 * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r1 * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
     pts += [(cx + r0 * math.cos(math.radians(a1 - (a1 - a0) * i / n)), cy + r0 * math.sin(math.radians(a1 - (a1 - a0) * i / n))) for i in range(n + 1)]
@@ -368,14 +374,10 @@ def slabs(lvl):
         gw = SPIL['W'][0]
         if lvl == 1:
             gp = GAL1
-            ge = SPIL['O'][0]
-            rps = [[(8500, 12675), (9900, 12675), (9900, 12348), (gw - 707, 12348)],
-                   [(gw + 707, 12348), (20527, 12348), (20527, 13875), (ge - 707, 13875)],
-                   [(ge + 707, 13875), (27375, 13875), (27375, 12626)]]
+            rps = [[(8500, 12601), (gw - 707, 12601)], [(gw + 707, 12601), (25377, 12601)]]
         else:
             gp = GAL2
-            rps = [[(8500, 12675), (9900, 12675), (9900, 12348), (gw - 707, 12348)],
-                   [(gw + 707, 12348), (16885, 12348), (16885, 10973)]]
+            rps = [[(8500, 12601), (gw - 707, 12601)], [(gw + 707, 12601), (16885, 12601), (16885, 10973)]]
         ext(f'Casco/Vloeren/Vloer_{tag}_Galerij', 'Vloer_Beton', gp, z - 250, z)
         for k_, rp in enumerate(rps):
             rails(f'Hekwerken/Galerij_{tag}' + (f'_{k_}' if k_ else ''), rp, z)
@@ -565,16 +567,16 @@ def walls_B(z, zt, tag, nr):
     b = f'Woning_{nr:02d}'
     iwall(f'Binnenwanden/{b}/B1', 'Binnenwand', 20752, 5710, 25477, 5810, z, zt, doors=[24877])
     iwall(f'Binnenwanden/{b}/B2', 'Binnenwand', 20752, 7630, 24177, 7730, z, zt)
-    iwall(f'Binnenwanden/{b}/B3', 'Binnenwand', 24177, 5810, 24277, 11154, z, zt, doors=[6700, 9000])
-    # meterkast 450 x 750 uitwendig (eis gebruiker), deur vanuit de hal
-    iwall(f'Binnenwanden/{b}/B4', 'Binnenwand', 24177, 11154, 24277, 11904, z, zt, doors=[11554], dw=600)
-    iwall(f'Binnenwanden/{b}/MK1', 'Binnenwand', 23727, 11154, 24177, 11254, z, zt)
-    iwall(f'Binnenwanden/{b}/MK2', 'Binnenwand', 23727, 11254, 23827, 11904, z, zt)
+    iwall(f'Binnenwanden/{b}/B3', 'Binnenwand', 24177, 5810, 24277, 9873, z, zt, doors=[6700, 9000])
+    # meterkast 450 x 750 uitwendig (eis gebruiker), deur vanuit de hal; v24 mee met de hofgevel naar 10623
+    iwall(f'Binnenwanden/{b}/B4', 'Binnenwand', 24177, 9873, 24277, 10623, z, zt, doors=[10273], dw=600)
+    iwall(f'Binnenwanden/{b}/MK1', 'Binnenwand', 23727, 9873, 24177, 9973, z, zt)
+    iwall(f'Binnenwanden/{b}/MK2', 'Binnenwand', 23727, 9973, 23827, 10623, z, zt)
     app_rooms(nr, z, [('woonkamer/keuken', rect(20752, 2041, 25477, 5710)),
                       ('badkamer', rect(20752, 5810, 24177, 7630)),
-                      ('slaapkamer', [(20752, 7730), (24177, 7730), (24177, 11154), (23727, 11154), (23727, 11904), (20752, 11904)]),
-                      ('hal', rect(24277, 5810, 25477, 11904)),
-                      ('meterkast', rect(23827, 11254, 24177, 11904))])
+                      ('slaapkamer', [(20752, 7730), (24177, 7730), (24177, 9873), (23727, 9873), (23727, 10623), (20752, 10623)]),
+                      ('hal', rect(24277, 5810, 25477, 10623)),
+                      ('meterkast', rect(23827, 9973, 24177, 10623))])
     sanitair(f'Inrichting/{b}', [('douche', 23277, 6730, 24177, 7630), ('wastafel', 21300, 5810, 21900, 6260), ('toilet', 20752, 7150, 21352, 7530)], z)
     kitchen(f'Inrichting/{b}', 20752, 2700, 21352, 5000, z)
 
@@ -595,7 +597,7 @@ def party(z, zt, tag, lvl):
     box(f'Binnenwanden/WSW_{tag}/E_F', 'Woningscheidend', 350, 8175, z, 8150, 8425, zt)
     box(f'Binnenwanden/WSW_{tag}/F_Ehal', 'Woningscheidend', 8150, 8175, z, 8500, 10973, zt)
     if lvl < 2:
-        box(f'Binnenwanden/WSW_{tag}/B_A', 'Woningscheidend', 25477, 1691, z, 25727, 12276, zt)
+        box(f'Binnenwanden/WSW_{tag}/B_A', 'Woningscheidend', 25477, 1691, z, 25727, 10623, zt)
 
 # ---------------- v12: mansardekap (stille kap) op hoekblok E ----------------
 KAP_HELLING = 75
@@ -876,8 +878,8 @@ for lvl in (0, 1, 2):
     if lvl < 2:
         m = MAT['B']
         facade('B_W', m, 20752, 1691, 25477, 2041, z, zt, '-y', [('G', 23045)], tag)
-        facade('B_O', HG, 20502, 11904, 25477, 12254, z, zt, '+y', [('R', 22176), ('D', 24877)], tag)
-        facade('B_N', HG, 20502, 10974, 20752, 11904, z, zt, '-x', [], tag)
+        # v24: hofgevel B op de stramienlijn, achter de galerij (BG: boven de open put)
+        facade('B_O', HG, 20752, 10623, 25377, 10973, z, zt, '+y', [('R', 22176), ('D', 24877)], tag)
         for nm_, x0_, x1_, za, zb_ in [('L', 21705, 21845, z, z + 3000), ('R', 24245, 24386, z, z + 3000), ('B', 21845, 24245, z + 2500, z + 3000)]:
             box(f'Casco/Gevel_Balkon_Paneel/B_{tag}_{nm_}', 'Paneel_Antraciet', x0_, 1674, za, x1_, 1691, zb_)
         # terras (BG) / balkon (1e) 2680 x 884 voor de straatgevel, volgens schets
@@ -899,16 +901,12 @@ for lvl in (0, 1, 2):
         if lvl == 1:
             rbox(f'Kozijnen/A_Hoek_{tag}/Hekwerk', 'Staal_Antraciet', oA, 45, LA / 2 - 490, LA / 2 + 490, 30, 70, z + 950, z + 1000)
         facade('A_Z', m, 29760, 1691 + AH, 30110, 12626, z, zt, '+x', [('F', 5600), ('K', 8040), ('R', 10700)], tag)
-        facade('A_O_Gal', HG, 25477, 12276, 27400, 12626, z, zt, '+y', [('D', 26327)], tag)
-        facade('A_O', m, 27400, 12276, 29760, 12626, z, zt, '+y', [('R', 28480)], tag)
-        # hout over de vloerranden (BG: 2700..3000, 1e: 5700..6000)
-        box(f'Casco/Gevel_Hout_Vloerrand/A_O_{tag}', HG, 25477, 12626, z + 2700, 27400, 12636, z + 3000)
-        if lvl == 0:
-            box(f'Casco/Gevel_Hout_Vloerrand/B_O_{tag}', HG, 20502, 12254, z + 2700, 25477, 12264, z + 3000)
-            box(f'Casco/Gevel_Hout_Vloerrand/B_N_{tag}', HG, 20492, 10974, z + 2700, 20502, 11904, z + 3000)
-        else:
+        # v24: hofgevel A geheel metselwerk (galerij loopt er niet meer langs); voordeur in de zijwand aan de galerij
+        facade('A_O', m, 25377, 12276, 29760, 12626, z, zt, '+y', [('R', 26327), ('R', 28480)], tag)
+        facade('A_Wgal', HG, 25377, 10623, 25727, 12276, z, zt, '-x', [('D', 11650)], tag)
+        if lvl == 1:
             # v19: vloer 2e steekt 372 over de galerij (hofgevel A+B in een lijn op 12626)
-            box(f'Casco/Gevel_Hout_Vloerrand/B_O_{tag}', HG, 20502, 12626, z + 2700, 25477, 12636, z + 3000)
+            box(f'Casco/Gevel_Hout_Vloerrand/B_O_{tag}', HG, 20502, 12626, z + 2700, 25377, 12636, z + 3000)
             box(f'Casco/Gevel_Hout_Vloerrand/B_N_{tag}', HG, 20492, 10974, z + 2700, 20502, 12636, z + 3000)
         box(f'Casco/Gevel_Hout_Vloerrand/Kern_O_{tag}', HG, 17035, 10973, z + 2700, 20502, 10983, z + 3000)
         walls_A(z, zt, tag, n['A'])
@@ -947,7 +945,33 @@ core_level(-3000, None, 2700)
 for z, tag in [(-3000, 'Kelder'), (0, 'BG'), (3000, '1e')]:
     stair(z, tag)
 core_slab(6000, '2e')
-spiltrap('W'); spiltrap('O')
+spiltrap('W')
+
+# ---------------- v24: open put onder de galerij + hellingbaan langs blok A ----------------
+PUT = (22000, 10973, 25377, 14126)          # put (vloer = kelderpeil -3000)
+RAMP_Y = (12826, 14126)                     # hellingbaan 1300 breed, langs de hofgevel van A
+RAMP_X0, RAMP_X1 = 25377, 32577             # onderaan / bovenaan (1:4)
+RAMP_Z1 = -1200                             # maaiveld bovenaan (AHN, ca.)
+PW = 200; PT = -700                         # keerwanden, bovenkant
+ext('Buitenruimte/Put/Vloer', 'Beton_Kelder', rect(PUT[0], PUT[1], PUT[2], PUT[3]), zk - 300, zk)
+box('Binnenwanden/Put_Keerwand_W', 'Beton_Kelder', PUT[0] - PW, PUT[1], zk - 300, PUT[0], PUT[3] + PW, PT)
+box('Binnenwanden/Put_Keerwand_N', 'Beton_Kelder', PUT[0], PUT[3], zk - 300, RAMP_X1, PUT[3] + PW, PT)
+box('Binnenwanden/Put_Keerwand_A', 'Beton_Kelder', RAMP_X0, RAMP_Y[0] - PW, zk - 300, RAMP_X1, RAMP_Y[0], PT)
+box('Binnenwanden/Put_Keerwand_Fundering_A', 'Beton_Kelder', 25377, 10973, zk - 300, 25727, RAMP_Y[0] - PW, -1500)
+rx = lambda x: zk + (x - RAMP_X0) / (RAMP_X1 - RAMP_X0) * (RAMP_Z1 - zk)
+pts = []
+for x in (RAMP_X0, RAMP_X1):
+    for y in RAMP_Y: pts.append((x, y, rx(x)))
+pts += [(x, y, z - 250) for x, y, z in pts]
+solid('Buitenruimte/Hellingbaan/Baan', 'Vloer_Beton', pts, [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]])
+# bruggetje (rooster) op BG-peil langs de hofgevel van B naar de voordeuren van 04 en 05, en stoep met treden aan de kernzijde
+box('Buitenruimte/Put/Loopbrug', 'Staal_Antraciet', PUT[0], 10973, -60, 25377, 12173, 0)
+rails('Hekwerken/Put_Loopbrug', [(PUT[0], 12148), (25377, 12148)], 0)
+rails('Hekwerken/Put_Rand', [(PUT[0] - 100, 12173), (PUT[0] - 100, PUT[3] + 100), (RAMP_X1, PUT[3] + 100)], PT)
+rails('Hekwerken/Hellingbaan_A', [(RAMP_X0, RAMP_Y[0] - 100), (RAMP_X1, RAMP_Y[0] - 100)], PT)
+box('Buitenruimte/Stoep_B', 'Vloer_Beton', 20627, 10973, -800, PUT[0] - PW, 12173, 0)
+for i in range(4):
+    box(f'Buitenruimte/Stoep_B_Treden/Trede_{i + 1}', 'Vloer_Beton', 20627, 12173 + i * 280, -800, PUT[0] - PW, 12173 + (i + 1) * 280, -200 * (i + 1))
 
 # ---------------- daken ----------------
 # v19: A/B krijgen een 2e verdieping onder een mansardekap (zie mansarde_AB); plat dak op 6000 vervalt
@@ -978,6 +1002,32 @@ for j in range(len(MVJ['ys']) - 1):
     for i in range(nx_ - 1):
         a_, b_, c_, d_ = j * nx_ + i, j * nx_ + i + 1, (j + 1) * nx_ + i + 1, (j + 1) * nx_ + i
         mvf += [[a_, b_, c_], [a_, c_, d_]]
+# v24: maaiveld uitsparen voor put en hellingbaan (cellen opknippen langs de rand van het gat)
+from shapely.geometry import Polygon as _SP, box as _SB, Point as _SPt
+from shapely.ops import triangulate as _tri
+_HOLE = _SB(22000 - 200, 10973, 32577, 14126 + 200)
+_mvf = []
+_dx = MVJ['xs'][1] - MVJ['xs'][0]; _dy = MVJ['ys'][1] - MVJ['ys'][0]
+def _mvz(x, y):
+    i = min(nx_ - 2, max(0, int((x - MVJ['xs'][0]) // _dx))); j = min(len(MVJ['ys']) - 2, max(0, int((y - MVJ['ys'][0]) // _dy)))
+    tx = (x - MVJ['xs'][i]) / _dx; ty = (y - MVJ['ys'][j]) / _dy
+    z = MVJ['z']
+    return (z[j][i] * (1 - tx) * (1 - ty) + z[j][i + 1] * tx * (1 - ty) + z[j + 1][i] * (1 - tx) * ty + z[j + 1][i + 1] * tx * ty)
+for t in mvf:
+    tp = _SP([mvp[k][:2] for k in t])
+    if not tp.intersects(_HOLE) or tp.intersection(_HOLE).area < 1:
+        _mvf.append(t); continue
+    rest = tp.difference(_HOLE)
+    for g in getattr(rest, 'geoms', [rest]):
+        if g.area < 1000: continue
+        for tr in _tri(g):
+            if not g.contains(tr.representative_point()): continue
+            ids = []
+            for x, y in list(tr.exterior.coords)[:3]:
+                mvp.append((x, y, _mvz(x, y))); ids.append(len(mvp) - 1)
+            a2 = (mvp[ids[1]][0] - mvp[ids[0]][0]) * (mvp[ids[2]][1] - mvp[ids[0]][1]) - (mvp[ids[2]][0] - mvp[ids[0]][0]) * (mvp[ids[1]][1] - mvp[ids[0]][1])
+            _mvf.append(ids if a2 > 0 else ids[::-1])
+mvf = _mvf
 solid('Maaiveld/AHN_DTM', 'Maaiveld', mvp, mvf)
 # plint: buitenrand van de BG-vloeren, 350 dik, van -1500 tot 0 in het plintmetselwerk van het blok
 KERN_BG = [(19135, 2691), (20627, 2691), (20627, 10973), (16910, 10973), (16910, 9273), (19135, 9273), (19135, 7161), (16910, 7161), (16910, 5721), (18035, 5721), (18035, 5961), (19135, 5961)]
