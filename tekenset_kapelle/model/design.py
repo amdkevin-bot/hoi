@@ -251,10 +251,19 @@ def core_level(z, lvl, top):
         iwall(f'Casco/Trappenhuis_Wanden/Wand_B_{tag}', 'KZS_Trappenhuis', 20502, 3891, 20752, 10973, z, zt, doors=[7600], dw=1000, head=2300)
     else:
         box(f'Casco/Trappenhuis_Wanden/Wand_B_{tag}', 'KZS_Trappenhuis', 20502, 1691, z, 20752, 10974, zt)
-    # liftschacht
-    iwall(f'Casco/Trappenhuis_Wanden/Lift_Z_{tag}', 'KZS_Trappenhuis', 17035, 7161, 19135, 7311, z, zt, doors=[18085], dw=1000, head=2300, leaf=False)
-    box(f'Casco/Trappenhuis_Wanden/Lift_N_{tag}', 'KZS_Trappenhuis', 17035, 9123, z, 19135, 9273, zt)
-    box(f'Casco/Trappenhuis_Wanden/Lift_O_{tag}', 'KZS_Trappenhuis', 18985, 7311, z, 19135, 9123, zt)
+    # v22b: doorloop-lift aan de westzijde (deuren straat- en hofzijde), trap ernaast (halfslag, oostzijde)
+    LX1 = 18402                     # binnenzijde liftschacht oost (schacht binnen 1367 x 1938)
+    if lvl in (None, 0):
+        iwall(f'Casco/Trappenhuis_Wanden/Lift_Z_{tag}', 'KZS_Trappenhuis', 17035, 5130, 18552, 5280, z, zt, doors=[17719], dw=1000, head=2300, leaf=False)
+    else:
+        box(f'Casco/Trappenhuis_Wanden/Lift_Z_{tag}', 'KZS_Trappenhuis', 17035, 5130, z, 18552, 5280, zt)
+    iwall(f'Casco/Trappenhuis_Wanden/Lift_N_{tag}', 'KZS_Trappenhuis', 17035, 7218, 18552, 7368, z, zt, doors=[17719], dw=1000, head=2300, leaf=False)
+    box(f'Casco/Trappenhuis_Wanden/Lift_O_{tag}', 'KZS_Trappenhuis', LX1, 5280, z, 18552, 7218, zt)
+    # wand tussen entree/vide (straatzijde, naast de lift) en de trap
+    box(f'Casco/Trappenhuis_Wanden/Entree_O_{tag}', 'KZS_Trappenhuis', 18452, 2941, z, 18552, 5130, zt)
+    # spilwand tussen de trapbomen
+    if lvl != 2:
+        box(f'Casco/Trappenhuis_Wanden/Spil_{tag}', 'KZS_Trappenhuis', 19477, 4041, z, 19577, 5721, zt)
     if lvl is None:
         box('Casco/Gevel_Kelder/Kern_W', 'Beton_Kelder', 17035, 2691, z, 20502, 2941, zt)
         box('Casco/Gevel_Kelder/Kern_O', 'Beton_Kelder', 17035, 10723, z, 20502, 10973, zt)
@@ -262,16 +271,18 @@ def core_level(z, lvl, top):
         room('K.30', 'techniek', rect(17035, 9373, 19135, 10723), z)
     else:
         mat = MAT['C']
-        ops_w = [('P', 18085)] + ([('D', 19760)] if lvl == 0 else [('R', 19760)])
+        ops_w = [('D', 17744)] if lvl == 0 else [('R', 17744)]
         facade('Kern_W', mat, 17035, 2691, 20502, 2941, z, zt, '-y', ops_w, tag)
-        facade('Kern_O', HG if lvl in (0, 1) else mat, 17035, 10723, 20502, 10973, z, zt, '+y', [('D', 18100), ('R', 19760)], tag)
+        facade('Kern_O', HG if lvl in (0, 1) else mat, 17035, 10723, 20502, 10973, z, zt, '+y', [('D', 17744), ('R', 19760)], tag)
     nr = {None: 'K', 0: '0', 1: '1', 2: '2'}[lvl]
     if lvl is None:
-        tp = [(17035, 2941), (20502, 2941), (20502, 10723), (19135, 10723), (19135, 7161), (17035, 7161)]
+        tp = [(18552, 2941), (20502, 2941), (20502, 10723), (19135, 10723), (19135, 9273), (17035, 9273), (17035, 7368), (18552, 7368)]
+        room('K.31', 'werkkast', rect(17035, 2941, 18452, 5130), z)
     else:
-        tp = [(17035, 2941), (20502, 2941), (20502, 10723), (17035, 10723), (17035, 9273), (19135, 9273), (19135, 7161), (17035, 7161)]
+        tp = [(18552, 2941), (20502, 2941), (20502, 10723), (17035, 10723), (17035, 7368), (18552, 7368)]
+        room(f'{nr}.E', 'entree' if lvl == 0 else 'vide', rect(17035, 2941, 18452, 5130), z)
     room(f'{nr}.T', 'trappenhuis', tp, z)
-    room(f'{nr}.L', 'lift', rect(17185, 7311, 18985, 9123), z)
+    room(f'{nr}.L', 'lift', rect(17035, 5280, LX1, 7218), z)
 
 def flight(path, y0, d, n, z0, r, x0, x1):
     """n treads of 240 starting at Y=y0 (floor of the flight at z0) going in direction d (+1/-1)."""
@@ -283,19 +294,22 @@ def flight(path, y0, d, n, z0, r, x0, x1):
     prof(path, 'Trap_Beton', 'x', pts, x0, x1)
 
 def stair(z, tag):
+    # halfslag naast de lift: arm 1 (oost) vanaf het bordes aan de hofzijde naar de straat, tussenbordes aan
+    # de straatzijde, arm 2 (west, naast de lift) terug naar het verdiepingsbordes aan de hofzijde
     r = 3000 / 17
     base = f'Trappenhuis/Trap_{tag}'
-    flight(f'{base}/Trap_Arm1', 5961, -1, 8, z, r, 18135, 19135)
-    box(f'{base}/Trap_Bordes', 'Trap_Beton', 17035, 2941, z + 9 * r - 200, 19135, 4041, z + 9 * r)
-    flight(f'{base}/Trap_Arm2', 4041, +1, 7, z + 9 * r, r, 17035, 18035)
+    flight(f'{base}/Trap_Arm1', 5961, -1, 8, z, r, 19577, 20502)
+    box(f'{base}/Trap_Bordes', 'Trap_Beton', 18552, 2941, z + 9 * r - 200, 20502, 4041, z + 9 * r)
+    flight(f'{base}/Trap_Arm2', 4041, +1, 7, z + 9 * r, r, 18552, 19477)
 
 # ================= VLOEREN =================
 def core_slab(z, tag):
     zz = z
-    ext(f'Casco/Vloeren/Vloer_{tag}_Kern_Gang', 'Vloer_Beton', rect(19135, 2691, 20627, 10973), zz - 300, zz)
     ext(f'Casco/Vloeren/Vloer_{tag}_Kern_Bordes', 'Vloer_Beton',
-        [(17035, 5721), (18035, 5721), (18035, 5961), (19135, 5961), (19135, 7161), (16910, 7161), (16910, 5721)], zz - 300, zz)
-    ext(f'Casco/Vloeren/Vloer_{tag}_Kern_Hal', 'Vloer_Beton', rect(16910, 9273, 19135, 10973), zz - 300, zz)
+        [(18552, 5721), (19577, 5721), (19577, 5961), (20627, 5961), (20627, 7218), (18552, 7218)], zz - 300, zz)
+    ext(f'Casco/Vloeren/Vloer_{tag}_Kern_Hal', 'Vloer_Beton', rect(16910, 7218, 20627, 10973), zz - 300, zz)
+    if tag == 'BG':
+        ext(f'Casco/Vloeren/Vloer_{tag}_Kern_Gang', 'Vloer_Beton', rect(16910, 2691, 18552, 5130), zz - 300, zz)
 
 E_POLY = [(2795, 0), (10000, 0), (10000, 8300), (8500, 8300), (8500, 10973), (10000, 10973), (10000, 8300)]
 E_FOOT = [(2795, 0), (10000, 0), (10000, 10973), (8500, 10973), (8500, 8300), (0, 8300), (0, 2795)]
@@ -346,7 +360,7 @@ def slabs(lvl):
     else:
         ext(f'Casco/Vloeren/Vloer_{tag}_AB', 'Vloer_Beton', AB2_FOOT, z - 300, z)
     if lvl == 0:
-        ext('Casco/Vloeren/Vloer_BG_Kern', 'Vloer_Beton', [(19135, 2691), (20627, 2691), (20627, 10973), (16910, 10973), (16910, 9273), (19135, 9273), (19135, 7161), (16910, 7161), (16910, 5721), (18035, 5721), (18035, 5961), (19135, 5961)], -300, 0)
+        core_slab(0, 'BG')
     else:
         core_slab(z, tag)
     if lvl >= 1:
@@ -551,18 +565,18 @@ def walls_B(z, zt, tag, nr):
     b = f'Woning_{nr:02d}'
     iwall(f'Binnenwanden/{b}/B1', 'Binnenwand', 20752, 5710, 25477, 5810, z, zt, doors=[24877])
     iwall(f'Binnenwanden/{b}/B2', 'Binnenwand', 20752, 7630, 24177, 7730, z, zt)
-    iwall(f'Binnenwanden/{b}/B3', 'Binnenwand', 24177, 5810, 24277, 11204, z, zt, doors=[6700, 9000])
-    iwall(f'Binnenwanden/{b}/B4', 'Binnenwand', 24177, 11204, 24277, 11904, z, zt, doors=[11604], dw=600)
-    iwall(f'Binnenwanden/{b}/MK1', 'Binnenwand', 23477, 11204, 24177, 11304, z, zt)
-    iwall(f'Binnenwanden/{b}/MK2', 'Binnenwand', 23477, 11304, 23577, 11904, z, zt)
+    iwall(f'Binnenwanden/{b}/B3', 'Binnenwand', 24177, 5810, 24277, 11154, z, zt, doors=[6700, 9000])
+    # meterkast 450 x 750 uitwendig (eis gebruiker), deur vanuit de hal
+    iwall(f'Binnenwanden/{b}/B4', 'Binnenwand', 24177, 11154, 24277, 11904, z, zt, doors=[11554], dw=600)
+    iwall(f'Binnenwanden/{b}/MK1', 'Binnenwand', 23727, 11154, 24177, 11254, z, zt)
+    iwall(f'Binnenwanden/{b}/MK2', 'Binnenwand', 23727, 11254, 23827, 11904, z, zt)
     app_rooms(nr, z, [('woonkamer/keuken', rect(20752, 2041, 25477, 5710)),
                       ('badkamer', rect(20752, 5810, 24177, 7630)),
-                      ('slaapkamer', [(20752, 7730), (24177, 7730), (24177, 11204), (23477, 11204), (23477, 11904), (20752, 11904)]),
+                      ('slaapkamer', [(20752, 7730), (24177, 7730), (24177, 11154), (23727, 11154), (23727, 11904), (20752, 11904)]),
                       ('hal', rect(24277, 5810, 25477, 11904)),
-                      ('meterkast', rect(23577, 11304, 24177, 11904))])
+                      ('meterkast', rect(23827, 11254, 24177, 11904))])
     sanitair(f'Inrichting/{b}', [('douche', 23277, 6730, 24177, 7630), ('wastafel', 21300, 5810, 21900, 6260), ('toilet', 20752, 7150, 21352, 7530)], z)
     kitchen(f'Inrichting/{b}', 20752, 2700, 21352, 5000, z)
-    box(f'Inrichting/{b}/Kastenwand/Kasten', 'Keuken_Wit', 24877, 3800, z, 25477, 5710, z + 2400)
 
 def walls_A(z, zt, tag, nr):
     b = f'Woning_{nr:02d}'
