@@ -686,10 +686,13 @@ def edge_ops(i, lvl):
     # v38 (Kevin): een binnenwand mag niet op een raam uitkomen: raam opschuiven
     wiv = []
     for w in _iw:
+        if lvl == 0 and BB.buffer(-150).contains(w.centroid): continue     # wanden van B bestaan niet op de BG (bergingen)
         g = w.intersection(strip.buffer(80))
         if g.is_empty or g.area < 1e3: continue
         ss = [(x - p[0]) * ux + (y - p[1]) * uy for gg in _polys(g) for x, y in gg.exterior.coords]
         if max(ss) - min(ss) < 450: wiv.append((min(ss), max(ss)))
+    if lvl == 0 and i == 9:      # v40: deur naar de bergingengang schuift mee met de gang
+        nops = [((VX + GSHIFT - p[0]) / ux if (t_ == 'D' and abs(p[0] + ux * c - VX) < 500) else c, t_) for c, t_ in nops]
     M_ = 120
     out = []
     for c, t_ in nops:
@@ -1497,11 +1500,12 @@ def zadeldaken(z):
 # ---------------- v25: BG blok B = bergingen (gang vanaf de kern en vanaf de hof)
 BB = SU([r['poly'].buffer(90, join_style=2) for r in ROOMS_BY['B']] + [mk['R'].buffer(90, join_style=2) for mk in MKS if mk['blok'] == 'B']).buffer(-90, join_style=2).intersection(CIN25)
 VX = round(VOORDEUR['B'][1].x)
+GSHIFT = -440
 KERNDEUR_B = SBox(19800, 8300, 20060, 9300)
 def bergingen_bg():
     z, zt = 0, 2700
     W = 'Binnenwand'; P_ = 'Binnenwanden/Bergingen_BG'
-    gx0, gx1 = VX - 650, VX + 650
+    gx0, gx1 = VX - 650 + GSHIFT, VX + 650 + GSHIFT     # v40: gang richting kern, bergingen in balans
     bx0, by0, bx1, by1 = BB.bounds
     def cl(path, poly, z0=z, z1=zt):
         for j, g in enumerate(_polys(poly.intersection(BB))):
