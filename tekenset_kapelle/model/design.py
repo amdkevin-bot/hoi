@@ -53,7 +53,8 @@ WT = {
     'L20': (2000, 0, 2500),      # loggiapui
     'G15': (1520, 0, 2500),      # v32: smalle pui voorgevel (schets Kevin)
     'G21': (2100, 0, 2500),      # v32
-    'RB': (1100, 850, 2500),     # v32: raam aan de galerij, borstwering 850
+    'RB': (1100, 850, 2500),
+    'F12': (1200, 0, 2500),      # v34: rechterzijgevel A     # v32: raam aan de galerij, borstwering 850
 }
 # v32/v33 (schetsen Kevin): (lijn, as 0=x/1=y, oud midden, lagen, [nieuwe middens] of None = zelfde, type of None = dicht metselwerk)
 WOVR = [(0, 0, 4901, (0, 1, 2), None, 'G15'), (0, 0, 11692, (0, 1, 2), None, 'G21'),
@@ -61,7 +62,9 @@ WOVR = [(0, 0, 4901, (0, 1, 2), None, 'G15'), (0, 0, 11692, (0, 1, 2), None, 'G2
         (4, 0, 23929, (0,), None, None), (4, 0, 23929, (1, 2), [23285], 'G21'), (4, 0, 27914, (0, 1, 2), None, 'G15'),
         (13, 0, 2793, (0, 1, 2), None, None),
         # v33 linkerzijgevel: F twee ramen i.p.v. een pui, E midden smal raam
-        (14, 1, 14815, (0, 1, 2), [15920, 13830], 'G15'), (14, 1, 4484, (0, 1, 2), [4070], 'F'), (14, 1, 7220, (0,), None, 'F')]
+        (14, 1, 14815, (0, 1, 2), [15920, 13830], 'G15'), (14, 1, 4484, (0, 1, 2), [4070], 'F'), (14, 1, 7220, (0,), None, 'F'),
+        # v34 rechterzijgevel A: twee gelijke ramen 1200 tot de vloer
+        (6, 1, 5665, (0, 1, 2), [6500], 'F12'), (6, 1, 9098, (0, 1, 2), None, 'F12')]
 NOHEK = {'B_W', 'AB2_Loggia', 'F_LoggiaA', 'E2_Terras', 'E_LoggiaA', 'D_LoggiaA'}           # puien naar balkon/terras: geen frans balkon
 NOOML = {'B_W', 'AB2_Loggia', 'F_LoggiaA', 'E_LoggiaA', 'D_LoggiaA', 'E2_Terras'}   # geen omlijsting (balkon-/loggiavlak)
 KW = 'Kozijn_Antraciet'
@@ -537,6 +540,9 @@ def zovr(x, y):
         if g.contains(SPt(x, y)): return zz
     return None
 
+HWA_E = 6; HWA_TOP = 6850
+HWA_S = (11765 - CC[6][1]) / ((CC[7][1] - CC[6][1]) / math.hypot(CC[7][0] - CC[6][0], CC[7][1] - CC[6][1]))
+
 def edge_ops(i, lvl):
     """openingen langs contourlijn i: lijst (s0, s1, typ)"""
     p, q = CC[i], CC[(i + 1) % NV]
@@ -627,7 +633,7 @@ def kozijn(kp, o, ang, typ, o0, o1, s, h, z0):
     for k in ([0] if ns < 2 else [0, ns]):
         c0 = cols[k] + (35 if k else 0); c1 = cols[k + 1] - (35 if k + 1 <= ns else 0)
         vleugel(f'{kp}/Draaidelen_{k}', o, ang, c0, c1, vz0, z0 + h - 60, FR - 50, FR - 10)
-    if s == 0 and z0 >= 2900 and typ in ('F', 'F95', 'G', 'G16', 'G15', 'G21'):
+    if s == 0 and z0 >= 2900 and typ in ('F', 'F95', 'G', 'G16', 'G15', 'G21', 'F12'):
         sl('Frans_Balkon/Leuning', 'Staal_Antraciet', o0 + 30, o1 - 30, 30, 70, z0 + 960, z0 + 1000)
         sl('Frans_Balkon/Onderregel', 'Staal_Antraciet', o0 + 30, o1 - 30, 35, 65, z0 + 100, z0 + 130)
         n_ = max(1, int((o1 - o0 - 60) // 120))
@@ -692,6 +698,15 @@ def gevels(lvl):
                 kp_('Bovenlicht', 'Glas', dx0, dx1, GW25 + 30, GW25 + 40, z + 2360, zt - 60)
         # stukken (s0, s1, z0, z1)
         cuts = [(a, b) for a, b, *_ in gaps] + [(o0, o1) for o0, o1, *_ in opens]
+        if i == HWA_E:
+            # v34 (Kevin): hwa in een sponning die het blok aan de hofzijde los snijdt in het metselwerk
+            ha, hb = HWA_S - 100, HWA_S + 100
+            cuts.append((ha, hb))
+            rbox(f'Casco/Gevel_{i:02d}/{tag}/Sponning_HWA', mat_at(p[0] + ux * HWA_S + nx_ * 10, p[1] + uy * HWA_S + ny_ * 10), p, ang, ha, hb, 100, GW25, z - 300 if lvl else z, zt)
+            if lvl == 0:
+                rbox('Casco/HWA/HWA_A_Pijp', 'Zink_Middengrijs', p, ang, HWA_S - 40, HWA_S + 40, 10, 90, -1000, HWA_TOP)
+                rbox('Casco/HWA/HWA_A_Beugel_0', 'Zink_Middengrijs', p, ang, HWA_S - 50, HWA_S + 50, 5, 100, 1500, 1540)
+                rbox('Casco/HWA/HWA_A_Beugel_1', 'Zink_Middengrijs', p, ang, HWA_S - 50, HWA_S + 50, 5, 100, 4500, 4540)
         cuts.sort()
         pieces = []
         cur = 0.0
