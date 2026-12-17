@@ -39,11 +39,6 @@
  },
  "levels": [
   {
-   "key": "planK",
-   "name": "-1 kelder",
-   "z": -3000
-  },
-  {
    "key": "plan0",
    "name": "00 begane grond",
    "z": 0
@@ -82,11 +77,8 @@
  "sheets": [
   {
    "nr": "01-00",
-   "onderdeel": "Plattegronden kelder en begane grond",
+   "onderdeel": "Plattegrond begane grond",
    "rows": [
-    [
-     "planK"
-    ],
     [
      "plan0"
     ]
@@ -181,11 +173,6 @@
    },
    {
     "op": 14000
-   }
-  ],
-  "planK": [
-   {
-    "op": 4000
    }
   ]
  },
