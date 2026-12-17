@@ -626,6 +626,7 @@ def zovr(x, y):
 HWA = [(6, (11765 - CC[6][1]) / ((CC[7][1] - CC[6][1]) / math.hypot(CC[7][0] - CC[6][0], CC[7][1] - CC[6][1])), 6850, 'A'),
        (4, 6030, 6850, 'BA')]      # v37: grens B/A aan de straat
 
+RAAMSCHUIF = []
 def edge_ops(i, lvl):
     """openingen langs contourlijn i: lijst (s0, s1, typ)"""
     p, q = CC[i], CC[(i + 1) % NV]
@@ -682,7 +683,28 @@ def edge_ops(i, lvl):
             t_ = typ
             if t_ in ('R', 'F') and mat_at(p[0] + ux * c + nx_ * 10, p[1] + uy * c + ny_ * 10) == HG: t_ = 'RB'
             nops.append((c, t_))
-    return L_, (ux, uy), nops
+    # v38 (Kevin): een binnenwand mag niet op een raam uitkomen: raam opschuiven
+    wiv = []
+    for w in _iw:
+        g = w.intersection(strip.buffer(80))
+        if g.is_empty or g.area < 1e3: continue
+        ss = [(x - p[0]) * ux + (y - p[1]) * uy for gg in _polys(g) for x, y in gg.exterior.coords]
+        if max(ss) - min(ss) < 450: wiv.append((min(ss), max(ss)))
+    M_ = 120
+    out = []
+    for c, t_ in nops:
+        hw = WT[t_][0] / 2
+        hit = [iv for iv in wiv if iv[0] - M_ < c + hw and iv[1] + M_ > c - hw]
+        if hit:
+            cands = []
+            for iv in hit:
+                cands += [iv[0] - M_ - hw, iv[1] + M_ + hw]
+            ok_ = [cc for cc in cands if hw + 250 <= cc <= L_ - hw - 250 and not any(iv[0] - M_ < cc + hw and iv[1] + M_ > cc - hw for iv in wiv)]
+            if ok_:
+                cn = min(ok_, key=lambda cc: abs(cc - c))
+                if abs(cn - c) < 1200: RAAMSCHUIF.append((i, lvl, t_, round(c), round(cn))); c = cn
+        out.append((c, t_))
+    return L_, (ux, uy), out
 
 def vleugel(kp, o, ang, b0, b1, z0, z1, n0, n1, pw=60):
     # v30: draaiend deel: vleugelprofiel rondom het glasvak, voor het glas
@@ -918,7 +940,7 @@ def trim_stub(w, nb, lvl):
     t = min(x1 - x0, y1 - y0)
     near = SBox(x0 - 200, y0 - 200, x1 + 200, y1 + 200) if False else w.buffer(200, join_style=2)
     ivs = []
-    for r in _rooms:
+    for r in _rooms + [dict(poly=mk['R']) for mk in MKS]:
         if r['poly'].distance(w) > 175: continue
         g = r['poly'].intersection(near)
         if g.is_empty: continue
@@ -963,7 +985,7 @@ def binnenwanden(lvl):
         else:
             b_ = next(iter(bl)) if bl else 'E'
             path, m = f'Binnenwanden/Woning_{nr_of(b_, lvl):02d}/W_{k}', 'Binnenwand'
-        rest = w.difference(CU)
+        rest = w.difference(CU).buffer(-4, join_style=2).buffer(4, join_style=2)   # v38: reepjes naast deurgaten weg
         for j, g in enumerate(_polys(rest)):
             if g.area < 2e3 or 2 * g.area / g.length < 30: continue
             if lvl == 2:
@@ -1078,14 +1100,28 @@ def inrichting(lvl):
                     # buitenkant van de ruimte = rechts (ruimte tegen de klok in)
                     po = SPt(mx + uy * 200, my - ux * 200)
                     if BANDE.contains(po) or LOGU.buffer(150).contains(po) or not C25.contains(po): continue
-                    if any(SLine([a_, b_2]).distance(d['cut']) < 50 for d in DOORS): L_ -= 1200
-                    if best is None or L_ > best[0]: best = (L_, a_, b_2)
+                    # v38 (Kevin): keuken niet voor deuren: vrije stukken van de wand tussen de deuren
+                    bl_ = []
+                    for d in DOORS + PUIEN:
+                        if SLine([a_, b_2]).distance(d['cut']) > 150: continue
+                        ss = [(x - a_[0]) * ux + (y - a_[1]) * uy for x, y in d['cut'].exterior.coords]
+                        bl_.append((min(ss) - 100, max(ss) + 100))
+                    free, cur = [], 200
+                    for lo, hi in sorted(bl_):
+                        if lo > cur: free.append((cur, min(lo, L_ - 200)))
+                        cur = max(cur, hi)
+                    if cur < L_ - 200: free.append((cur, L_ - 200))
+                    free = [f for f in free if f[1] - f[0] >= 1800]
+                    if not free: continue
+                    f0, f1 = max(free, key=lambda f: f[1] - f[0])
+                    if best is None or f1 - f0 > best[0]: best = (f1 - f0, a_, b_2, f0, f1)
                 if best:
-                    L_, a_, b_2 = best
-                    LL = math.hypot(b_2[0] - a_[0], b_2[1] - a_[1])
+                    L_, a_, b_2, f0, f1 = best
                     ang = math.degrees(math.atan2(b_2[1] - a_[1], b_2[0] - a_[0]))
-                    kl = min(3000, LL - 400)
-                    rbox(f'{base}/Keuken/Onderkasten', 'Keuken_Wit', a_, ang, 200, 200 + kl, 0, 600, z, z + 900)
+                    kl = min(3000, f1 - f0)
+                    rbox(f'{base}/Keuken/Onderkasten', 'Keuken_Wit', a_, ang, f0, f0 + kl, 0, 600, z, z + 900)
+                else:
+                    print('GEEN KEUKEN', r['blok'], lvl)
 
 # ---------------- kern: trap, vloeren
 def kern_trap(z, tag):
@@ -1517,6 +1553,7 @@ for lvl in (0, 1, 2):
     if lvl < 2: kern_trap(z, LV[lvl])
 bergingen_bg()
 print('STUBS', STUBLOG)
+print('RAAMSCHUIF', sorted(set(RAAMSCHUIF)))
 kap25(2 * FH); zadeldaken(2 * FH)
 # galerij 1e + spiltrap
 SPIL = {'W': (10900, 13485 + 1000, 13485, 2)}
