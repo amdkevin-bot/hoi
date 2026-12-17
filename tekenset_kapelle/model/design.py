@@ -55,11 +55,13 @@ WT = {
     'G21': (2100, 0, 2500),      # v32
     'RB': (1100, 850, 2500),     # v32: raam aan de galerij, borstwering 850
 }
-# v32 (schets Kevin): (lijn, x oud midden, lagen, x nieuw midden of None, type of None = dicht metselwerk)
-WOVR = [(0, 4901, (0, 1, 2), None, 'G15'), (0, 11692, (0, 1, 2), None, 'G21'),
-        (15, 1517, (0, 1, 2), 1750, 'G21'),
-        (4, 23929, (0,), None, None), (4, 23929, (1, 2), 23285, 'G21'), (4, 27914, (0, 1, 2), None, 'G15'),
-        (13, 2793, (0, 1, 2), None, None)]
+# v32/v33 (schetsen Kevin): (lijn, as 0=x/1=y, oud midden, lagen, [nieuwe middens] of None = zelfde, type of None = dicht metselwerk)
+WOVR = [(0, 0, 4901, (0, 1, 2), None, 'G15'), (0, 0, 11692, (0, 1, 2), None, 'G21'),
+        (15, 0, 1517, (0, 1, 2), [1750], 'G21'),
+        (4, 0, 23929, (0,), None, None), (4, 0, 23929, (1, 2), [23285], 'G21'), (4, 0, 27914, (0, 1, 2), None, 'G15'),
+        (13, 0, 2793, (0, 1, 2), None, None),
+        # v33 linkerzijgevel: F twee ramen i.p.v. een pui, E midden smal raam
+        (14, 1, 14815, (0, 1, 2), [15920, 13830], 'G15'), (14, 1, 4484, (0, 1, 2), [4070], 'F'), (14, 1, 7220, (0,), None, 'F')]
 NOHEK = {'B_W', 'AB2_Loggia', 'F_LoggiaA', 'E2_Terras', 'E_LoggiaA', 'D_LoggiaA'}           # puien naar balkon/terras: geen frans balkon
 NOOML = {'B_W', 'AB2_Loggia', 'F_LoggiaA', 'E_LoggiaA', 'D_LoggiaA', 'E2_Terras'}   # geen omlijsting (balkon-/loggiavlak)
 KW = 'Kozijn_Antraciet'
@@ -580,14 +582,17 @@ def edge_ops(i, lvl):
     # v32: overrides uit de gevelschetsen + ramen aan de galerij met borstwering 850
     nops = []
     for c, typ in ops:
-        xw = p[0] + ux * c
-        hit = next((w for w in WOVR if w[0] == i and lvl in w[2] and abs(w[1] - xw) < 60), None)
+        pw = (p[0] + ux * c, p[1] + uy * c); uu = (ux, uy)
+        hit = next((w for w in WOVR if w[0] == i and lvl in w[3] and abs(w[2] - pw[w[1]]) < 60), None)
+        cs = [c]
         if hit:
-            if hit[4] is None: continue
-            if hit[3] is not None: c = (hit[3] - p[0]) / ux
-            typ = hit[4]
-        if typ in ('R', 'F') and mat_at(p[0] + ux * c + nx_ * 10, p[1] + uy * c + ny_ * 10) == HG: typ = 'RB'
-        nops.append((c, typ))
+            if hit[5] is None: continue
+            if hit[4] is not None: cs = [(v - p[hit[1]]) / uu[hit[1]] for v in hit[4]]
+            typ = hit[5]
+        for c in cs:
+            t_ = typ
+            if t_ in ('R', 'F') and mat_at(p[0] + ux * c + nx_ * 10, p[1] + uy * c + ny_ * 10) == HG: t_ = 'RB'
+            nops.append((c, t_))
     return L_, (ux, uy), nops
 
 def vleugel(kp, o, ang, b0, b1, z0, z1, n0, n1, pw=60):

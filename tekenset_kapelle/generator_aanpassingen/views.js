@@ -705,6 +705,18 @@ function elevation(model, M, cfg, side, opts = {}) {
         if (dv > (dlo + dhi) / 2) continue;
         let ua = G.toView(view, [b[0], b[1], 0])[0], ub = G.toView(view, [b[3], b[4], 0])[0];
         if (ua > ub) [ua, ub] = [ub, ua];
+        // v33: verborgen achter een gevel die dichter bij de kijker ligt (bijv. loggiaraam achter een penant)
+        {
+          const umid = (ua + ub) / 2, zmid = (b[2] + b[5]) / 2;
+          let dfront = Infinity;
+          for (const g of solids) {
+            if (g.cat !== 'gevel' || g.bbox[2] > zmid || g.bbox[5] < zmid) continue;
+            const p0 = G.toView(view, [g.bbox[0], g.bbox[1], 0]), p1 = G.toView(view, [g.bbox[3], g.bbox[4], 0]);
+            if (Math.min(p0[0], p1[0]) > umid || Math.max(p0[0], p1[0]) < umid) continue;
+            dfront = Math.min(dfront, p0[2], p1[2]);
+          }
+          if (dv - dfront > 1500) continue;
+        }
         const z0 = b[2] + 40, z1 = b[5] - 40, zm = (z0 + z1) / 2, um = (ua + ub) / 2, i = 40;
         for (let s of (R.scharnier || 'buiten').split('+')) {
         if (s === 'buiten' || s === 'binnen') {
