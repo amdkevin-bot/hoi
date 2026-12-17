@@ -51,7 +51,15 @@ WT = {
     'F95': (950, 0, 2500),
     'L17': (1700, 0, 2500),
     'L20': (2000, 0, 2500),      # loggiapui
+    'G15': (1520, 0, 2500),      # v32: smalle pui voorgevel (schets Kevin)
+    'G21': (2100, 0, 2500),      # v32
+    'RB': (1100, 850, 2500),     # v32: raam aan de galerij, borstwering 850
 }
+# v32 (schets Kevin): (lijn, x oud midden, lagen, x nieuw midden of None, type of None = dicht metselwerk)
+WOVR = [(0, 4901, (0, 1, 2), None, 'G15'), (0, 11692, (0, 1, 2), None, 'G21'),
+        (15, 1517, (0, 1, 2), 1750, 'G21'),
+        (4, 23929, (0,), None, None), (4, 23929, (1, 2), 23285, 'G21'), (4, 27914, (0, 1, 2), None, 'G15'),
+        (13, 2793, (0, 1, 2), None, None)]
 NOHEK = {'B_W', 'AB2_Loggia', 'F_LoggiaA', 'E2_Terras', 'E_LoggiaA', 'D_LoggiaA'}           # puien naar balkon/terras: geen frans balkon
 NOOML = {'B_W', 'AB2_Loggia', 'F_LoggiaA', 'E_LoggiaA', 'D_LoggiaA', 'E2_Terras'}   # geen omlijsting (balkon-/loggiavlak)
 KW = 'Kozijn_Antraciet'
@@ -569,7 +577,18 @@ def edge_ops(i, lvl):
     if strip.intersection(kbk).area > 1e5:
         for xx in (LIFTX, (18540 + KX1) / 2):
             ops.append((abs((xx - p[0]) * ux + (KY1 + 100 - p[1]) * uy), 'D'))
-    return L_, (ux, uy), ops
+    # v32: overrides uit de gevelschetsen + ramen aan de galerij met borstwering 850
+    nops = []
+    for c, typ in ops:
+        xw = p[0] + ux * c
+        hit = next((w for w in WOVR if w[0] == i and lvl in w[2] and abs(w[1] - xw) < 60), None)
+        if hit:
+            if hit[4] is None: continue
+            if hit[3] is not None: c = (hit[3] - p[0]) / ux
+            typ = hit[4]
+        if typ in ('R', 'F') and mat_at(p[0] + ux * c + nx_ * 10, p[1] + uy * c + ny_ * 10) == HG: typ = 'RB'
+        nops.append((c, typ))
+    return L_, (ux, uy), nops
 
 def vleugel(kp, o, ang, b0, b1, z0, z1, n0, n1, pw=60):
     # v30: draaiend deel: vleugelprofiel rondom het glasvak, voor het glas
@@ -603,7 +622,7 @@ def kozijn(kp, o, ang, typ, o0, o1, s, h, z0):
     for k in ([0] if ns < 2 else [0, ns]):
         c0 = cols[k] + (35 if k else 0); c1 = cols[k + 1] - (35 if k + 1 <= ns else 0)
         vleugel(f'{kp}/Draaidelen_{k}', o, ang, c0, c1, vz0, z0 + h - 60, FR - 50, FR - 10)
-    if s == 0 and z0 >= 2900 and typ in ('F', 'F95', 'G', 'G16'):
+    if s == 0 and z0 >= 2900 and typ in ('F', 'F95', 'G', 'G16', 'G15', 'G21'):
         sl('Frans_Balkon/Leuning', 'Staal_Antraciet', o0 + 30, o1 - 30, 30, 70, z0 + 960, z0 + 1000)
         sl('Frans_Balkon/Onderregel', 'Staal_Antraciet', o0 + 30, o1 - 30, 35, 65, z0 + 100, z0 + 130)
         n_ = max(1, int((o1 - o0 - 60) // 120))
@@ -754,6 +773,9 @@ def gevels(lvl):
         # hekwerk voor loggia's op de 1e (v29: ook op de 2e bij de open doorsnijdingen)
         if lvl >= 1:
             for a, b, lg in [g_ for g_ in gaps_all if g_[2] is not None and not g_[2].get('hoek') and (g_ in gaps or is_open(g_[2]))]:
+                if i == 4 and lg['blok'] == 'B':
+                    # v32 (schets Kevin): balkonplaat 300 uit de gevel onder de loggia van B
+                    rbox(f'Casco/Balkons/Loggia_B_{tag}/Balkonplaat', 'Vloer_Beton', p, ang, a, b, -300, 0, z - 300, z)
                 pa = (p[0] + ux * (a + 30) + nx_ * 40, p[1] + uy * (a + 30) + ny_ * 40)
                 pb = (p[0] + ux * (b - 30) + nx_ * 40, p[1] + uy * (b - 30) + ny_ * 40)
                 rbox(f'Hekwerken/Loggia_{lg["blok"]}_{tag}_{i}/Leuning', 'Staal_Antraciet', pa, ang, 0, b - a - 60, -25, 25, z + 950, z + 1000)
