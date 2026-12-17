@@ -191,7 +191,7 @@ function plan(model, M, cfg, level) {
   const solids = model.solids.filter((s) => s.cat !== 'meubel' && !SYM.isLeaf(s, z0) && !SYM.isDoorPart(s) && !SYM.isKitchen(s)
     && !/\/Vloerafwerking\/|\/Halvloer/.test(s.path) // vloerafwerking geeft alleen ruis in een VO
     && !(meubelHide(cfg, level) && meubelHide(cfg, level).test(s.path)) // vervangen door de meubels uit de DXF
-    && !/\/(Wastafel|Douche)[^/]*$/i.test(s.path) // eigen symbool (SYM.sanitairSymbols)
+    && !/\/(Wastafel|Douche|Toiletpot)[^/]*$/i.test(s.path) // eigen symbool (SYM.sanitairSymbols)
     && !/\/Balkons\//.test(s.path) // balkons/terrassen: eigen symbool (balconyPrims)
     && !PLINT_ONDER.test(s.path) // plint/fundering onder maaiveld: niet in plattegronden (ook niet in de kelder)
     && !/\/Dak\/(?:[^/]*\/)*[^/]*(Goot|HWA|Boeiboord|Kantpan|Daktrim|Windveer|Hemelwater)[^/]*$/.test(s.path)); // dak in plattegrond: alleen de dakvlakken
@@ -685,8 +685,19 @@ function elevation(model, M, cfg, side, opts = {}) {
     for (const g of solids) if (g.cat === 'gevel') for (const c of [[g.bbox[0], g.bbox[1], 0], [g.bbox[3], g.bbox[4], 0]]) { const d = G.toView(view, c)[2]; dlo = Math.min(dlo, d); dhi = Math.max(dhi, d); }
     for (const R of cfg.draaidelen || []) {
       const re = new RegExp(R.pad);
-      for (const v of solids) {
-        if (!re.test(v.path)) continue;
+      // "groep": true = alle delen onder hetzelfde ouderpad (bijv. de vier profielen van een vleugel) samen als één vlak
+      let lijst = solids.filter((v) => re.test(v.path));
+      if (R.groep) {
+        const gm = new Map();
+        for (const v of lijst) {
+          const k = v.path.replace(/\/[^/]*$/, '');
+          const o = gm.get(k);
+          if (!o) gm.set(k, { path: k, bbox: v.bbox.slice() });
+          else for (let q = 0; q < 3; q++) { o.bbox[q] = Math.min(o.bbox[q], v.bbox[q]); o.bbox[q + 3] = Math.max(o.bbox[q + 3], v.bbox[q + 3]); }
+        }
+        lijst = [...gm.values()];
+      }
+      for (const v of lijst) {
         const b = v.bbox, thinX = b[3] - b[0] < b[4] - b[1];
         if (thinX ? Math.abs(view.u[1]) < 0.5 : Math.abs(view.u[0]) < 0.5) continue;
         // alleen zichtbaar aan de kijkzijde van het gebouw (vóór het midden)
@@ -695,7 +706,7 @@ function elevation(model, M, cfg, side, opts = {}) {
         let ua = G.toView(view, [b[0], b[1], 0])[0], ub = G.toView(view, [b[3], b[4], 0])[0];
         if (ua > ub) [ua, ub] = [ub, ua];
         const z0 = b[2] + 40, z1 = b[5] - 40, zm = (z0 + z1) / 2, um = (ua + ub) / 2, i = 40;
-        let s = R.scharnier || 'buiten';
+        for (let s of (R.scharnier || 'buiten').split('+')) {
         if (s === 'buiten' || s === 'binnen') {
           // kozijngroep = alle delen met hetzelfde ouderpad
           const par = v.path.replace(/\/[^/]*$/, '/');
@@ -711,6 +722,7 @@ function elevation(model, M, cfg, side, opts = {}) {
         else if (s === 'boven') pts = [[ua + i, z0], [um, z1], [ub - i, z0]];
         else pts = [[ua + i, z1], [um, z0], [ub - i, z1]];
         prims.push(ln(pts, { lw: 0.13, dash: [2.5, 1.2], stroke: '#1a1a1a', layer: 'DRAAIRICHTING' }));
+        }
       }
     }
   }

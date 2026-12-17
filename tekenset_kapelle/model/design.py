@@ -830,8 +830,9 @@ def binnenwanden(lvl):
         for j in range(1, nv):
             m = L_ * j / nv
             rbox(f'{kp}/Stijl_{j}', KW, o, ang, m - 35, m + 35, *nn(45, 65), z + 60, zt - 60)
-        # v30: draaiende balkondeur in het eerste vak
-        vleugel(f'{kp}/Balkondeur', o, ang, 60, L_ / nv - 35, z + 60, zt - 60, *nn(45, 85))
+        # v30: draaiende balkondeur in het middelste vak (zichtbaar in de loggia-opening, niet achter een penant)
+        kd = nv // 2
+        vleugel(f'{kp}/Balkondeur', o, ang, (60 if kd == 0 else L_ * kd / nv + 35), (L_ - 60 if kd == nv - 1 else L_ * (kd + 1) / nv - 35), z + 60, zt - 60, *nn(45, 85))
 
 def ruimtes(lvl):
     z = lvl * FH

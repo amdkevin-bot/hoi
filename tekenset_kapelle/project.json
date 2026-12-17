@@ -317,5 +317,17 @@
    "textuur": "pannen"
   }
  },
- "peilNAP": 2.3
+ "peilNAP": 2.3,
+ "draaidelen": [
+  {
+   "pad": "/Draaidelen[^/]*/Vleugel_",
+   "groep": true,
+   "scharnier": "buiten+onder"
+  },
+  {
+   "pad": "/Balkondeur/Vleugel_",
+   "groep": true,
+   "scharnier": "buiten"
+  }
+ ]
 }
