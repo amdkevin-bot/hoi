@@ -796,8 +796,16 @@ def gevels(lvl):
                 if i == 4 and lg['blok'] == 'B':
                     # v32 (schets Kevin): balkonplaat 300 uit de gevel onder de loggia van B
                     rbox(f'Casco/Balkons/Loggia_B_{tag}/Balkonplaat', 'Vloer_Beton', p, ang, a, b, -300, 0, z - 300, z)
-                pa = (p[0] + ux * (a + 30) + nx_ * 40, p[1] + uy * (a + 30) + ny_ * 40)
-                pb = (p[0] + ux * (b - 30) + nx_ * 40, p[1] + uy * (b - 30) + ny_ * 40)
+                hn = -260 if (i == 4 and lg['blok'] == 'B') else 40     # v35: B op de rand van de balkonplaat
+                pa = (p[0] + ux * (a + 30) + nx_ * hn, p[1] + uy * (a + 30) + ny_ * hn)
+                pb = (p[0] + ux * (b - 30) + nx_ * hn, p[1] + uy * (b - 30) + ny_ * hn)
+                if hn < 0:
+                    # zijkanten van de plaat terug naar de gevel
+                    for sd, sv in (('L', a + 30), ('R', b - 30)):
+                        hb_ = f'Hekwerken/Loggia_B_{tag}_{i}_{sd}'
+                        rbox(f'{hb_}/Leuning', 'Staal_Antraciet', p, ang, sv - 25 if sd == 'R' else sv, sv if sd == 'R' else sv + 25, -285, 0, z + 950, z + 1000)
+                        rbox(f'{hb_}/Onderregel', 'Staal_Antraciet', p, ang, sv - 15 if sd == 'R' else sv, sv if sd == 'R' else sv + 15, -285, 0, z + 80, z + 120)
+                        rbox(f'{hb_}/Spijl_1', 'Staal_Antraciet', p, ang, sv - 20 if sd == 'R' else sv, sv if sd == 'R' else sv + 20, -150, -130, z + 120, z + 950)
                 rbox(f'Hekwerken/Loggia_{lg["blok"]}_{tag}_{i}/Leuning', 'Staal_Antraciet', pa, ang, 0, b - a - 60, -25, 25, z + 950, z + 1000)
                 rbox(f'Hekwerken/Loggia_{lg["blok"]}_{tag}_{i}/Onderregel', 'Staal_Antraciet', pa, ang, 0, b - a - 60, -15, 15, z + 80, z + 120)
                 n_ = max(1, int((b - a - 60) // 120))
