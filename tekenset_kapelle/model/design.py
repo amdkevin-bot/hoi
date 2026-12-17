@@ -57,9 +57,9 @@ WT = {
     'F12': (1200, 0, 2500),      # v34: rechterzijgevel A     # v32: raam aan de galerij, borstwering 850
 }
 # v32/v33 (schetsen Kevin): (lijn, as 0=x/1=y, oud midden, lagen, [nieuwe middens] of None = zelfde, type of None = dicht metselwerk)
-WOVR = [(0, 0, 4901, (0, 1, 2), None, 'G16'), (0, 0, 11692, (0, 1, 2), None, 'G21'),
-        (15, 0, 1517, (0, 1, 2), [1750], 'G21'),
-        (4, 0, 23929, (0,), None, None), (4, 0, 23929, (1, 2), [23285], 'G21'), (4, 0, 27914, (0, 1, 2), None, 'G16'),
+WOVR = [(0, 0, 4901, (0, 1, 2), None, 'F'), (0, 0, 11692, (0, 1, 2), None, 'G21'),
+        (15, 0, 1517, (0, 1, 2), [1750], 'F'),
+        (4, 0, 23929, (0,), None, None), (4, 0, 23929, (1, 2), [23285], 'G21'), (4, 0, 27914, (0, 1, 2), None, 'F'),
         (13, 0, 2793, (0, 1, 2), None, None),
         # v33 linkerzijgevel: F twee ramen i.p.v. een pui, E midden smal raam
         (14, 1, 14815, (0, 1, 2), [15920, 13830], 'G16'), (14, 1, 4484, (0, 1, 2), [4070], 'F'), (14, 1, 7220, (0,), None, 'F'),
@@ -138,7 +138,9 @@ def facade(name, mat, x0, y0, x1, y1, z0, z1, out, ops, lvl):
             slab('Kozijn', KW, o0, o1, FR, FR + FD, z0 + h - 70, z0 + h)
             slab('Kozijn_L', KW, o0, o0 + 70, FR, FR + FD, z0, z0 + h - 70)
             slab('Kozijn_R', KW, o1 - 70, o1, FR, FR + FD, z0, z0 + h - 70)
-            slab('Voordeur', 'Voordeur_Hout', o0 + 70, o1 - 70, FR + 10, FR + 60, z0, z0 + h - 70)
+            # v37: voordeur zwart met een verticale glasstrook aan de slotzijde
+            slab('Voordeur', KW, o0 + 70, o1 - 70, FR + 10, FR + 60, z0, z0 + h - 70)
+            slab('Voordeur_Glasstrook', 'Glas', o1 - 70 - 330, o1 - 70 - 150, FR, FR + 10, z0 + 300, z0 + h - 300)
         else:
             slab('Kozijn', KW, o0, o1, FR, FR + FD, z0 + s, z0 + h)
             slab('Glas', 'Glas', o0 + 60, o1 - 60, FR - 10, FR, z0 + s + 60, z0 + h - 60)
@@ -540,8 +542,9 @@ def zovr(x, y):
         if g.contains(SPt(x, y)): return zz
     return None
 
-HWA_E = 6; HWA_TOP = 6850
-HWA_S = (11765 - CC[6][1]) / ((CC[7][1] - CC[6][1]) / math.hypot(CC[7][0] - CC[6][0], CC[7][1] - CC[6][1]))
+# hwa's in een sponning in het metselwerk: (lijn, positie langs de lijn, bovenkant, naam)
+HWA = [(6, (11765 - CC[6][1]) / ((CC[7][1] - CC[6][1]) / math.hypot(CC[7][0] - CC[6][0], CC[7][1] - CC[6][1])), 6850, 'A'),
+       (4, 6030, 6850, 'BA')]      # v37: grens B/A aan de straat
 
 def edge_ops(i, lvl):
     """openingen langs contourlijn i: lijst (s0, s1, typ)"""
@@ -614,7 +617,9 @@ def kozijn(kp, o, ang, typ, o0, o1, s, h, z0):
         sl('Kozijn', KW, o0, o1, FR, FR + FD, z0 + h - 70, z0 + h)
         sl('Kozijn_L', KW, o0, o0 + 70, FR, FR + FD, z0, z0 + h - 70)
         sl('Kozijn_R', KW, o1 - 70, o1, FR, FR + FD, z0, z0 + h - 70)
-        sl('Voordeur', 'Voordeur_Hout', o0 + 70, o1 - 70, FR + 10, FR + 60, z0, z0 + h - 70)
+        # v37: voordeur zwart met een verticale glasstrook aan de slotzijde
+        sl('Voordeur', KW, o0 + 70, o1 - 70, FR + 10, FR + 60, z0, z0 + h - 70)
+        sl('Voordeur_Glasstrook', 'Glas', o1 - 70 - 330, o1 - 70 - 150, FR, FR + 10, z0 + 300, z0 + h - 300)
         return
     sl('Kozijn', KW, o0, o1, FR, FR + FD, z0 + s, z0 + h)
     sl('Glas', 'Glas', o0 + 60, o1 - 60, FR - 10, FR, z0 + s + 60, z0 + h - 60)
@@ -633,7 +638,7 @@ def kozijn(kp, o, ang, typ, o0, o1, s, h, z0):
     for k in ([0] if ns < 2 else [0, ns]):
         c0 = cols[k] + (35 if k else 0); c1 = cols[k + 1] - (35 if k + 1 <= ns else 0)
         vleugel(f'{kp}/Draaidelen_{k}', o, ang, c0, c1, vz0, z0 + h - 60, FR - 50, FR - 10)
-    if s == 0 and z0 >= 2900 and typ in ('F', 'F95', 'G', 'G16', 'G15', 'G21', 'F12'):
+    if s == 0 and z0 >= 2900 and typ in ('F', 'F95', 'G', 'G16', 'G15', 'G21', 'F12') and not any(kp.startswith(f'Kozijnen/G{e_:02d}_') for e_ in (6, 14)):   # v37: zijgevels zonder frans balkon (hoekraam E houdt het, hoort bij de voorgevel)
         sl('Frans_Balkon/Leuning', 'Staal_Antraciet', o0 + 30, o1 - 30, 30, 70, z0 + 960, z0 + 1000)
         sl('Frans_Balkon/Onderregel', 'Staal_Antraciet', o0 + 30, o1 - 30, 35, 65, z0 + 100, z0 + 130)
         n_ = max(1, int((o1 - o0 - 60) // 120))
@@ -698,15 +703,16 @@ def gevels(lvl):
                 kp_('Bovenlicht', 'Glas', dx0, dx1, GW25 + 30, GW25 + 40, z + 2360, zt - 60)
         # stukken (s0, s1, z0, z1)
         cuts = [(a, b) for a, b, *_ in gaps] + [(o0, o1) for o0, o1, *_ in opens]
-        if i == HWA_E:
-            # v34 (Kevin): hwa in een sponning die het blok aan de hofzijde los snijdt in het metselwerk
+        for he, HWA_S, HWA_TOP, hn_ in HWA:
+            if he != i: continue
+            # v34/v37 (Kevin): hwa in een sponning die de blokken los snijdt in het metselwerk
             ha, hb = HWA_S - 100, HWA_S + 100
             cuts.append((ha, hb))
-            rbox(f'Casco/Gevel_{i:02d}/{tag}/Sponning_HWA', mat_at(p[0] + ux * HWA_S + nx_ * 10, p[1] + uy * HWA_S + ny_ * 10), p, ang, ha, hb, 100, GW25, z - 300 if lvl else z, zt)
+            rbox(f'Casco/Gevel_{i:02d}/{tag}/Sponning_HWA_{hn_}', mat_at(p[0] + ux * HWA_S + nx_ * 10, p[1] + uy * HWA_S + ny_ * 10), p, ang, ha, hb, 100, GW25, z - 300 if lvl else z, zt)
             if lvl == 0:
-                rbox('Casco/HWA/HWA_A_Pijp', 'Zink_Middengrijs', p, ang, HWA_S - 40, HWA_S + 40, 10, 90, -1000, HWA_TOP)
-                rbox('Casco/HWA/HWA_A_Beugel_0', 'Zink_Middengrijs', p, ang, HWA_S - 50, HWA_S + 50, 5, 100, 1500, 1540)
-                rbox('Casco/HWA/HWA_A_Beugel_1', 'Zink_Middengrijs', p, ang, HWA_S - 50, HWA_S + 50, 5, 100, 4500, 4540)
+                rbox(f'Casco/HWA/HWA_{hn_}_Pijp', 'Zink_Middengrijs', p, ang, HWA_S - 40, HWA_S + 40, 10, 90, -1000, HWA_TOP)
+                rbox(f'Casco/HWA/HWA_{hn_}_Beugel_0', 'Zink_Middengrijs', p, ang, HWA_S - 50, HWA_S + 50, 5, 100, 1500, 1540)
+                rbox(f'Casco/HWA/HWA_{hn_}_Beugel_1', 'Zink_Middengrijs', p, ang, HWA_S - 50, HWA_S + 50, 5, 100, 4500, 4540)
         cuts.sort()
         pieces = []
         cur = 0.0
@@ -1157,7 +1163,7 @@ def kap25(z):
                         kap_poly(f'{kp}/Draaidelen/Vleugel_B', KW, j, v0 + 60, v1 - 60, rect_(vz1 - 60, vz1), PL)
                         # frans balkon: gelaagd glas voor het kader, bovenkant 1000 boven de vloer
                         hb = f'Hekwerken/Dakkapel_{i}_{k}'
-                        kap_poly(f'{hb}/Glas', 'Glas', j, a + 120, b - 120, [(F0 - 60, z + 100), (F0 - 45, z + 100), (F0 - 45, z + 1000), (F0 - 60, z + 1000)], PL)
+                        kap_poly(f'{kp}/Valbeveiliging_Glas', 'Glas', j, a + 120, b - 120, [(F0 - 60, z + 100), (F0 - 45, z + 100), (F0 - 45, z + 1000), (F0 - 60, z + 1000)], PL)
                         kap_poly(f'{hb}/Leuning', 'Staal_Antraciet', j, a + 100, b - 100, [(F0 - 70, z + 1000), (F0 - 35, z + 1000), (F0 - 35, z + 1040), (F0 - 70, z + 1040)], PL)
                         k += 1
                     elif kind == 'dk':
@@ -1304,7 +1310,8 @@ def zadeldaken(z):
     m = MAT['D']
     _gable('Casco/Gevel_D_Top/Straat', m, (D_X0, ys(D_X0), ZE), (D_X1, ys(D_X1), ZE), (xm, ys(xm), ZN),
            (D_X0, ys(D_X0) + 350, ZE), (D_X1, ys(D_X1) + 350, ZE), (xm, ys(xm) + 350, ZN))
-    _gable('Casco/Gevel_D_Top/Hof', m, (D_X0, yh, ZE), (D_X1, yh, ZE), (xm, yh, ZN),
+    _gable('Casco/Gevel_D_Top/Hof', HG,        # v37: lichtgrijs hout boven de galerij
+           (D_X0, yh, ZE), (D_X1, yh, ZE), (xm, yh, ZN),
            (D_X0, yh - 350, ZE), (D_X1, yh - 350, ZE), (xm, yh - 350, ZN))
     # F: nok evenwijdig aan X, goten op y = F_ZY en langs de achtergevel (lijn 13)
     p13, q13 = CC[13], CC[14]                       # (9150,18090) -> (-180,17900)
