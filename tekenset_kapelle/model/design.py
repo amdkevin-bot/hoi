@@ -57,14 +57,14 @@ WT = {
     'F12': (1200, 0, 2500),      # v34: rechterzijgevel A     # v32: raam aan de galerij, borstwering 850
 }
 # v32/v33 (schetsen Kevin): (lijn, as 0=x/1=y, oud midden, lagen, [nieuwe middens] of None = zelfde, type of None = dicht metselwerk)
-WOVR = [(0, 0, 4901, (0, 1, 2), None, 'G15'), (0, 0, 11692, (0, 1, 2), None, 'G21'),
+WOVR = [(0, 0, 4901, (0, 1, 2), None, 'G16'), (0, 0, 11692, (0, 1, 2), None, 'G21'),
         (15, 0, 1517, (0, 1, 2), [1750], 'G21'),
-        (4, 0, 23929, (0,), None, None), (4, 0, 23929, (1, 2), [23285], 'G21'), (4, 0, 27914, (0, 1, 2), None, 'G15'),
+        (4, 0, 23929, (0,), None, None), (4, 0, 23929, (1, 2), [23285], 'G21'), (4, 0, 27914, (0, 1, 2), None, 'G16'),
         (13, 0, 2793, (0, 1, 2), None, None),
         # v33 linkerzijgevel: F twee ramen i.p.v. een pui, E midden smal raam
-        (14, 1, 14815, (0, 1, 2), [15920, 13830], 'G15'), (14, 1, 4484, (0, 1, 2), [4070], 'F'), (14, 1, 7220, (0,), None, 'F'),
-        # v34 rechterzijgevel A: twee gelijke ramen 1200 tot de vloer
-        (6, 1, 5665, (0, 1, 2), [6500], 'F12'), (6, 1, 9098, (0, 1, 2), None, 'F12')]
+        (14, 1, 14815, (0, 1, 2), [15920, 13830], 'G16'), (14, 1, 4484, (0, 1, 2), [4070], 'F'), (14, 1, 7220, (0,), None, 'F'),
+        # v34 rechterzijgevel A: twee gelijke ramen tot de vloer (v36: standaard 1100)
+        (6, 1, 5665, (0, 1, 2), [6500], 'F'), (6, 1, 9098, (0, 1, 2), None, 'F')]
 NOHEK = {'B_W', 'AB2_Loggia', 'F_LoggiaA', 'E2_Terras', 'E_LoggiaA', 'D_LoggiaA'}           # puien naar balkon/terras: geen frans balkon
 NOOML = {'B_W', 'AB2_Loggia', 'F_LoggiaA', 'E_LoggiaA', 'D_LoggiaA', 'E2_Terras'}   # geen omlijsting (balkon-/loggiavlak)
 KW = 'Kozijn_Antraciet'
