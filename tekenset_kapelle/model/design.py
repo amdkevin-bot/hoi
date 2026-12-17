@@ -318,6 +318,22 @@ for r in _rooms:
         r['naam'] = 'lift' if r['poly'].area < 4e6 else 'trappenhuis'
     elif r['naam'] == 'woonkamer':
         r['naam'] = 'woonkamer/keuken'
+# v29: blok A (schets Kevin): straatloggia vervalt, woonkamer loopt door tot de straatgevel (raam);
+# nieuwe hoekloggia op de 45-gradenhoek: 2400 breed, 800 in de gevel, 900 uitkragend (4,1 m2), op alle lagen
+H5P, H5Q = (29978, 2080), (32300, 4430)
+_L5 = math.hypot(H5Q[0] - H5P[0], H5Q[1] - H5P[1])
+H5U = ((H5Q[0] - H5P[0]) / _L5, (H5Q[1] - H5P[1]) / _L5); H5N = (-H5U[1], H5U[0])
+HK_S0, HK_S1, HK_IN, HK_UIT = (_L5 - 2400) / 2, (_L5 + 2400) / 2, 800, 900
+def h5(s, n): return (H5P[0] + H5U[0] * s + H5N[0] * n, H5P[1] + H5U[1] * s + H5N[1] * n)
+HK_REC = SPoly([h5(HK_S0, -5), h5(HK_S1, -5), h5(HK_S1, HK_IN), h5(HK_S0, HK_IN)])
+HK_LOG = SPoly([h5(HK_S0, -HK_UIT), h5(HK_S1, -HK_UIT), h5(HK_S1, HK_IN), h5(HK_S0, HK_IN)])
+_wkA = next(r for r in _rooms if r['blok'] == 'A' and r['naam'] == 'woonkamer/keuken')
+_lgA = next(r for r in _rooms if r['blok'] == 'A' and r['naam'] == 'loggia')
+A_MERGE = SU([_wkA['poly'], _lgA['poly']]).buffer(260, join_style=2).buffer(-260, join_style=2).intersection(CIN25)
+A_MERGE = max(_polys(A_MERGE), key=lambda g: g.area)
+_wkA['poly'] = max(_polys(A_MERGE.difference(HK_REC.buffer(100, join_style=2))), key=lambda g: g.area)
+_lgA['poly'] = HK_LOG
+_lgA['hoek'] = True
 LOGGIAS = [r for r in _rooms if r['naam'] == 'loggia']
 LOGU = SU([r['poly'] for r in LOGGIAS])
 BANDE = C25.difference(CIN25).difference(LOGU)             # buitengevel (zonder loggia's)
@@ -328,6 +344,10 @@ for w in SPL.WALLS_RAW + EXTRA_W + SPL.SLIV:
     g = w.intersection(C25).difference(BANDE.buffer(1))
     for q in _polys(g):
         if q.area > 4e3: _iw.append(q.buffer(0))
+# v29: wanden tussen de oude straatloggia en de woonkamer van A vervallen; wanden rond de hoekloggia erbij
+_iw = [w for w in _iw if w.difference(A_MERGE.buffer(5)).area > 0.25 * w.area and w.intersection(HK_REC.buffer(50)).area < 0.3 * w.area]
+for q in _polys(HK_REC.buffer(100, join_style=2).difference(HK_REC).intersection(C25).difference(BANDE.buffer(1))):
+    if q.area > 4e3: _iw.append(q.buffer(0))
 APP = {'F': 0, 'E': 1, 'D': 2, 'B': 3, 'A': 4}
 _NRS = [(l_, b_) for l_ in (0, 1, 2) for b_ in 'FEDBA' if (l_, b_) != (0, 'B')]
 def nr_of(blok, lvl): return _NRS.index((lvl, blok)) + 1
@@ -496,7 +516,7 @@ for lg in LOGGIAS:
         for sgn in (1, -1):
             c_ = seg.buffer(sgn * (gap + 30), single_sided=True, cap_style=2)
             if cut is None or c_.intersection(r['poly'].buffer(60)).area > cut.intersection(r['poly'].buffer(60)).area: cut = c_
-        PUIEN.append(dict(seg=seg, gap=gap, cut=cut.buffer(-2), blok=lg['blok'], log=lg))
+        PUIEN.append(dict(seg=seg, gap=gap, cut=cut.buffer(-2).union(seg.buffer(15, cap_style=2)), blok=lg['blok'], log=lg))
 
 # ---------------- gevels langs de contour
 CC = list(C25.exterior.coords)[:-1]
@@ -520,6 +540,21 @@ def blok_at(x, y):
     p = SPt(x, y)
     best = min(_rooms, key=lambda r: r['poly'].distance(p))
     return best['blok']
+
+# v29 (model Kevin): bredere eindmuurtjes = smallere loggia-opening in het gevelvlak (wereldcoordinaten)
+OPEN_CLIP = {'E': ((7526, 0), (9836, 0)), 'F': ((0, 8832), (0, 11985)), 'D': ((13382, 0), (16275, 0)), 'B': ((20366, 0), (21938, 0))}
+def clip_gap(p, ux, uy, a, b, lg):
+    c = OPEN_CLIP.get(lg['blok'])
+    if not c or lg.get('hoek'): return a, b
+    s0, s1 = sorted((x - p[0]) * ux + (y - p[1]) * uy for x, y in c)
+    return max(a, s0), min(b, s1)
+# doorsnijdingen: loggia open tot de lucht, daklijn ligt achter de loggia (geen borstwering/balk ervoor)
+def is_open(lg): return lg['blok'] in ('E', 'F') or lg.get('hoek', False)
+OPENLOG = [lg for lg in LOGGIAS if is_open(lg)]
+KERN_E = next(i for i in range(NV) if CC[i] == (16990, 2445) and CC[(i + 1) % NV] == (19850, 2445))
+# plat-dakbeeindiging achterhoek A (kleine slaapkamer): gemetseld volume tot +9670
+HBOX = SPoly([(26342, 10814), (25347, 14478), (29514, 15611), (30510, 11946)])
+H_TOP = 3670
 
 def edge_ops(i, lvl):
     """openingen langs contourlijn i: lijst (s0, s1, typ)"""
@@ -612,7 +647,9 @@ def gevels(lvl):
             g = lg['poly'].intersection(strip)
             if g.area < 1e4: continue
             ss = [(x - p[0]) * ux + (y - p[1]) * uy for gg in _polys(g) for x, y in gg.exterior.coords]
-            gaps.append((max(0, min(ss)), min(L_, max(ss)), lg))
+            a_, b_ = clip_gap(p, ux, uy, max(0, min(ss)), min(L_, max(ss)), lg)
+            if b_ - a_ > 300: gaps.append((a_, b_, lg))
+        gaps_all = list(gaps)
         opens = []
         for c, typ in ops:
             w, s, h = WT[typ]
@@ -621,17 +658,40 @@ def gevels(lvl):
         if KR:
             gaps = [g_ for g_ in gaps if not inK((g_[0] + g_[1]) / 2)]
             opens = [o_ for o_ in opens if not inK((o_[0] + o_[1]) / 2)]
+        if i == KERN_E:
+            # v29: kern aan de straat: volglazen pui over drie lagen aan de binnenzijde van de gevel, entree op de BG
+            opens = []; gaps = [(0, L_, None)]
+            kp = f'Kozijnen/Kern_Pui_{tag}'
+            def kp_(nm, m, b0, b1, n0, n1, z0_, z1_): rbox(f'{kp}/{nm}', m, p, ang, b0, b1, n0, n1, z0_, z1_)
+            kp_('Kader_Onder', KW, 0, L_, GW25, GW25 + 70, z, z + 60)
+            kp_('Kader_Boven', KW, 0, L_, GW25, GW25 + 70, zt - 60, zt)
+            kp_('Kader_L', KW, 0, 60, GW25, GW25 + 70, z, zt)
+            kp_('Kader_R', KW, L_ - 60, L_, GW25, GW25 + 70, z, zt)
+            dx0 = (KX0 + 18555) / 2 - 600 - p[0]; dx1 = dx0 + 1200
+            for k_, (b0, b1) in enumerate([(60, L_ - 60)] if lvl else [(60, dx0), (dx1, L_ - 60)]):
+                kp_(f'Glas_{k_}', 'Glas', b0, b1, GW25 + 30, GW25 + 40, z + 60, zt - 60)
+            for k_, sv in enumerate((L_ / 4, L_ / 2, 3 * L_ / 4)):
+                if lvl == 0 and dx0 - 60 < sv < dx1 + 60: continue
+                kp_(f'Stijl_{k_}', KW, sv - 30, sv + 30, GW25, GW25 + 70, z + 60, zt - 60)
+            if lvl == 0:
+                kp_('Deur_Kozijn_L', KW, dx0 - 60, dx0, GW25, GW25 + 70, z, zt)
+                kp_('Deur_Kozijn_R', KW, dx1, dx1 + 60, GW25, GW25 + 70, z, zt)
+                kp_('Deur_Kalf', KW, dx0, dx1, GW25, GW25 + 70, z + 2300, z + 2360)
+                kp_('Voordeur', 'Voordeur_Hout', dx0 + 10, dx1 - 10, GW25 + 20, GW25 + 60, z, z + 2290)
+                kp_('Bovenlicht', 'Glas', dx0, dx1, GW25 + 30, GW25 + 40, z + 2360, zt - 60)
         # stukken (s0, s1, z0, z1)
         cuts = [(a, b) for a, b, *_ in gaps] + [(o0, o1) for o0, o1, *_ in opens]
         cuts.sort()
         pieces = []
         cur = 0.0
+        zb0 = z - 300 if lvl else z       # v29: metselwerk loopt voor de vloerrand door (geen horizontale banden)
         for a, b in cuts:
-            if a > cur + 1: pieces.append((cur, a, z, zt))
+            if a > cur + 1: pieces.append((cur, a, zb0, zt))
             cur = max(cur, b)
-        if cur < L_ - 1: pieces.append((cur, L_, z, zt))
+        if cur < L_ - 1: pieces.append((cur, L_, zb0, zt))
         for o0, o1, s, h, typ in opens:
-            if s > 0: pieces.append((o0, o1, z, z + s))
+            if s > 0: pieces.append((o0, o1, zb0, z + s))
+            elif lvl: pieces.append((o0, o1, zb0, z))
             if z + h < zt: pieces.append((o0, o1, z + h, zt))
         if KR:
             # stukken binnen de mansarde-zone vervallen (die doet kap25)
@@ -670,17 +730,43 @@ def gevels(lvl):
                 k += 1
         if lvl == 2:
             # opstand boven de 2e: tot de goot van het zadeldak (+9000), dakrand plat dak (+9200) of kapkant (+9500)
-            TOPZ = {'Z': z + 3000, 'P': z + 3200, 'KG': z + KAP_TOP}
-            for t_, (a, b, zz) in enumerate(ZR_[i]):
-                if zz == 'K' or b - a < 2: continue
+            TOPZ = {'Z': z + 3000, 'P': z + 3200, 'KG': z + KAP_TOP, 'H': z + H_TOP}
+            rr = []
+            for a, b, zz in ZR_[i]:
+                if zz == 'K': continue
+                cur = a
+                for g0, g1, lg in sorted(gaps_all, key=lambda t: t[0]):
+                    if lg is not None and not is_open(lg) and i != KERN_E: continue
+                    if g1 <= cur or g0 >= b: continue
+                    if g0 > cur: rr.append((cur, g0, zz))
+                    cur = max(cur, g1)
+                if cur < b: rr.append((cur, b, zz))
+            for t_, (a, b, zz) in enumerate(rr):
+                if b - a < 2: continue
                 o_a = (p[0] + ux * a, p[1] + uy * a); o_b = (p[0] + ux * b, p[1] + uy * b)
                 c4 = [o_a, o_b, inner(b), inner(a)]
                 hexa(f'Casco/Gevel_{i:02d}/{tag}/Opstand_{t_}', mat_s((a + b) / 2), [(x, y, zt) for x, y in c4] + [(x, y, TOPZ[zz]) for x, y in c4])
         for j, (o0, o1, s, h, typ) in enumerate(opens):
             kozijn(f'Kozijnen/G{i:02d}_{tag}_{j:02d}', p, ang, typ, o0, o1, s, h, z)
-        # hekwerk voor loggia's op de 1e
+        # v29: hoekloggia A: uitkragende plaat + hekwerk rondom (ook op de BG: maaiveld ca. 1,3 m lager)
+        for a, b, lg in gaps_all:
+            if lg is None or not lg.get('hoek'): continue
+            rbox(f'Casco/Balkons/Hoek_A_{tag}/Balkonplaat', 'Vloer_Beton', p, ang, a, b, -HK_UIT, 0, z - 300, z)
+            hk_ = f'Hekwerken/Hoekloggia_A_{tag}'
+            for nm_, s0_, s1_, n0_, n1_ in (('V', a + 20, b - 20, -HK_UIT + 20, -HK_UIT + 60), ('L', a + 20, a + 60, -HK_UIT + 20, 0), ('R', b - 60, b - 20, -HK_UIT + 20, 0)):
+                rbox(f'{hk_}/Leuning_{nm_}', 'Staal_Antraciet', p, ang, s0_, s1_, n0_, n1_, z + 960, z + 1000)
+                rbox(f'{hk_}/Onderregel_{nm_}', 'Staal_Antraciet', p, ang, s0_, s1_, n0_, n1_, z + 80, z + 110)
+            nsp = int((b - a - 80) // 110)
+            for jj in range(1, nsp):
+                sv = a + 40 + jj * (b - a - 80) / nsp
+                rbox(f'{hk_}/Spijl_V{jj}', 'Staal_Antraciet', p, ang, sv - 10, sv + 10, -HK_UIT + 30, -HK_UIT + 50, z + 110, z + 960)
+            for side, sv in (('L', a + 40), ('R', b - 40)):
+                for jj in range(1, 8):
+                    nn = -HK_UIT + 40 + jj * (HK_UIT - 40) / 8
+                    rbox(f'{hk_}/Spijl_{side}{jj}', 'Staal_Antraciet', p, ang, sv - 10, sv + 10, nn - 10, nn + 10, z + 110, z + 960)
+        # hekwerk voor loggia's op de 1e (v29: ook op de 2e bij de open doorsnijdingen)
         if lvl >= 1:
-            for a, b, lg in gaps:
+            for a, b, lg in [g_ for g_ in gaps_all if g_[2] is not None and not g_[2].get('hoek') and (g_ in gaps or is_open(g_[2]))]:
                 pa = (p[0] + ux * (a + 30) + nx_ * 40, p[1] + uy * (a + 30) + ny_ * 40)
                 pb = (p[0] + ux * (b - 30) + nx_ * 40, p[1] + uy * (b - 30) + ny_ * 40)
                 rbox(f'Hekwerken/Loggia_{lg["blok"]}_{tag}_{i}/Leuning', 'Staal_Antraciet', pa, ang, 0, b - a - 60, -25, 25, z + 950, z + 1000)
@@ -833,7 +919,7 @@ def kern_trap(z, tag):
 
 def vloeren(lvl):
     z = lvl * FH; tag = LV.get(lvl, 'Kelder')
-    poly = C25 if lvl == 0 else C25.difference(VOID)
+    poly = C25.buffer(-30, join_style=2) if lvl == 0 else C25.difference(VOID).buffer(-30, join_style=2)
     for j, g in enumerate(_polys(poly)):
         ext(f'Casco/Vloeren/Vloer_{tag}' + (f'_{j}' if j else ''), 'Vloer_Beton', _pl(g), z - 300, z)
 
@@ -894,6 +980,7 @@ def zone_at(i, sv):
     L_ = math.hypot(q[0] - p[0], q[1] - p[1]); ux, uy = (q[0] - p[0]) / L_, (q[1] - p[1]) / L_
     nx_, ny_ = -uy, ux
     ex, ey = p[0] + ux * sv + nx_ * 10, p[1] + uy * sv + ny_ * 10
+    if HBOX.contains(SPt(ex, ey)): return 'H'
     if ex < 9200 and ey > F_ZY - 50: return 'Z'
     b = blok_at(p[0] + ux * sv + nx_ * 600, p[1] + uy * sv + ny_ * 600)
     if b in KAPB: return 'K' if not GALE[i] else ('KG' if b == 'A' else 'P')
@@ -945,7 +1032,8 @@ def kap25(z):
                 g = lg['poly'].intersection(strip)
                 if g.area < 1e4: continue
                 ss = [(x - p[0]) * ux + (y - p[1]) * uy for gg in _polys(g) for x, y in gg.exterior.coords]
-                gaps.append((max(0, min(ss)), min(L, max(ss)), 'lg', lg))
+                a_, b_ = clip_gap(p, ux, uy, max(0, min(ss)), min(L, max(ss)), lg)
+                if b_ - a_ > 300: gaps.append((a_, b_, 'lg', lg))
             dks = []
             for c, typ in ops:
                 if typ == 'D': continue
@@ -963,7 +1051,7 @@ def kap25(z):
             def hk(sv):
                 return blok_at(p[0] + ux * sv + nv[0] * 600, p[1] + uy * sv + nv[1] * 600) in ('A', 'E')
             def pan(sv):
-                return ('Dakpan_' + MAT[blok_at(p[0] + ux * sv + nv[0] * 600, p[1] + uy * sv + nv[1] * 600)]) if hk(sv) else 'Dakpan_Antraciet'
+                return 'Dakpan_Antraciet'          # v29: ook E en A antraciet (keuze Kevin)
             def dakvlak(s0, s1, quad):
                 nonlocal k
                 marks = [s0]; prev = pan(s0 + 5); sv = s0 + 100
@@ -983,10 +1071,10 @@ def kap25(z):
                     if kind == 'dk' and hk((a + b) / 2):
                         # v28: doorschietende dakkapel: kader van de vloer door de goot heen tot ca. +9300,
                         # zinken wangen in het dakvlak, glazen frans balkon (voorbeeld Kevin)
-                        ZT = z + 3300                       # bovenkant kader
+                        ZT = z + 2895                       # v29: lager (Kevin): dakje tot +9000, gelijk met het platte dak
                         F0 = DF - 150                       # voorvlak kader (steekt voor de gevel uit)
                         ins = lambda zz: kap_out(zz, ZB) + KAP_T
-                        dakvlak(a, b, band(ZT + 120, ZK))
+                        dakvlak(a, b, band(ZT + 105, ZK))
                         dk = f'{base}/Dakkapel_{j}_{k}'
                         kap_poly(f'{dk}/Kader_L', KW, j, a, a + 90, [(F0, z), (F0 + 90, z), (F0 + 90, ZT), (F0, ZT)], PL)
                         kap_poly(f'{dk}/Kader_R', KW, j, b - 90, b, [(F0, z), (F0 + 90, z), (F0 + 90, ZT), (F0, ZT)], PL)
@@ -996,7 +1084,8 @@ def kap25(z):
                         mb = MAT[blok_at(p[0] + ux * (a + b) / 2 + nv[0] * 600, p[1] + uy * (a + b) / 2 + nv[1] * 600)]
                         for nm_, s0_, s1_ in (('L', a, a + 90), ('R', b - 90, b)):
                             kap_poly(f'{dk}/Wang_{nm_}', 'Zink_Middengrijs', j, s0_, s1_, [(F0 + 90, ZB), (ins(ZB), ZB), (ins(ZT), ZT), (F0 + 90, ZT)], PL)
-                        kap_poly(f'{dk}/Dak', 'Zink_Middengrijs', j, a - 40, b + 40, [(F0 - 40, ZT), (ins(ZT + 120), ZT), (ins(ZT + 120), ZT + 120), (F0 - 40, ZT + 120)], PL)
+                        kap_poly(f'{dk}/Dak', 'Zink_Middengrijs', j, a - 40, b + 40, [(F0 - 40, ZT), (ins(ZT + 105), ZT), (ins(ZT + 105), ZT + 105), (F0 - 40, ZT + 105)], PL)
+                        kap_poly(f'Casco/Gevel_Kap_Borstwering/2e/Band_Dakkapel_{i}_{k}', MAT[blok_at(p[0] + ux * (a + b) / 2 + nv[0] * 600, p[1] + uy * (a + b) / 2 + nv[1] * 600)], j, a, b, [(0, z - 300), (350, z - 300), (350, z), (0, z)], PL)
                         kp = f'Kozijnen/K{i:02d}_2e_Dakkapel_{k}'
                         kap_poly(f'{kp}/Glas', 'Glas', j, a + 90, b - 90, [(F0 + 60, z + 60), (F0 + 70, z + 60), (F0 + 70, ZT - 90), (F0 + 60, ZT - 90)], PL)
                         kap_poly(f'{kp}/Tussenregel', KW, j, a + 90, b - 90, [(F0 + 10, ZB), (F0 + 80, ZB), (F0 + 80, ZB + 80), (F0 + 10, ZB + 80)], PL)
@@ -1019,6 +1108,15 @@ def kap25(z):
                         kp = f'Kozijnen/K{i:02d}_2e_Dakkapel_{k}'
                         kap_vol(f'{kp}/Kozijn', KW, j, a + 100, b - 100, [(DF + 20, ZS), (DF + 90, ZS), (DF + 90, ZH), (DF + 20, ZH)], PL)
                         kap_vol(f'{kp}/Glas', 'Glas', j, a + 160, b - 160, [(DF + 10, ZS + 60), (DF + 20, ZS + 60), (DF + 20, ZH - 60), (DF + 10, ZH - 60)], PL)
+                    elif is_open(extra):
+                        # v29: doorsnijding: kap houdt op aan weerszijden, wangen in pannen tot achter in de loggia
+                        dep = max(((x - p[0]) * nv[0] + (y - p[1]) * nv[1]) for x, y in extra['poly'].exterior.coords)
+                        dep = max(1300, min(dep, 2600))
+                        insk = lambda zz: kap_out(zz, ZB) + KAP_T
+                        for nm_, s0_, s1_ in (('L', a - 250, a), ('R', b, b + 250)):
+                            if s0_ < r0 - 1 or s1_ > r1 + 1: continue
+                            kap_vol(f'Dak/Wang_Loggia/Wang_{i}_{k}_{nm_}', 'Dakpan_Antraciet', j, s0_, s1_, [(insk(ZB), ZB), (dep, ZB), (dep, ZK), (insk(ZK), ZK)], PL)
+                        k += 1
                     else:
                         # dakloggia: schild boven de opening, gemetselde borstwering 1000
                         a2, b2 = max(a, cur), b
@@ -1057,7 +1155,7 @@ def kap25(z):
                 for t_, (b0, b1) in enumerate(zip(marks, marks[1:])):
                     if b1 - b0 < 2: continue
                     m_ = ms((b0 + b1) / 2)
-                    kap_vol(f'Casco/Gevel_Kap_Borstwering/2e/Deel_{i}_{q_}_{t_}', m_, j, b0, b1, [(0, z), (350, z), (350, ZB), (0, ZB)], PL)
+                    kap_vol(f'Casco/Gevel_Kap_Borstwering/2e/Deel_{i}_{q_}_{t_}', m_, j, b0, b1, [(0, z - 300), (350, z - 300), (350, ZB), (0, ZB)], PL)
                     if m_.startswith('MW') and not hk((b0 + b1) / 2):
                         kap_vol(f'Casco/Gevel_Kap_Borstwering_Metselwerk/2e/Rollaag_{i}_{q_}_{t_}', m_ + '_Staand', j, b0, b1, [(-10, ZB - 210), (0, ZB - 210), (0, ZB), (-10, ZB)], PL)
                 # zinken goot alleen buiten de hoekblokken (daar verholen goot)
@@ -1071,8 +1169,16 @@ def kap25(z):
                     if b1 - b0 > 2 and not hk((b0 + b1) / 2):
                         kap_vol(f'{base}/Goot_{j}_{q_}_{t_}', 'Zink_Middengrijs', j, b0, b1, [(-150, ZB), (150, ZB), (150, ZB + 150), (-150, ZB + 150)], PL)
     # plat dak achter de kap (+9000)
-    for n_, g in enumerate(_polys(C25.buffer(-400, join_style=2))):
+    for n_, g in enumerate(_polys(C25.buffer(-400, join_style=2).difference(SU([lg['poly'].buffer(30, join_style=2) for lg in OPENLOG])))):
         ext(f'Dak/Plat/Dakvlak_Plat_{n_}', 'Dak_Plat', _pl(g), zt - 300, zt)
+    # v29: achterhoek A: gemetseld volume met plat dak tot +9670 (dakrand rondom, binnenzijde boven het platte dak)
+    HV = HBOX.intersection(C25)
+    ring = HV.difference(HV.buffer(-GW25, join_style=2))
+    inner_ring = ring.difference(C25.buffer(-GW25, join_style=2).boundary.buffer(0)).difference(SU([SPoly([CC[i], CC[(i + 1) % NV], INNER[(i + 1) % NV], INNER[i]]) for i in range(NV)]).buffer(1))
+    for n_, g in enumerate(_polys(inner_ring)):
+        if g.area > 1e4: ext(f'Casco/Volume_A_Hoek/Dakrand_{n_}', MAT['A'], _pl(g), zt - 300, z + H_TOP)
+    for n_, g in enumerate(_polys(HV.buffer(-GW25, join_style=2))):
+        ext(f'Dak/Plat_A_Hoek/Dakvlak_{n_}', 'Dak_Plat', _pl(g), z + H_TOP - 300, z + H_TOP - 100)
 
 # ---------------- v27: zadeldaken op D (topgevel naar het Kerkplein) en F (topgevel naar de zijstraat)
 ZD_SLOPE = math.tan(math.radians(25.5))     # helling als v24 (D: goot +9000, nok ca. +10,7 m)
