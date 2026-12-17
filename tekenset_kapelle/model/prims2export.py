@@ -3,8 +3,8 @@ P = json.load(open(sys.argv[1]))
 for f in sys.argv[2:-1]: P += json.load(open(f))
 COLS = {'MW1_Aubergine': (104, 30, 64), 'MW2_Rozerood': (160, 46, 72), 'MW3_Oranjerood': (180, 74, 50), 'MW5_Rood': (196, 50, 40),
         'MW5_Roodbruin': (92, 30, 28), 'Zink_Licht': (184, 186, 188), 'Beton_Kelder': (160, 160, 155), 'Kozijn_Wit': (244, 244, 240), 'Kozijn_Antraciet': (52, 54, 58), 'Omlijsting_Antraciet': (66, 68, 72), 'Hout_Grijs': (150, 146, 138), 'Zink_Middengrijs': (120, 124, 128),
-        'Omlijsting_Wit': (238, 238, 234), 'Kader_Grijs': (120, 122, 124), 'Paneel_Antraciet': (70, 72, 76), 'Glas': (120, 150, 170, 150),
-        'Voordeur_Hout': (90, 62, 40), 'Dakpan_Antraciet': (58, 60, 63), 'Dak_Plat': (110, 110, 110), 'Binnenwand': (225, 222, 215),
+        'Omlijsting_Wit': (238, 238, 234), 'Kader_Grijs': (120, 122, 124), 'Paneel_Antraciet': (70, 72, 76), 'Maaiveld': (196, 200, 186), 'Glas': (120, 150, 170, 150),
+        'Voordeur_Hout': (90, 62, 40), 'Dakpan_Antraciet': (58, 60, 63), 'Dakpan_MW2_Rozerood': (138, 48, 62), 'Dakpan_MW5_Rood': (170, 56, 44), 'Dak_Plat': (110, 110, 110), 'Binnenwand': (225, 222, 215),
         'Woningscheidend': (205, 200, 190), 'KZS_Trappenhuis': (215, 210, 200), 'Vloer_Beton': (185, 185, 180), 'Trap_Beton': (170, 170, 165),
         'Sanitair_Wit': (245, 245, 245), 'Keuken_Wit': (235, 235, 235), 'Deur_Wit': (240, 240, 240), 'Staal_Antraciet': (40, 42, 45), 'Ruimte': (255, 255, 255)}
 for k in ['MW1_Aubergine', 'MW2_Rozerood', 'MW3_Oranjerood', 'MW5_Rood', 'MW5_Roodbruin']:

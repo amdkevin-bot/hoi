@@ -320,6 +320,14 @@
   "Zink_Middengrijs": {
    "label": "zink, middengrijs (dakkapellen, goot)",
    "textuur": "zink"
+  },
+  "Dakpan_MW2_Rozerood": {
+   "label": "vlakke keramische dakpan, roze-rood (kleur MW2)",
+   "textuur": "pannen"
+  },
+  "Dakpan_MW5_Rood": {
+   "label": "vlakke keramische dakpan, rood (kleur MW5)",
+   "textuur": "pannen"
   }
  },
  "peilNAP": 2.3

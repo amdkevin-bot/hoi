@@ -902,12 +902,43 @@ def kap25(z):
             cuts = sorted(gaps + dks, key=lambda t: t[0])
             cur = 0.0; k = 0
             base = f'Dak/Kap_{ri}'
+            # v25b: hoekblokken A en E strak: pan in gevelkleur, verholen goot, kaderdakkapellen
+            def hk(sv):
+                return blok_at(p[0] + ux * sv + nv[0] * 600, p[1] + uy * sv + nv[1] * 600) in ('A', 'E')
+            def pan(sv):
+                return ('Dakpan_' + MAT[blok_at(p[0] + ux * sv + nv[0] * 600, p[1] + uy * sv + nv[1] * 600)]) if hk(sv) else 'Dakpan_Antraciet'
+            def dakvlak(s0, s1, quad):
+                nonlocal k
+                marks = [s0]; prev = pan(s0 + 5); sv = s0 + 100
+                while sv < s1:
+                    m2 = pan(sv)
+                    if m2 != prev: marks.append(sv - 50); prev = m2
+                    sv += 100
+                marks.append(s1)
+                for b0, b1 in zip(marks, marks[1:]):
+                    if b1 - b0 < 2: continue
+                    kap_vol(f'{base}/Dakvlak_{j}_{k}', pan((b0 + b1) / 2), j, b0, b1, quad, PL); k += 1
             for a, b, kind, extra in cuts:
                 if a > cur + 1:
-                    kap_vol(f'{base}/Dakvlak_{j}_{k}', 'Dakpan_Antraciet', j, cur, a, band(ZB, ZK), PL); k += 1
-                if kind == 'dk':
-                    kap_vol(f'{base}/Dakvlak_{j}_{k}', 'Dakpan_Antraciet', j, a, b, band(ZB, ZS), PL); k += 1
-                    kap_vol(f'{base}/Dakvlak_{j}_{k}', 'Dakpan_Antraciet', j, a, b, band(ZR, ZK), PL); k += 1
+                    dakvlak(cur, a, band(ZB, ZK))
+                if kind == 'dk' and hk((a + b) / 2):
+                    # strak kader (antraciet aluminium) dat 150 voor het schild uitsteekt; geen zinken wangen
+                    dakvlak(a, b, band(ZB, ZS - 100))
+                    dakvlak(a, b, band(ZR + 80, ZK))
+                    dk = f'{base}/Dakkapel_{j}_{k}'
+                    F0 = DF - 150
+                    ins = lambda zz: kap_out(zz, ZB) + KAP_T
+                    kap_vol(f'{dk}/Kader_L', KW, j, a, a + 90, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
+                    kap_vol(f'{dk}/Kader_R', KW, j, b - 90, b, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
+                    kap_vol(f'{dk}/Kader_Boven', KW, j, a + 90, b - 90, [(F0, ZH), (ins(ZH), ZH), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
+                    kap_vol(f'{dk}/Kader_Onder', KW, j, a + 90, b - 90, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZS), ZS), (F0, ZS)], PL)
+                    kp = f'Kozijnen/K{i:02d}_2e_Dakkapel_{k}'
+                    kap_vol(f'{kp}/Glas', 'Glas', j, a + 90, b - 90, [(F0 + 60, ZS), (F0 + 70, ZS), (F0 + 70, ZH), (F0 + 60, ZH)], PL)
+                    kap_vol(f'{kp}/Stijl', KW, j, (a + b) / 2 - 30, (a + b) / 2 + 30, [(F0 + 40, ZS), (F0 + 60, ZS), (F0 + 60, ZH), (F0 + 40, ZH)], PL) if b - a > 1300 else None
+                    k += 1
+                elif kind == 'dk':
+                    dakvlak(a, b, band(ZB, ZS))
+                    dakvlak(a, b, band(ZR, ZK))
                     dk = f'{base}/Dakkapel_{j}_{k}'
                     wang = [(DF, ZS), (kap_out(ZS, ZB) + KAP_T, ZS), (kap_out(ZR, ZB) + KAP_T, ZR), (DF, ZR)]
                     kap_vol(f'{dk}/Wang_L', 'Zink_Middengrijs', j, a, a + 100, wang, PL)
@@ -920,13 +951,14 @@ def kap25(z):
                 else:
                     # dakloggia: schild boven de opening, gemetselde borstwering 1000
                     a2, b2 = max(a, cur), b
-                    kap_vol(f'{base}/Dakvlak_{j}_{k}', 'Dakpan_Antraciet', j, a2, b2, band(ZR, ZK), PL); k += 1
+                    dakvlak(a2, b2, band(ZR, ZK))
                     m_ = MAT[extra['blok']]
                     kap_vol(f'Casco/Gevel_Kap_Loggia/2e/Borstwering_{i}_{k}', m_, j, a2, b2, [(0, z), (300, z), (300, z + 1000), (0, z + 1000)], PL)
-                    kap_vol(f'Casco/Gevel_Kap_Loggia_Metselwerk/2e/Rollaag_{i}_{k}', m_ + '_Staand', j, a2, b2, [(-10, z + 790), (0, z + 790), (0, z + 1000), (-10, z + 1000)], PL)
+                    if not hk((a2 + b2) / 2):
+                        kap_vol(f'Casco/Gevel_Kap_Loggia_Metselwerk/2e/Rollaag_{i}_{k}', m_ + '_Staand', j, a2, b2, [(-10, z + 790), (0, z + 790), (0, z + 1000), (-10, z + 1000)], PL)
                 cur = max(cur, b)
             if cur < L - 1:
-                kap_vol(f'{base}/Dakvlak_{j}_{k}', 'Dakpan_Antraciet', j, cur, L, band(ZB, ZK), PL)
+                dakvlak(cur, L, band(ZB, ZK))
             # borstwering tot de dakrand (materiaal van de gevel eronder), rollaag, zinken goot
             segs = []; cur = 0.0
             for a, b, kind, extra in sorted(gaps, key=lambda t: t[0]):
@@ -946,9 +978,18 @@ def kap25(z):
                     if b1 - b0 < 2: continue
                     m_ = ms((b0 + b1) / 2)
                     kap_vol(f'Casco/Gevel_Kap_Borstwering/2e/Deel_{i}_{q_}_{t_}', m_, j, b0, b1, [(0, z), (350, z), (350, ZB), (0, ZB)], PL)
-                    if m_.startswith('MW'):
+                    if m_.startswith('MW') and not hk((b0 + b1) / 2):
                         kap_vol(f'Casco/Gevel_Kap_Borstwering_Metselwerk/2e/Rollaag_{i}_{q_}_{t_}', m_ + '_Staand', j, b0, b1, [(-10, ZB - 210), (0, ZB - 210), (0, ZB), (-10, ZB)], PL)
-                kap_vol(f'{base}/Goot_{j}_{q_}', 'Zink_Middengrijs', j, s0, s1, [(-150, ZB), (150, ZB), (150, ZB + 150), (-150, ZB + 150)], PL)
+                # zinken goot alleen buiten de hoekblokken (daar verholen goot)
+                gm = [s0]; prev = hk(s0 + 5); sv = s0 + 100
+                while sv < s1:
+                    h2 = hk(sv)
+                    if h2 != prev: gm.append(sv - 50); prev = h2
+                    sv += 100
+                gm.append(s1)
+                for t_, (b0, b1) in enumerate(zip(gm, gm[1:])):
+                    if b1 - b0 > 2 and not hk((b0 + b1) / 2):
+                        kap_vol(f'{base}/Goot_{j}_{q_}_{t_}', 'Zink_Middengrijs', j, b0, b1, [(-150, ZB), (150, ZB), (150, ZB + 150), (-150, ZB + 150)], PL)
     # plat dak achter de kap (+9000)
     for n_, g in enumerate(_polys(C25.buffer(-400, join_style=2))):
         ext(f'Dak/Plat/Dakvlak_Plat_{n_}', 'Dak_Plat', _pl(g), zt - 300, zt)
