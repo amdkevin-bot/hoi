@@ -6,7 +6,7 @@ COLS = {'MW1_Aubergine': (104, 30, 64), 'MW2_Rozerood': (160, 46, 72), 'MW3_Oran
         'Omlijsting_Wit': (238, 238, 234), 'Kader_Grijs': (120, 122, 124), 'Paneel_Antraciet': (70, 72, 76), 'Maaiveld': (196, 200, 186), 'Glas': (120, 150, 170, 150),
         'Voordeur_Hout': (90, 62, 40), 'Dakpan_Antraciet': (58, 60, 63), 'Dakpan_MW2_Rozerood': (138, 48, 62), 'Dakpan_MW5_Rood': (170, 56, 44), 'Dak_Plat': (110, 110, 110), 'Binnenwand': (225, 222, 215),
         'Woningscheidend': (205, 200, 190), 'KZS_Trappenhuis': (215, 210, 200), 'Vloer_Beton': (185, 185, 180), 'Trap_Beton': (170, 170, 165),
-        'Sanitair_Wit': (245, 245, 245), 'Keuken_Wit': (235, 235, 235), 'Deur_Wit': (240, 240, 240), 'Staal_Antraciet': (40, 42, 45), 'Ruimte': (255, 255, 255)}
+        'Sanitair_Wit': (245, 245, 245), 'Keuken_Wit': (235, 235, 235), 'Deur_Wit': (240, 240, 240), 'Staal_Antraciet': (40, 42, 45), 'Staal_RVS': (176, 180, 184), 'Ruimte': (255, 255, 255)}
 for k in ['MW1_Aubergine', 'MW2_Rozerood', 'MW3_Oranjerood', 'MW5_Rood', 'MW5_Roodbruin']:
     c = COLS[k]; COLS[k + '_Staand'] = c; COLS[k + '_Plint'] = tuple(int(v * 0.72) for v in c)
 def area(p): return sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1] for i in range(len(p))) / 2

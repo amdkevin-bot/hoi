@@ -216,6 +216,7 @@ function plan(model, M, cfg, level) {
   // keuken en sanitair vóór de wanden tekenen: de wandlijn ligt altijd boven de lijn van de keuken
   prims.push(...SYM.kitchenBlocks(model, z0, wallLoops, cfg.keukenDiepte || 600));
   prims.push(...SYM.sanitairSymbols(model, z0, wallLoops));
+  prims.push(...SYM.liftSymbols(model, z0));
   prims.push(...cut);
   const lvRooms = model.rooms.filter((r) => r.pts[0][2] >= z0 - 50 && r.pts[0][2] <= z0 + 300).map((r) => ({ name: r.name, loop: r.pts.map((p) => [p[0], p[1]]) }));
   if (cfg.doorSwings) prims.push(...SYM.doorSwings(model, z0, wallLoops, lvRooms));

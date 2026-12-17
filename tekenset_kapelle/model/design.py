@@ -54,7 +54,8 @@ WT = {
     'G15': (1520, 0, 2500),      # v32: smalle pui voorgevel (schets Kevin)
     'G21': (2100, 0, 2500),      # v32
     'RB': (1100, 850, 2500),
-    'F12': (1200, 0, 2500),      # v34: rechterzijgevel A     # v32: raam aan de galerij, borstwering 850
+    'F12': (1200, 0, 2500),
+    'LD': (1000, 0, 2300),       # v38: liftdeur (doorloop), RVS telescoopdeur      # v34: rechterzijgevel A     # v32: raam aan de galerij, borstwering 850
 }
 # v32/v33 (schetsen Kevin): (lijn, as 0=x/1=y, oud midden, lagen, [nieuwe middens] of None = zelfde, type of None = dicht metselwerk)
 WOVR = [(0, 0, 4901, (0, 1, 2), None, 'F'), (0, 0, 11692, (0, 1, 2), None, 'G21'),
@@ -317,6 +318,17 @@ LOGGIAS = [r for r in _rooms if r['naam'] == 'loggia']
 LOGU = SU([r['poly'] for r in LOGGIAS])
 BANDE = C25.difference(CIN25).difference(LOGU)             # buitengevel (zonder loggia's)
 
+# v38: ruimtes die elkaar zonder wand raken (na het rechtzetten): wand van 100 in de kleinste ruimte
+for _i, _a in enumerate(_rooms):
+    for _b in _rooms[_i + 1:]:
+        if 'loggia' in (_a['naam'], _b['naam']) or _a['poly'].distance(_b['poly']) > 20: continue
+        _c = _a['poly'].buffer(25, join_style=2).intersection(_b['poly'].buffer(25, join_style=2))
+        if _c.area < 25 * 2 * 300: continue
+        _sm = _a if _a['poly'].area < _b['poly'].area else _b
+        _band = _c.buffer(100, join_style=2).intersection(_sm['poly'])
+        EXTRA_W.append(_band.buffer(0))
+        _sm['poly'] = max(_polys(_sm['poly'].difference(_band.buffer(1, join_style=2))), key=lambda g: g.area)
+        print('wand toegevoegd', _sm['blok'], _sm['naam'], [round(v) for v in _band.bounds])
 # ---------------- binnenwanden (uit de schets), los per wandstuk
 _iw = []
 for w in SPL.WALLS_RAW + EXTRA_W + SPL.SLIV:
@@ -346,8 +358,8 @@ LIFTX = (16993 + 18440) / 2
 VOID = SBox(TX0, TY0, KX1, TY1)
 
 # ---------------- deuren tussen ruimtes
-def _shared(a, b, w=None):
-    gap = a.distance(b) + 40
+def _shared(a, b, w=None, mingap=0):
+    gap = max(a.distance(b), mingap) + 40
     seg = a.exterior.intersection(b.buffer(gap, join_style=2))
     segs = [s for s in getattr(seg, 'geoms', [seg]) if s.geom_type == 'LineString']
     if not segs: return None
@@ -361,9 +373,9 @@ def _shared(a, b, w=None):
     return best, gap
 
 DOORS = []   # (lijn-stuk deuropening aan de kant van ruimte a, diepte, breedte, label, blad)
-def add_door(a, b, width=850, at=None, leaf=True, label=''):
+def add_door(a, b, width=850, at=None, leaf=True, label='', mingap=0):
     if a['poly'].distance(b['poly']) > 260: return False
-    sh = _shared(a['poly'], b['poly'])
+    sh = _shared(a['poly'], b['poly'], mingap=mingap)
     if sh is None: return False
     seg, gap = sh
     L_ = seg.length
@@ -420,16 +432,73 @@ for b_, rs in ROOMS_BY.items():
             if add_door(r, t, width=w_, at=at, label=lab):
                 break
         else:
-            print('GEEN DEUR', b_, r['naam'], round(r['poly'].area / 1e6, 1))
+            # v38: tweede poging over de wand (raakt de hal alleen op een hoek/kopse kant)
+            if not any(t is not None and t is not r and add_door(r, t, width=850, label=f'{b_}_{r["naam"]}', mingap=110) for t in cands):
+                print('GEEN DEUR', b_, r['naam'], round(r['poly'].area / 1e6, 1))
 # kern: liftdeur (voorzijde) naar het looppad
 _lift = next(r for r in _rooms if r['naam'] == 'lift'); _th = next(r for r in _rooms if r['naam'] == 'trappenhuis')
-add_door(_lift, _th, width=1000, at=(LIFTX, 9800), leaf=False, label='lift')
+LIFT_Y0 = 9877                    # v38: voorwand schacht (binnenzijde)
+DOORS.append(dict(cut=SBox(LIFTX - 500, LIFT_Y0 - 140, LIFTX + 500, LIFT_Y0 + 20), seg=SLine([(LIFTX - 500, LIFT_Y0), (LIFTX + 500, LIFT_Y0)]), gap=107, leaf=False, label='lift'))
 
 # ---------------- meterkasten 450 x 750 uitwendig (eis gebruiker), in de hal, deur 600 vanuit de hal
 MKS = []
+_tA = next(r for r in _rooms if r['blok'] == 'A' and r['naam'] == 'toilet')['poly'].bounds
+MKA_X0, MKA_Y0, MKA_X2 = _tA[0], _tA[3] + 100, _tA[2]
+def mk_slaapkamer(b_, rs, hal, vp):
+    # v38 (Kevin): meterkast in de hoek van een slaapkamer aan de hal, deur door de halwand
+    best = None
+    for r in rs:
+        if r['naam'] != 'slaapkamer' or r['poly'].distance(hal['poly']) > 260: continue
+        sh = _shared(r['poly'], hal['poly'])
+        if sh is None: continue
+        seg, gap = sh
+        L_ = seg.length
+        if L_ < 900: continue
+        (x0, y0), (x1, y1) = seg.coords[0], seg.coords[-1]
+        ux, uy = (x1 - x0) / L_, (y1 - y0) / L_
+        if min(abs(ux), abs(uy)) > 0.02: continue                       # alleen haakse wanden
+        nx_, ny_ = -uy, ux
+        if not r['poly'].contains(SPt((x0 + x1) / 2 + nx_ * 50, (y0 + y1) / 2 + ny_ * 50)): nx_, ny_ = -nx_, -ny_
+        P_ = lambda s_, n_: (x0 + ux * s_ + nx_ * n_, y0 + uy * s_ + ny_ * n_)
+        rdoors = [d for d in DOORS if d['cut'].distance(r['poly']) < 80]
+        hdoors = [d for d in DOORS if d['cut'].distance(hal['poly']) < 80]
+        t = 0.0
+        while t + 750 <= L_ + 1:
+            R = SPoly([P_(t, 0), P_(t + 750, 0), P_(t + 750, 450), P_(t, 450)])
+            dc = SPoly([P_(t + 75, 0), P_(t + 675, 0), P_(t + 675, -(gap + 30)), P_(t + 75, -(gap + 30))])
+            ok = r['poly'].buffer(5).contains(R)
+            ok = ok and all(R.distance(d['cut']) > 100 and R.intersection(d['seg'].buffer(900, cap_style=2)).area < 1 for d in rdoors)
+            ok = ok and all(dc.distance(d['cut']) > 150 for d in hdoors)
+            ok = ok and (vp is None or dc.distance(vp) > 400)
+            fz = SPoly([P_(t + 100, -(gap + 10)), P_(t + 650, -(gap + 10)), P_(t + 650, -(gap + 900)), P_(t + 100, -(gap + 900))])
+            ok = ok and fz.intersection(hal['poly']).area > 0.9 * fz.area      # vrije ruimte voor de meterkastdeur
+            if ok:
+                rest = r['poly'].difference(R).buffer(-400)
+                ok = (not rest.is_empty) and rest.geom_type == 'Polygon'
+            if ok:
+                sc = (dc.distance(vp) if vp is not None else 0) + 0.5 * min(t, L_ - 750 - t) - r['poly'].area / 1e4
+                if best is None or sc < best[0]: best = (sc, r, (x0, y0), (ux, uy), (nx_, ny_), t, R, dc, gap)
+            t += 50
+    if best is None: return False
+    sc, r, o, u, n, t, R, dc, gap = best
+    MKS.append(dict(blok=b_, mode='slk', o=o, u=u, n=n, t=t, R=R, gap=gap))
+    r['poly'] = max(_polys(r['poly'].difference(R)), key=lambda g: g.area)
+    DOORS.append(dict(cut=dc.buffer(-2), seg=SLine([R.exterior.coords[0], R.exterior.coords[1]]), gap=gap, leaf=False, label=f'MK_{b_}'))
+    print('MK slaapkamer', b_, [round(v) for v in R.bounds])
+    return True
+
+MK_A = SBox(MKA_X0, MKA_Y0, MKA_X0 + 750, MKA_Y0 + 450)   # v38: x 750 langs de toiletwand, y 450 diep, deur naar de hal (+y)
+JUNK_A = SBox(MKA_X0 - 60, MKA_Y0 + 15, MKA_X2 - 10, 12145)    # schuine restwanden boven het toilet van A vervallen
 for b_, rs in ROOMS_BY.items():
     if b_ == 'C': continue
     hal, vp = VOORDEUR.get(b_, (None, None))
+    if b_ == 'A':
+        MKS.append(dict(blok='A', o=(MKA_X0, MKA_Y0), ang=0.0, t=0.0, R=MK_A))
+        hal['poly'] = SU([hal['poly'], SBox(MKA_X0, MKA_Y0, MKA_X2 + 120, 12200)]).difference(MK_A)
+        hal['poly'] = max(_polys(hal['poly']), key=lambda g: g.area)
+        print('MK A recht', [round(v) for v in MK_A.bounds]); continue
+    if hal is None: hal = max([r for r in rs if r['naam'] == 'hal'], key=lambda r: r['poly'].area)
+    if mk_slaapkamer(b_, rs, hal, vp): continue
     if hal is None:
         hal = max([r for r in rs if r['naam'] == 'hal'], key=lambda r: r['poly'].area)
     hp = SOrient(hal['poly'].simplify(5), 1)
@@ -469,9 +538,20 @@ def meterkasten(lvl):
     for k, mk in enumerate(MKS):
         if is_berg(mk['blok'], lvl): continue
         nr = nr_of(mk['blok'], lvl); p = f'Binnenwanden/Woning_{nr:02d}/MK'
+        if mk.get('mode') == 'slk':
+            (ox, oy), (ux, uy), (nx_, ny_), t, gap = mk['o'], mk['u'], mk['n'], mk['t'], mk['gap']
+            P_ = lambda s_, n_: (ox + ux * s_ + nx_ * n_, oy + uy * s_ + ny_ * n_)
+            def q(s0, s1, n0, n1): return [P_(s0, n0), P_(s1, n0), P_(s1, n1), P_(s0, n1)]
+            ext(f'{p}_Z1', 'Binnenwand', q(t, t + 100, 0, 450), z, zt)
+            ext(f'{p}_Z2', 'Binnenwand', q(t + 650, t + 750, 0, 450), z, zt)
+            ext(f'{p}_A', 'Binnenwand', q(t + 100, t + 650, 350, 450), z, zt)
+            ext(f'Inrichting/Binnendeuren/Deur_MK_{nr:02d}', 'Deur_Wit', q(t + 85, t + 665, -gap / 2 - 20, -gap / 2 + 20), z, z + 2290)
+            room(f'{nr:02d}.MK', 'meterkast', q(t + 100, t + 650, 0, 350), z)
+            continue
         o, ang, t = mk['o'], mk['ang'], mk['t']
         rbox(f'{p}_Z1', 'Binnenwand', o, ang, t, t + 100, 0, 350, z, zt)
         rbox(f'{p}_Z2', 'Binnenwand', o, ang, t + 650, t + 750, 0, 350, z, zt)
+        if mk['blok'] == 'A': box(f'{p}_Vul', 'Binnenwand', MKA_X0 + 750, MKA_Y0, z, MKA_X2 + 60, MKA_Y0 + 450, zt)   # v38: aansluiting op de halwand
         rbox(f'{p}_V1', 'Binnenwand', o, ang, t, t + 75, 350, 450, z, zt)
         rbox(f'{p}_V2', 'Binnenwand', o, ang, t + 675, t + 750, 350, 450, z, zt)
         rbox(f'{p}_L', 'Binnenwand', o, ang, t + 75, t + 675, 350, 450, z + 2300, zt)
@@ -576,7 +656,7 @@ def edge_ops(i, lvl):
                 if Lr >= 1000: ops.append((s0 + Lr / 2, 'K'))
             elif nm == 'hal':
                 vd = VOORDEUR.get(r['blok'])
-                if vd and vd[0] is r and GAL25.buffer(60).intersects(gg):
+                if vd and vd[0] is r and GAL25.buffer(GW25 + 100).intersects(gg):   # v38: ook A (hal achter de kopgevel)
                     ops.append((s0 + Lr / 2, 'D'))
     # kern: voordeur straat (BG), ramen 1e, achterzijde: lift (doorloop) + deur naar de galerij/achterterrein
     kst = SPoly([(KX0, KY0 - GW25 - 5), (KX1, KY0 - GW25 - 5), (KX1, KY0), (KX0, KY0)])
@@ -586,8 +666,8 @@ def edge_ops(i, lvl):
         ops.append((((TX0 + KX1) / 2 - p[0]) * ux, 'K'))
     kbk = SBox(KX0, KY1, KX1, KY1 + GW25 + 5)
     if strip.intersection(kbk).area > 1e5:
-        for xx in (LIFTX, (18540 + KX1) / 2):
-            ops.append((abs((xx - p[0]) * ux + (KY1 + 100 - p[1]) * uy), 'D'))
+        for xx, t_ in ((LIFTX, 'LD'), ((18540 + KX1) / 2, 'D')):
+            ops.append((abs((xx - p[0]) * ux + (KY1 + 100 - p[1]) * uy), t_))
     # v32: overrides uit de gevelschetsen + ramen aan de galerij met borstwering 850
     nops = []
     for c, typ in ops:
@@ -620,6 +700,15 @@ def kozijn(kp, o, ang, typ, o0, o1, s, h, z0):
         # v37: voordeur zwart met een verticale glasstrook aan de slotzijde
         sl('Voordeur', KW, o0 + 70, o1 - 70, FR + 10, FR + 60, z0, z0 + h - 70)
         sl('Voordeur_Glasstrook', 'Glas', o1 - 70 - 330, o1 - 70 - 150, FR, FR + 10, z0 + 300, z0 + h - 300)
+        return
+    if typ == 'LD':
+        # v38: liftschachtdeur, RVS kozijn + 2 telescopische panelen (dicht)
+        sl('Kozijn', 'Staal_RVS', o0, o1, FR, FR + FD, z0 + h - 200, z0 + h)
+        sl('Kozijn_L', 'Staal_RVS', o0, o0 + 50, FR, FR + FD, z0, z0 + h - 200)
+        sl('Kozijn_R', 'Staal_RVS', o1 - 50, o1, FR, FR + FD, z0, z0 + h - 200)
+        m_ = (o0 + o1) / 2
+        sl('Liftpaneel_1', 'Staal_RVS', o0 + 50, m_ + 20, FR + 10, FR + 40, z0, z0 + h - 200)
+        sl('Liftpaneel_2', 'Staal_RVS', m_ - 20, o1 - 50, FR + 45, FR + 75, z0, z0 + h - 200)
         return
     sl('Kozijn', KW, o0, o1, FR, FR + FD, z0 + s, z0 + h)
     sl('Glas', 'Glas', o0 + 60, o1 - 60, FR - 10, FR, z0 + s + 60, z0 + h - 60)
@@ -819,6 +908,36 @@ def gevels(lvl):
                     sv = jj * (b - a - 60) / n_
                     rbox(f'Hekwerken/Loggia_{lg["blok"]}_{tag}_{i}/Spijl_{jj}', 'Staal_Antraciet', pa, ang, sv - 10, sv + 10, -10, 10, z + 120, z + 950)
 
+def trim_stub(w, nb, lvl):
+    # v38 (Kevin: wanden niet laten doorschieten): een haakse wand loopt alleen zo ver als er aan weerszijden
+    # een ruimte ligt (overlap van de projecties), verlengd met de wanddikte voor de aansluiting op de dwarswand
+    if lvl == 0 and any(r['blok'] == 'B' for r in nb): return w
+    x0, y0, x1, y1 = w.bounds
+    if w.area < 0.9 * (x1 - x0) * (y1 - y0): return w                  # geen rechte rechthoek: laten staan
+    ax = 0 if (x1 - x0) >= (y1 - y0) else 1
+    t = min(x1 - x0, y1 - y0)
+    near = SBox(x0 - 200, y0 - 200, x1 + 200, y1 + 200) if False else w.buffer(200, join_style=2)
+    ivs = []
+    for r in _rooms:
+        if r['poly'].distance(w) > 175: continue
+        g = r['poly'].intersection(near)
+        if g.is_empty: continue
+        b = g.bounds
+        ivs.append((b[0], b[2]) if ax == 0 else (b[1], b[3]))
+    ok = []
+    for a in range(len(ivs)):
+        for b in range(a + 1, len(ivs)):
+            lo, hi = max(ivs[a][0], ivs[b][0]), min(ivs[a][1], ivs[b][1])
+            if hi - lo > 50: ok.append((lo - t - 5, hi + t + 5))
+    if not ok:
+        STUBLOG.append((lvl, [round(v) for v in w.bounds], 'weg')); return None
+    boxes = [SBox(lo, y0 - 1, hi, y1 + 1) if ax == 0 else SBox(x0 - 1, lo, x1 + 1, hi) for lo, hi in ok]
+    keep = w.intersection(SU(boxes))
+    if keep.area < w.area - 3e3: STUBLOG.append((lvl, [round(v) for v in w.bounds], round((w.area - keep.area) / 1e3)))
+    gs = [g for g in _polys(keep) if g.area > 2e3]
+    return SU(gs) if gs else None
+STUBLOG = []
+
 def binnenwanden(lvl):
     z = lvl * FH; zt = z + 2700; tag = LV[lvl]
     cuts = [d['cut'] for d in DOORS] + [pu['cut'] for pu in PUIEN]
@@ -829,9 +948,14 @@ def binnenwanden(lvl):
         nb = _neigh(w)
         bl = {r['blok'] for r in nb}
         if lvl == 0 and bl == {'B'}: k += 1; continue
+        if JUNK_A.contains(w.centroid): k += 1; continue
+        if 'C' not in bl:
+            w = trim_stub(w, nb, lvl)
+            if w is None: k += 1; continue
+        if lvl == 0 and 'B' in bl and BB.buffer(-150).contains(w.centroid): k += 1; continue
 
         wb = bl - {'C'}
-        logf = w.exterior.intersection(LOGU.buffer(90)).length / max(w.exterior.length, 1)
+        logf = w.boundary.intersection(LOGU.buffer(90)).length / max(w.boundary.length, 1)
         if 'C' in bl: path, m = f'Casco/Trappenhuis_Wanden/W_{tag}_{k}', 'KZS_Trappenhuis'
         elif len(wb) >= 2: path, m = f'Binnenwanden/WSW_{tag}/W_{k}', 'Woningscheidend'
         elif logf > 0.4 and any(r['naam'] == 'loggia' for r in nb): path, m = f'Casco/Gevel_Loggia/{tag}_{k}', MAT[next(r['blok'] for r in nb if r['naam'] == 'loggia')]
@@ -1335,7 +1459,7 @@ def zadeldaken(z):
     box('Casco/Gevel_F_Top/Latei_Galerij_O', m, XE - 350, F_ZY, ZE - 300, XE, CC[11][1], ZE)
 
 # ---------------- v25: BG blok B = bergingen (gang vanaf de kern en vanaf de hof)
-BB = SU([r['poly'].buffer(90, join_style=2) for r in ROOMS_BY['B']]).buffer(-90, join_style=2).intersection(CIN25)
+BB = SU([r['poly'].buffer(90, join_style=2) for r in ROOMS_BY['B']] + [mk['R'].buffer(90, join_style=2) for mk in MKS if mk['blok'] == 'B']).buffer(-90, join_style=2).intersection(CIN25)
 VX = round(VOORDEUR['B'][1].x)
 KERNDEUR_B = SBox(19800, 8300, 20060, 9300)
 def bergingen_bg():
@@ -1371,8 +1495,19 @@ def bergingen_bg():
         g = max(_polys(c.intersection(BB)), key=lambda g: g.area)
         room(f'0.B{k + 1}', 'berging', _pl(g), z)
 
+def lift_deuren(lvl):
+    # v38: schachtdeur voorzijde (naar het looppad): RVS kozijn + 2 telescopische panelen
+    z = lvl * FH; tag = LV[lvl]; p_ = f'Inrichting/Lift/Schachtdeur_{tag}'
+    y1 = LIFT_Y0
+    box(f'{p_}/Kozijn_L', 'Staal_RVS', LIFTX - 500, y1 - 107, z, LIFTX - 450, y1, z + 2300)
+    box(f'{p_}/Kozijn_R', 'Staal_RVS', LIFTX + 450, y1 - 107, z, LIFTX + 500, y1, z + 2300)
+    box(f'{p_}/Kozijn_Boven', 'Staal_RVS', LIFTX - 450, y1 - 107, z + 2100, LIFTX + 450, y1, z + 2300)
+    box(f'{p_}/Liftpaneel_1', 'Staal_RVS', LIFTX - 450, y1 + 5, z, LIFTX + 20, y1 + 35, z + 2100)
+    box(f'{p_}/Liftpaneel_2', 'Staal_RVS', LIFTX - 20, y1 + 40, z, LIFTX + 450, y1 + 70, z + 2100)
+
 for lvl in (0, 1, 2):
     z = lvl * FH
+    lift_deuren(lvl)
     vloeren(lvl)
     gevels(lvl)
     binnenwanden(lvl)
@@ -1381,6 +1516,7 @@ for lvl in (0, 1, 2):
     meterkasten(lvl)
     if lvl < 2: kern_trap(z, LV[lvl])
 bergingen_bg()
+print('STUBS', STUBLOG)
 kap25(2 * FH); zadeldaken(2 * FH)
 # galerij 1e + spiltrap
 SPIL = {'W': (10900, 13485 + 1000, 13485, 2)}
