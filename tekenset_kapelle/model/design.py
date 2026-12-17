@@ -864,6 +864,12 @@ def kap_vol(path, mat, i, s0, s1, quad, PL):
     c = [kap_pt(i, s0, n, z, PL) for n, z in quad] + [kap_pt(i, s1, n, z, PL) for n, z in quad]
     solid(path, mat, c, [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]])
 
+def kap_poly(path, mat, i, s0, s1, poly, PL):
+    N = len(poly)
+    c = [kap_pt(i, s0, n, z, PL) for n, z in poly] + [kap_pt(i, s1, n, z, PL) for n, z in poly]
+    f = [list(range(N)), list(range(2 * N - 1, N - 1, -1))] + [[k, N + k, N + (k + 1) % N, (k + 1) % N] for k in range(N)]
+    solid(path, mat, c, f)
+
 def kap_out(z, z0):
     return (z - z0) / KAP_TAN
 
@@ -975,19 +981,31 @@ def kap25(z):
                     if a > cur + 1:
                         dakvlak(cur, a, band(ZB, ZK))
                     if kind == 'dk' and hk((a + b) / 2):
-                        # strak kader (antraciet aluminium) dat 150 voor het schild uitsteekt; geen zinken wangen
-                        dakvlak(a, b, band(ZB, ZS - 100))
-                        dakvlak(a, b, band(ZR + 80, ZK))
-                        dk = f'{base}/Dakkapel_{j}_{k}'
-                        F0 = DF - 150
+                        # v28: doorschietende dakkapel: kader van de vloer door de goot heen tot ca. +9300,
+                        # zinken wangen in het dakvlak, glazen frans balkon (voorbeeld Kevin)
+                        ZT = z + 3300                       # bovenkant kader
+                        F0 = DF - 150                       # voorvlak kader (steekt voor de gevel uit)
                         ins = lambda zz: kap_out(zz, ZB) + KAP_T
-                        kap_vol(f'{dk}/Kader_L', KW, j, a, a + 90, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
-                        kap_vol(f'{dk}/Kader_R', KW, j, b - 90, b, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
-                        kap_vol(f'{dk}/Kader_Boven', KW, j, a + 90, b - 90, [(F0, ZH), (ins(ZH), ZH), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
-                        kap_vol(f'{dk}/Kader_Onder', KW, j, a + 90, b - 90, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZS), ZS), (F0, ZS)], PL)
+                        dakvlak(a, b, band(ZT + 120, ZK))
+                        dk = f'{base}/Dakkapel_{j}_{k}'
+                        kap_poly(f'{dk}/Kader_L', KW, j, a, a + 90, [(F0, z), (F0 + 90, z), (F0 + 90, ZT), (F0, ZT)], PL)
+                        kap_poly(f'{dk}/Kader_R', KW, j, b - 90, b, [(F0, z), (F0 + 90, z), (F0 + 90, ZT), (F0, ZT)], PL)
+                        kap_poly(f'{dk}/Kader_Boven', KW, j, a + 90, b - 90, [(F0, ZT - 90), (F0 + 90, ZT - 90), (F0 + 90, ZT), (F0, ZT)], PL)
+                        kap_poly(f'{dk}/Kader_Onder', KW, j, a + 90, b - 90, [(F0, z), (F0 + 90, z), (F0 + 90, z + 60), (F0, z + 60)], PL)
+                        # dagkanten: binnen de borstwering metselwerk, daarboven zinken wangen tot het dakvlak
+                        mb = MAT[blok_at(p[0] + ux * (a + b) / 2 + nv[0] * 600, p[1] + uy * (a + b) / 2 + nv[1] * 600)]
+                        for nm_, s0_, s1_ in (('L', a, a + 90), ('R', b - 90, b)):
+                            kap_poly(f'{dk}/Wang_{nm_}', 'Zink_Middengrijs', j, s0_, s1_, [(F0 + 90, ZB), (ins(ZB), ZB), (ins(ZT), ZT), (F0 + 90, ZT)], PL)
+                        kap_poly(f'{dk}/Dak', 'Zink_Middengrijs', j, a - 40, b + 40, [(F0 - 40, ZT), (ins(ZT + 120), ZT), (ins(ZT + 120), ZT + 120), (F0 - 40, ZT + 120)], PL)
                         kp = f'Kozijnen/K{i:02d}_2e_Dakkapel_{k}'
-                        kap_vol(f'{kp}/Glas', 'Glas', j, a + 90, b - 90, [(F0 + 60, ZS), (F0 + 70, ZS), (F0 + 70, ZH), (F0 + 60, ZH)], PL)
-                        kap_vol(f'{kp}/Stijl', KW, j, (a + b) / 2 - 30, (a + b) / 2 + 30, [(F0 + 40, ZS), (F0 + 60, ZS), (F0 + 60, ZH), (F0 + 40, ZH)], PL) if b - a > 1300 else None
+                        kap_poly(f'{kp}/Glas', 'Glas', j, a + 90, b - 90, [(F0 + 60, z + 60), (F0 + 70, z + 60), (F0 + 70, ZT - 90), (F0 + 60, ZT - 90)], PL)
+                        kap_poly(f'{kp}/Tussenregel', KW, j, a + 90, b - 90, [(F0 + 10, ZB), (F0 + 80, ZB), (F0 + 80, ZB + 80), (F0 + 10, ZB + 80)], PL)
+                        if b - a > 1300:
+                            kap_poly(f'{kp}/Stijl', KW, j, (a + b) / 2 - 30, (a + b) / 2 + 30, [(F0 + 10, z + 60), (F0 + 80, z + 60), (F0 + 80, ZT - 90), (F0 + 10, ZT - 90)], PL)
+                        # frans balkon: gelaagd glas voor het kader, bovenkant 1000 boven de vloer
+                        hb = f'Hekwerken/Dakkapel_{i}_{k}'
+                        kap_poly(f'{hb}/Glas', 'Glas', j, a + 120, b - 120, [(F0 - 60, z + 100), (F0 - 45, z + 100), (F0 - 45, z + 1000), (F0 - 60, z + 1000)], PL)
+                        kap_poly(f'{hb}/Leuning', 'Staal_Antraciet', j, a + 100, b - 100, [(F0 - 70, z + 1000), (F0 - 35, z + 1000), (F0 - 35, z + 1040), (F0 - 70, z + 1040)], PL)
                         k += 1
                     elif kind == 'dk':
                         dakvlak(a, b, band(ZB, ZS))
@@ -1022,7 +1040,7 @@ def kap25(z):
             segs = []
             for r0, r1 in KR:
                 cur = r0
-                for a, b, kind, extra in sorted(gaps, key=lambda t: t[0]):
+                for a, b, kind, extra in sorted(gaps + [d_ for d_ in dks if hk((d_[0] + d_[1]) / 2)], key=lambda t: t[0]):
                     if not (r0 <= (a + b) / 2 <= r1): continue
                     if a > cur + 1: segs.append((cur, a))
                     cur = max(cur, b)
