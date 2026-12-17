@@ -598,7 +598,8 @@ def mat_at(x, y):
 def gevels(lvl):
     z = lvl * FH; zt = z + 2700; tag = LV[lvl]
     for i in range(NV):
-        if lvl == 2 and not GALE[i]: continue
+        KR = kranges(i) if lvl == 2 else []
+        inK = lambda sv: any(a <= sv <= b for a, b in KR)
         p, q = CC[i], CC[(i + 1) % NV]
         L_, (ux, uy), ops = edge_ops(i, lvl)
         nx_, ny_ = -uy, ux
@@ -617,6 +618,9 @@ def gevels(lvl):
             w, s, h = WT[typ]
             opens.append((c - w / 2, c + w / 2, s, min(h, 2700), typ))
         opens.sort()
+        if KR:
+            gaps = [g_ for g_ in gaps if not inK((g_[0] + g_[1]) / 2)]
+            opens = [o_ for o_ in opens if not inK((o_[0] + o_[1]) / 2)]
         # stukken (s0, s1, z0, z1)
         cuts = [(a, b) for a, b, *_ in gaps] + [(o0, o1) for o0, o1, *_ in opens]
         cuts.sort()
@@ -629,6 +633,14 @@ def gevels(lvl):
         for o0, o1, s, h, typ in opens:
             if s > 0: pieces.append((o0, o1, z, z + s))
             if z + h < zt: pieces.append((o0, o1, z + h, zt))
+        if KR:
+            # stukken binnen de mansarde-zone vervallen (die doet kap25)
+            NK = []; c_ = 0.0
+            for a, b in KR:
+                if a > c_ + 1: NK.append((c_, a))
+                c_ = max(c_, b)
+            if c_ < L_ - 1: NK.append((c_, L_))
+            pieces = [(max(a, n0), min(b, n1), za, zb) for a, b, za, zb in pieces for n0, n1 in NK if min(b, n1) - max(a, n0) > 1]
         # materiaal per stuk: in stukken knippen op blokgrens / galerij
         def mat_s(sv):
             x, y = p[0] + ux * sv + nx_ * 10, p[1] + uy * sv + ny_ * 10
@@ -657,8 +669,13 @@ def gevels(lvl):
                 hexa(f'Casco/Gevel_{i:02d}/{tag}/Deel_{k}', m_, [(x, y, za) for x, y in c4] + [(x, y, zb) for x, y in c4])
                 k += 1
         if lvl == 2:
-            c4 = [p, q, INNER[(i + 1) % NV], INNER[i]]
-            hexa(f'Casco/Gevel_{i:02d}/{tag}/Opstand', mat_s(L_ / 2), [(x, y, zt) for x, y in c4] + [(x, y, z + KAP_TOP) for x, y in c4])
+            # opstand boven de 2e: tot de goot van het zadeldak (+9000), dakrand plat dak (+9200) of kapkant (+9500)
+            TOPZ = {'Z': z + 3000, 'P': z + 3200, 'KG': z + KAP_TOP}
+            for t_, (a, b, zz) in enumerate(ZR_[i]):
+                if zz == 'K' or b - a < 2: continue
+                o_a = (p[0] + ux * a, p[1] + uy * a); o_b = (p[0] + ux * b, p[1] + uy * b)
+                c4 = [o_a, o_b, inner(b), inner(a)]
+                hexa(f'Casco/Gevel_{i:02d}/{tag}/Opstand_{t_}', mat_s((a + b) / 2), [(x, y, zt) for x, y in c4] + [(x, y, TOPZ[zz]) for x, y in c4])
         for j, (o0, o1, s, h, typ) in enumerate(opens):
             kozijn(f'Kozijnen/G{i:02d}_{tag}_{j:02d}', p, ang, typ, o0, o1, s, h, z)
         # hekwerk voor loggia's op de 1e
@@ -861,13 +878,42 @@ for k_ in range(1, NV + 1):
         if _cur: RUNS.append(_cur); _cur = []
     else: _cur.append(i_)
 if _cur: RUNS.append(_cur)
-# binnenwanden op de 2e: boven 2150 niet door het schild steken
+# v27: alleen de hoekblokken E en A onder een mansarde; D en F doorgemetseld met zadeldak + topgevel,
+# B en kern doorgemetseld met plat dak en gemetselde dakrand (oude opzet v24, opgeknipt per volume)
+KAPB = ('E', 'A')
+F_ZY = 12150                      # F: zadeldak over het deel achter de galerijlijn (y > 12150)
+D_X0, D_X1 = 9970, 16990          # D: zadeldak tussen WSW E/D en de kern
+def zone_at(i, sv):
+    p, q = CC[i], CC[(i + 1) % NV]
+    L_ = math.hypot(q[0] - p[0], q[1] - p[1]); ux, uy = (q[0] - p[0]) / L_, (q[1] - p[1]) / L_
+    nx_, ny_ = -uy, ux
+    ex, ey = p[0] + ux * sv + nx_ * 10, p[1] + uy * sv + ny_ * 10
+    if ex < 9200 and ey > F_ZY - 50: return 'Z'
+    b = blok_at(p[0] + ux * sv + nx_ * 600, p[1] + uy * sv + ny_ * 600)
+    if b in KAPB: return 'K' if not GALE[i] else ('KG' if b == 'A' else 'P')
+    if b == 'D': return 'Z'
+    return 'P'
+def zranges(i):
+    p, q = CC[i], CC[(i + 1) % NV]
+    L_ = math.hypot(q[0] - p[0], q[1] - p[1])
+    out = []; prev = zone_at(i, 5); s0 = 0.0; sv = 100
+    while sv < L_:
+        zz = zone_at(i, sv)
+        if zz != prev: out.append((s0, sv - 50, prev)); s0 = sv - 50; prev = zz
+        sv += 100
+    out.append((s0, L_, prev))
+    return out
+ZR_ = {i_: zranges(i_) for i_ in range(NV)}
+def kranges(i): return [(a, b) for a, b, zz in ZR_[i] if zz == 'K']
+# binnenwanden op de 2e: boven 2150 niet door het schild steken (alleen waar de mansarde zit)
 _strips = []
 for i_ in range(NV):
     if GALE[i_]: continue
     p_, q_ = CC[i_], CC[(i_ + 1) % NV]
-    L0 = math.hypot(q_[0] - p_[0], q_[1] - p_[1]); nx0, ny0 = -(q_[1] - p_[1]) / L0, (q_[0] - p_[0]) / L0
-    _strips.append(SPoly([p_, q_, (q_[0] + nx0 * 840, q_[1] + ny0 * 840), (p_[0] + nx0 * 840, p_[1] + ny0 * 840)]).buffer(1))
+    L0 = math.hypot(q_[0] - p_[0], q_[1] - p_[1]); ux0, uy0 = (q_[0] - p_[0]) / L0, (q_[1] - p_[1]) / L0; nx0, ny0 = -uy0, ux0
+    for a_, b_ in kranges(i_):
+        pa = (p_[0] + ux0 * a_, p_[1] + uy0 * a_); pb = (p_[0] + ux0 * b_, p_[1] + uy0 * b_)
+        _strips.append(SPoly([pa, pb, (pb[0] + nx0 * 840, pb[1] + ny0 * 840), (pa[0] + nx0 * 840, pa[1] + ny0 * 840)]).buffer(1))
 KAPIN = C25.difference(SU(_strips))
 
 def kap25(z):
@@ -884,6 +930,9 @@ def kap25(z):
             A, u, nv, L = kap_seg(j, PL)
             p = CC[i]
             L_, (ux, uy), ops = edge_ops(i, 2)
+            KR = kranges(i)
+            if not KR: continue
+            inK = lambda sv: any(a_ <= sv <= b_ for a_, b_ in KR)
             strip = SPoly([p, (p[0] + ux * L, p[1] + uy * L), (p[0] + ux * L + nv[0] * (GW25 - 20), p[1] + uy * L + nv[1] * (GW25 - 20)), (p[0] + nv[0] * (GW25 - 20), p[1] + nv[1] * (GW25 - 20))])
             gaps = []
             for lg in LOGGIAS:
@@ -899,8 +948,10 @@ def kap25(z):
                 if a < 250 or b > L - 250: continue
                 if any(a < g1 + 150 and b > g0 - 150 for g0, g1, *_ in gaps + dks): continue
                 dks.append((a, b, 'dk', w))
+            gaps = [g_ for g_ in gaps if inK((g_[0] + g_[1]) / 2)]
+            dks = [d_ for d_ in dks if any(a_ + (300 if a_ > 1 else 0) <= d_[0] and d_[1] <= b_ - (300 if b_ < L - 1 else 0) for a_, b_ in KR)]
             cuts = sorted(gaps + dks, key=lambda t: t[0])
-            cur = 0.0; k = 0
+            k = 0
             base = f'Dak/Kap_{ri}'
             # v25b: hoekblokken A en E strak: pan in gevelkleur, verholen goot, kaderdakkapellen
             def hk(sv):
@@ -918,53 +969,64 @@ def kap25(z):
                 for b0, b1 in zip(marks, marks[1:]):
                     if b1 - b0 < 2: continue
                     kap_vol(f'{base}/Dakvlak_{j}_{k}', pan((b0 + b1) / 2), j, b0, b1, quad, PL); k += 1
-            for a, b, kind, extra in cuts:
-                if a > cur + 1:
-                    dakvlak(cur, a, band(ZB, ZK))
-                if kind == 'dk' and hk((a + b) / 2):
-                    # strak kader (antraciet aluminium) dat 150 voor het schild uitsteekt; geen zinken wangen
-                    dakvlak(a, b, band(ZB, ZS - 100))
-                    dakvlak(a, b, band(ZR + 80, ZK))
-                    dk = f'{base}/Dakkapel_{j}_{k}'
-                    F0 = DF - 150
-                    ins = lambda zz: kap_out(zz, ZB) + KAP_T
-                    kap_vol(f'{dk}/Kader_L', KW, j, a, a + 90, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
-                    kap_vol(f'{dk}/Kader_R', KW, j, b - 90, b, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
-                    kap_vol(f'{dk}/Kader_Boven', KW, j, a + 90, b - 90, [(F0, ZH), (ins(ZH), ZH), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
-                    kap_vol(f'{dk}/Kader_Onder', KW, j, a + 90, b - 90, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZS), ZS), (F0, ZS)], PL)
-                    kp = f'Kozijnen/K{i:02d}_2e_Dakkapel_{k}'
-                    kap_vol(f'{kp}/Glas', 'Glas', j, a + 90, b - 90, [(F0 + 60, ZS), (F0 + 70, ZS), (F0 + 70, ZH), (F0 + 60, ZH)], PL)
-                    kap_vol(f'{kp}/Stijl', KW, j, (a + b) / 2 - 30, (a + b) / 2 + 30, [(F0 + 40, ZS), (F0 + 60, ZS), (F0 + 60, ZH), (F0 + 40, ZH)], PL) if b - a > 1300 else None
-                    k += 1
-                elif kind == 'dk':
-                    dakvlak(a, b, band(ZB, ZS))
-                    dakvlak(a, b, band(ZR, ZK))
-                    dk = f'{base}/Dakkapel_{j}_{k}'
-                    wang = [(DF, ZS), (kap_out(ZS, ZB) + KAP_T, ZS), (kap_out(ZR, ZB) + KAP_T, ZR), (DF, ZR)]
-                    kap_vol(f'{dk}/Wang_L', 'Zink_Middengrijs', j, a, a + 100, wang, PL)
-                    kap_vol(f'{dk}/Wang_R', 'Zink_Middengrijs', j, b - 100, b, wang, PL)
-                    kap_vol(f'{dk}/Boeiboord', 'Zink_Middengrijs', j, a + 100, b - 100, [(DF, ZH), (DF + 100, ZH), (DF + 100, ZR), (DF, ZR)], PL)
-                    kap_vol(f'{dk}/Dak', 'Zink_Middengrijs', j, a - 50, b + 50, [(DF - 80, ZR), (kap_out(ZR, ZB) + KAP_T, ZR), (kap_out(ZR, ZB) + KAP_T, ZR + 120), (DF - 80, ZR + 120)], PL)
-                    kp = f'Kozijnen/K{i:02d}_2e_Dakkapel_{k}'
-                    kap_vol(f'{kp}/Kozijn', KW, j, a + 100, b - 100, [(DF + 20, ZS), (DF + 90, ZS), (DF + 90, ZH), (DF + 20, ZH)], PL)
-                    kap_vol(f'{kp}/Glas', 'Glas', j, a + 160, b - 160, [(DF + 10, ZS + 60), (DF + 20, ZS + 60), (DF + 20, ZH - 60), (DF + 10, ZH - 60)], PL)
-                else:
-                    # dakloggia: schild boven de opening, gemetselde borstwering 1000
-                    a2, b2 = max(a, cur), b
-                    dakvlak(a2, b2, band(ZR, ZK))
-                    m_ = MAT[extra['blok']]
-                    kap_vol(f'Casco/Gevel_Kap_Loggia/2e/Borstwering_{i}_{k}', m_, j, a2, b2, [(0, z), (300, z), (300, z + 1000), (0, z + 1000)], PL)
-                    if not hk((a2 + b2) / 2):
-                        kap_vol(f'Casco/Gevel_Kap_Loggia_Metselwerk/2e/Rollaag_{i}_{k}', m_ + '_Staand', j, a2, b2, [(-10, z + 790), (0, z + 790), (0, z + 1000), (-10, z + 1000)], PL)
-                cur = max(cur, b)
-            if cur < L - 1:
-                dakvlak(cur, L, band(ZB, ZK))
+            for r0, r1 in KR:
+                cur = r0
+                for a, b, kind, extra in [c_ for c_ in cuts if r0 <= (c_[0] + c_[1]) / 2 <= r1]:
+                    if a > cur + 1:
+                        dakvlak(cur, a, band(ZB, ZK))
+                    if kind == 'dk' and hk((a + b) / 2):
+                        # strak kader (antraciet aluminium) dat 150 voor het schild uitsteekt; geen zinken wangen
+                        dakvlak(a, b, band(ZB, ZS - 100))
+                        dakvlak(a, b, band(ZR + 80, ZK))
+                        dk = f'{base}/Dakkapel_{j}_{k}'
+                        F0 = DF - 150
+                        ins = lambda zz: kap_out(zz, ZB) + KAP_T
+                        kap_vol(f'{dk}/Kader_L', KW, j, a, a + 90, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
+                        kap_vol(f'{dk}/Kader_R', KW, j, b - 90, b, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
+                        kap_vol(f'{dk}/Kader_Boven', KW, j, a + 90, b - 90, [(F0, ZH), (ins(ZH), ZH), (ins(ZR + 80), ZR + 80), (F0, ZR + 80)], PL)
+                        kap_vol(f'{dk}/Kader_Onder', KW, j, a + 90, b - 90, [(F0, ZS - 100), (ins(ZS - 100), ZS - 100), (ins(ZS), ZS), (F0, ZS)], PL)
+                        kp = f'Kozijnen/K{i:02d}_2e_Dakkapel_{k}'
+                        kap_vol(f'{kp}/Glas', 'Glas', j, a + 90, b - 90, [(F0 + 60, ZS), (F0 + 70, ZS), (F0 + 70, ZH), (F0 + 60, ZH)], PL)
+                        kap_vol(f'{kp}/Stijl', KW, j, (a + b) / 2 - 30, (a + b) / 2 + 30, [(F0 + 40, ZS), (F0 + 60, ZS), (F0 + 60, ZH), (F0 + 40, ZH)], PL) if b - a > 1300 else None
+                        k += 1
+                    elif kind == 'dk':
+                        dakvlak(a, b, band(ZB, ZS))
+                        dakvlak(a, b, band(ZR, ZK))
+                        dk = f'{base}/Dakkapel_{j}_{k}'
+                        wang = [(DF, ZS), (kap_out(ZS, ZB) + KAP_T, ZS), (kap_out(ZR, ZB) + KAP_T, ZR), (DF, ZR)]
+                        kap_vol(f'{dk}/Wang_L', 'Zink_Middengrijs', j, a, a + 100, wang, PL)
+                        kap_vol(f'{dk}/Wang_R', 'Zink_Middengrijs', j, b - 100, b, wang, PL)
+                        kap_vol(f'{dk}/Boeiboord', 'Zink_Middengrijs', j, a + 100, b - 100, [(DF, ZH), (DF + 100, ZH), (DF + 100, ZR), (DF, ZR)], PL)
+                        kap_vol(f'{dk}/Dak', 'Zink_Middengrijs', j, a - 50, b + 50, [(DF - 80, ZR), (kap_out(ZR, ZB) + KAP_T, ZR), (kap_out(ZR, ZB) + KAP_T, ZR + 120), (DF - 80, ZR + 120)], PL)
+                        kp = f'Kozijnen/K{i:02d}_2e_Dakkapel_{k}'
+                        kap_vol(f'{kp}/Kozijn', KW, j, a + 100, b - 100, [(DF + 20, ZS), (DF + 90, ZS), (DF + 90, ZH), (DF + 20, ZH)], PL)
+                        kap_vol(f'{kp}/Glas', 'Glas', j, a + 160, b - 160, [(DF + 10, ZS + 60), (DF + 20, ZS + 60), (DF + 20, ZH - 60), (DF + 10, ZH - 60)], PL)
+                    else:
+                        # dakloggia: schild boven de opening, gemetselde borstwering 1000
+                        a2, b2 = max(a, cur), b
+                        dakvlak(a2, b2, band(ZR, ZK))
+                        m_ = MAT[extra['blok']]
+                        kap_vol(f'Casco/Gevel_Kap_Loggia/2e/Borstwering_{i}_{k}', m_, j, a2, b2, [(0, z), (300, z), (300, z + 1000), (0, z + 1000)], PL)
+                        if not hk((a2 + b2) / 2):
+                            kap_vol(f'Casco/Gevel_Kap_Loggia_Metselwerk/2e/Rollaag_{i}_{k}', m_ + '_Staand', j, a2, b2, [(-10, z + 790), (0, z + 790), (0, z + 1000), (-10, z + 1000)], PL)
+                    cur = max(cur, b)
+                if cur < r1 - 1:
+                    dakvlak(cur, r1, band(ZB, ZK))
+            # kopse kant van de mansarde waar hij midden op een gevel ophoudt (naast een doorgemetseld volume)
+            for r0, r1 in KR:
+                for sb, sa in ((r0, r0 + 250), (r1 - 250, r1)):
+                    if (sb == r0 and r0 > 1) or (sa == r1 and r1 < L - 1):
+                        mb = MAT[blok_at(p[0] + ux * (sb + sa) / 2 + nv[0] * 600, p[1] + uy * (sb + sa) / 2 + nv[1] * 600)]
+                        kap_vol(f'Casco/Gevel_Kap_Kop/2e/Kop_{i}_{int(sb)}', mb, j, sb, sa, [(0, ZB), (1300, ZB), (1300, ZK), (kap_out(ZK, ZB), ZK)], PL)
             # borstwering tot de dakrand (materiaal van de gevel eronder), rollaag, zinken goot
-            segs = []; cur = 0.0
-            for a, b, kind, extra in sorted(gaps, key=lambda t: t[0]):
-                if a > cur + 1: segs.append((cur, a))
-                cur = max(cur, b)
-            if cur < L - 1: segs.append((cur, L))
+            segs = []
+            for r0, r1 in KR:
+                cur = r0
+                for a, b, kind, extra in sorted(gaps, key=lambda t: t[0]):
+                    if not (r0 <= (a + b) / 2 <= r1): continue
+                    if a > cur + 1: segs.append((cur, a))
+                    cur = max(cur, b)
+                if cur < r1 - 1: segs.append((cur, r1))
             for q_, (s0, s1) in enumerate(segs):
                 marks = [s0]; prev = None; sv = s0 + 50
                 def ms(sv_): return mat_at(p[0] + ux * sv_ + nv[0] * 10, p[1] + uy * sv_ + nv[1] * 10)
@@ -993,6 +1055,49 @@ def kap25(z):
     # plat dak achter de kap (+9000)
     for n_, g in enumerate(_polys(C25.buffer(-400, join_style=2))):
         ext(f'Dak/Plat/Dakvlak_Plat_{n_}', 'Dak_Plat', _pl(g), zt - 300, zt)
+
+# ---------------- v27: zadeldaken op D (topgevel naar het Kerkplein) en F (topgevel naar de zijstraat)
+ZD_SLOPE = math.tan(math.radians(25.5))     # helling als v24 (D: goot +9000, nok ca. +10,7 m)
+ZD_T = 300                                  # dakpakket (verticaal)
+def _ylin(p, q, x): return p[1] + (x - p[0]) * (q[1] - p[1]) / (q[0] - p[0])
+def _xlin(p, q, y): return p[0] + (y - p[1]) * (q[0] - p[0]) / (q[1] - p[1])
+def _slab(path, mat, bot):
+    hexa(path, mat, [(x, y, zz) for x, y, zz in bot] + [(x, y, zz + ZD_T) for x, y, zz in bot])
+def _gable(path, mat, o0, o1, apex_o, i0, i1, apex_i):
+    solid(path, mat, [o0, o1, apex_o, i0, i1, apex_i], [[0, 2, 1], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]])
+def zadeldaken(z):
+    ZE = z + 3000
+    # D: nok evenwijdig aan Y, goten op x = D_X0 / D_X1
+    ys = lambda x: _ylin(CC[15], CC[0], x) if x < CC[15][0] else _ylin(CC[0], CC[1], x)
+    yh = 12150
+    xm = (D_X0 + D_X1) / 2; ZN = ZE + (xm - D_X0) * ZD_SLOPE
+    _slab('Dak/Kap_D/Dakvlak_W', 'Dakpan_Antraciet', [(D_X0, ys(D_X0), ZE), (D_X0, yh, ZE), (xm, yh, ZN), (xm, ys(xm), ZN)])
+    _slab('Dak/Kap_D/Dakvlak_O', 'Dakpan_Antraciet', [(xm, ys(xm), ZN), (xm, yh, ZN), (D_X1, yh, ZE), (D_X1, ys(D_X1), ZE)])
+    m = MAT['D']
+    _gable('Casco/Gevel_D_Top/Straat', m, (D_X0, ys(D_X0), ZE), (D_X1, ys(D_X1), ZE), (xm, ys(xm), ZN),
+           (D_X0, ys(D_X0) + 350, ZE), (D_X1, ys(D_X1) + 350, ZE), (xm, ys(xm) + 350, ZN))
+    _gable('Casco/Gevel_D_Top/Hof', m, (D_X0, yh, ZE), (D_X1, yh, ZE), (xm, yh, ZN),
+           (D_X0, yh - 350, ZE), (D_X1, yh - 350, ZE), (xm, yh - 350, ZN))
+    # F: nok evenwijdig aan X, goten op y = F_ZY en langs de achtergevel (lijn 13)
+    p13, q13 = CC[13], CC[14]                       # (9150,18090) -> (-180,17900)
+    y13 = lambda x: _ylin(p13, q13, x)
+    xw = lambda y: _xlin(CC[14], CC[15], y)         # zijstraatgevel
+    XE = CC[12][0]                                  # 9150
+    yr = (F_ZY + (y13(xw(17900)) + y13(XE)) / 2) / 2
+    ZNF = ZE + (yr - F_ZY) * ZD_SLOPE
+    zf = lambda y: ZNF - abs(y - yr) * ZD_SLOPE
+    x0a, x0b = xw(F_ZY), xw(yr)
+    _slab('Dak/Kap_F/Dakvlak_Z', 'Dakpan_Antraciet', [(x0a, F_ZY, ZE), (XE, F_ZY, ZE), (XE, yr, ZNF), (x0b, yr, ZNF)])
+    y0n, y1n = y13(xw(y13(0))), y13(XE)
+    x0n = xw(y0n)
+    _slab('Dak/Kap_F/Dakvlak_N', 'Dakpan_Antraciet', [(x0b, yr, ZNF), (XE, yr, ZNF), (XE, y1n, zf(y1n)), (x0n, y0n, zf(y0n))])
+    m = MAT['F']
+    _gable('Casco/Gevel_F_Top/Zijstraat', m, (x0a, F_ZY, ZE), (x0n, y0n, zf(y0n)), (x0b, yr, ZNF),
+           (x0a + 350, F_ZY, ZE), (x0n + 350, y0n, zf(y0n)), (x0b + 350, yr, ZNF))
+    _gable('Casco/Gevel_F_Top/Hof', m, (XE, F_ZY, ZE), (XE, y1n, zf(y1n)), (XE, yr, ZNF),
+           (XE - 350, F_ZY, ZE), (XE - 350, y1n, zf(y1n)), (XE - 350, yr, ZNF))
+    # latei boven het galerij-einde onder de kap van F
+    box('Casco/Gevel_F_Top/Latei_Galerij_O', m, XE - 350, F_ZY, ZE - 300, XE, CC[11][1], ZE)
 
 # ---------------- v25: BG blok B = bergingen (gang vanaf de kern en vanaf de hof)
 BB = SU([r['poly'].buffer(90, join_style=2) for r in ROOMS_BY['B']]).buffer(-90, join_style=2).intersection(CIN25)
@@ -1041,7 +1146,7 @@ for lvl in (0, 1, 2):
     meterkasten(lvl)
     if lvl < 2: kern_trap(z, LV[lvl])
 bergingen_bg()
-kap25(2 * FH)
+kap25(2 * FH); zadeldaken(2 * FH)
 kern_trap(-3000, 'Kelder')
 # galerij 1e + spiltrap
 SPIL = {'W': (10900, 13485 + 1000, 13485, 2)}
