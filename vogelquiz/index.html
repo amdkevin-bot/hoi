@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vogelquiz voor kenners</title>
+<meta name="claude:search" content="Een moeilijke determinatiequiz over Europese vogels. Je krijgt per vogel steeds makkelijkere aanwijzingen en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Gestileerd als een veldgids met een getekende muurkruiper op een rotswand. Lijkt op een raadspel of vogelquiz voor gevorderde vogelaars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ee,#15191e);--ink:light-dark(#1b1f24,#ece8e1);--soft:light-dark(#5b636c,#a9b0b8);
+--card:light-dark(#ffffff,#20262d);--line:light-dark(#dcd8d0,#323a43);
+--rock:#2c343c;--rock2:#3c4650;--red:#c8102e;--redsoft:light-dark(#fbe3e7,#3d1820);--ok:light-dark(#1f7a4d,#5fcf94);--okbg:light-dark(#e2f4ea,#173226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--rock);color:#eef0f2;padding-block:clamp(20px,3vw,40px) 0}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:end}
+header h1{font-size:clamp(34px,5vw,52px)}
+header p{color:#c6ccd2;max-width:34em;margin:12px 0 18px}
+.setup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:clamp(20px,3vw,40px)}
+.seg{display:inline-flex;background:#1f262d;border-radius:12px;padding:4px}
+.seg button{background:none;color:#c6ccd2;border:0;border-radius:9px;padding:0 14px;min-height:40px;font:600 15px Figtree,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:#eef0f2;color:var(--rock)}
+.tog{display:inline-flex;align-items:center;gap:8px;color:#eef0f2;font-weight:600;cursor:pointer;min-height:44px;padding:0 4px}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+.btn{font:700 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:inherit;border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+svg.art{width:100%;height:auto;display:block;max-height:330px}
+main{padding-block:clamp(20px,3vw,36px) 48px}
+.stat{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:18px;color:var(--soft)}
+.stat b{color:var(--ink);font-size:22px;font-family:Fraunces,Georgia,serif}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--red)}.dots i.cur{outline:2px solid var(--ink);outline-offset:2px}
+.game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+ol.clues{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.clues li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 64px;position:relative;font-size:17px}
+.clues li .pt{position:absolute;left:14px;top:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;align-content:center;line-height:1;background:var(--rock);color:#fff;font:700 15px Figtree,sans-serif}
+.clues li .pt small{font-size:10px;font-weight:600;opacity:.8}
+.clues li.hid{color:var(--soft);background:transparent;border-style:dashed;font-size:15px}
+.clues li.hid .pt{background:var(--line);color:var(--soft)}
+.clues li.new{border-color:var(--red)}
+.side{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;position:sticky;top:16px}
+.side h2{font-size:24px;margin-bottom:4px}
+.side .sub{color:var(--soft);margin:0 0 14px;font-size:15px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:600 17px Figtree,sans-serif;min-height:52px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt kbd{font:600 13px Figtree,sans-serif;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+form.guess{display:flex;gap:8px}
+form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.msg{min-height:1.5em;margin:10px 0 0;font-weight:600}
+.msg.no{color:var(--red)}.msg.ok{color:var(--ok)}
+.tried{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tried s{background:var(--redsoft);border-radius:8px;padding:2px 8px;font-size:14px}
+.reveal{border-top:2px solid var(--line);margin-top:16px;padding-top:14px}
+.reveal h3{font-size:30px}
+.reveal .lat{font-style:italic;color:var(--soft);margin:4px 0 2px}
+.reveal .big{font:700 40px Fraunces,Georgia,serif;color:var(--red)}
+.reveal .big.ok{color:var(--ok)}
+.res{max-width:820px}
+.res h2{font-size:clamp(32px,4.5vw,48px)}
+.res .score{font:700 clamp(56px,9vw,96px)/1 Fraunces,Georgia,serif;color:var(--red);margin:14px 0 4px}
+.res ul{list-style:none;padding:0;margin:18px 0;display:grid;gap:6px}
+.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.res li i{color:var(--soft);display:block;font-size:14px}
+.res li b{font-size:20px;font-family:Fraunces,Georgia,serif;align-self:center}
+.res li b.z{color:var(--red)}
+.rules{color:var(--soft);font-size:15px;margin-top:28px;max-width:70ch}
+@media(max-width:820px){header .wrap{grid-template-columns:minmax(0,1fr)}svg.art{max-height:220px}.game{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
+@media(prefers-reduced-motion:no-preference){.clues li.new{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(-6px);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>Vogelquiz voor kenners</h1>
+   <p>Tien Europese vogels, de meeste zeldzaam, schuw of verraderlijk veel lijkend op een andere soort. Elke aanwijzing maakt het makkelijker, maar kost punten. Raad zo vroeg mogelijk.</p>
+   <div class="setup">
+    <div class="seg" role="group" aria-label="Spelvorm">
+     <button id="m-mc" data-act="mode" data-v="mc">Meerkeuze</button>
+     <button id="m-type" data-act="mode" data-v="type">Zelf typen ×2</button>
+    </div>
+    <label class="tog"><input type="checkbox" id="hard" data-act="hard"> Onmogelijk ×2</label>
+    <button class="btn" data-act="new">Nieuw spel</button>
+   </div>
+  </div>
+  <svg class="art" viewBox="0 0 600 340" role="img" aria-label="Getekende muurkruiper met gespreide rode vleugels op een rotswand">
+   <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55626e"/><stop offset="1" stop-color="#3a444e"/></linearGradient>
+    <linearGradient id="slab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a8691"/><stop offset="1" stop-color="#56616c"/></linearGradient>
+    <linearGradient id="slab2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#66727d"/><stop offset="1" stop-color="#46505a"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7bec4"/><stop offset="1" stop-color="#7f878f"/></linearGradient>
+   </defs>
+   <rect width="600" height="340" fill="url(#sky)"/>
+   <path d="M0 340V60l90-30 70 40 60-50 90 20 80-35 110 45 100-20v310z" fill="#4b5661" opacity=".55"/>
+   <path d="M40 340 70 90l120-28 60 60-20 218z" fill="url(#slab2)"/>
+   <path d="M70 90l120-28 6 6-118 30z" fill="#97a2ac"/>
+   <path d="M230 340 250 40l150-18 40 80-10 238z" fill="url(#slab)"/>
+   <path d="M250 40l150-18 6 10-150 18z" fill="#a4aeb7"/>
+   <path d="M400 22l40 80-6 4-40-78z" fill="#3a434c"/>
+   <path d="M420 340 450 120l130-30 20 250z" fill="url(#slab2)"/>
+   <path d="M450 120l130-30 4 8-130 30z" fill="#939ea8"/>
+   <path d="M290 70 300 160 285 240M350 60 340 130 362 220M120 130l14 90M500 150l-10 100" stroke="#3e4852" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <g fill="#d06a8a"><circle cx="96" cy="300" r="5"/><circle cx="108" cy="292" r="4"/><circle cx="512" cy="286" r="5"/><circle cx="524" cy="296" r="4"/></g>
+   <g fill="#5e8a4e"><path d="M88 318q8-22 20-26-6 14-4 28zM504 312q10-20 22-22-8 12-6 26z"/></g>
+   <ellipse cx="318" cy="250" rx="120" ry="30" fill="#2f3840" opacity=".35"/>
+   <g transform="translate(18 18)">
+    <path d="M292 185C240 150 180 108 140 116c-30 7-36 44-10 64 30 25 100 35 162 35z" fill="#18191b"/>
+    <path d="M292 185c-42-25-87-45-112-40-5 30 50 60 112 67z" fill="#c8102e"/>
+    <path d="M292 190c-30-15-60-26-80-24 4 18 40 36 80 40z" fill="#e0344c"/>
+    <g fill="#fff"><circle cx="146" cy="136" r="5"/><circle cx="158" cy="160" r="5"/><circle cx="138" cy="160" r="4"/><circle cx="176" cy="182" r="4"/></g>
+    <path d="M308 180c52-40 112-80 152-72 30 7 35 42 10 64-30 26-100 38-162 38z" fill="#18191b"/>
+    <path d="M308 182c42-27 87-50 112-45 5 31-50 63-112 71z" fill="#c8102e"/>
+    <path d="M308 188c30-16 60-30 80-28-4 19-40 38-80 42z" fill="#e0344c"/>
+    <g fill="#fff"><circle cx="454" cy="128" r="5"/><circle cx="444" cy="154" r="5"/><circle cx="466" cy="152" r="4"/><circle cx="426" cy="176" r="4"/></g>
+    <path d="M286 240 266 280q16 10 34 2l2-40z" fill="#18191b"/>
+    <path d="M266 280q16 10 34 2l-1 7q-17 8-35-2z" fill="#fff"/>
+    <ellipse cx="300" cy="210" rx="27" ry="48" transform="rotate(-18 300 210)" fill="url(#body)"/>
+    <path d="M286 172c8-12 26-16 36-6-6 20-22 34-36 30z" fill="#cfd4d8" opacity=".7"/>
+    <circle cx="320" cy="150" r="20" fill="#a3abb2"/>
+    <path d="M312 160c10 8 22 6 26-6-6 16-22 22-34 14z" fill="#18191b"/>
+    <path d="M334 146c16-14 26-22 42-30l2 3c-14 9-26 18-40 32z" fill="#18191b"/>
+    <circle cx="326" cy="144" r="3.4" fill="#111"/>
+    <circle cx="327" cy="143" r="1" fill="#fff"/>
+    <path d="M290 250l-10 14m24-10-4 14" stroke="#18191b" stroke-width="4" stroke-linecap="round"/>
+   </g>
+   <text x="584" y="326" text-anchor="end" fill="#e3e7ea" font-family="Figtree,sans-serif" font-size="15" font-style="italic">Muurkruiper, Tichodroma muraria</text>
+  </svg>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap" id="app"></div>
+ <div class="wrap">
+  <p class="rules" id="rules">Punten per vogel: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, kleine tikfouten ook.</p>
+ </div>
+</main>
+
+<script>
+{
+const B=[
+{n:"Muurkruiper",l:"Tichodroma muraria",e:"Wallcreeper",d:["Rotsklever","Kortteenboomkruiper","Alpenheggenmus","Blauwe rotslijster"],c:[
+"Enige soort in zijn eigen familie; wordt soms bij de boomklevers ingedeeld.",
+"Gaat met korte sprongetjes omhoog langs loodrechte wanden en flitst daarbij steeds even de vleugels open.",
+"Broedt in het hooggebergte, van Pyreneeën en Alpen tot de Karpaten. Zakt 's winters af en zit dan soms op kerken, kastelen en in groeves.",
+"Zang: een reeks ijle, opklimmende fluittonen. Vliegt fladderend, bijna als een vlinder.",
+"Asgrijs met karmijnrode vleugelvelden, witte vlekken op de zwarte handpennen en een lange, dunne, gebogen snavel."]},
+{n:"Taigaboszanger",l:"Phylloscopus inornatus",e:"Yellow-browed Warbler",a:["Bladkoninkje"],d:["Pallas' boszanger","Humes boszanger","Noordse boszanger","Grauwe fitis"],c:[
+"Siberische najaarsgast die vroeger een topzeldzaamheid was, maar nu in goede jaren met honderden tegelijk in Nederland wordt gezien.",
+"Roep: een hoog, doordringend, opwaarts gebogen 'tswie-iet', vaak het eerste wat je van hem merkt.",
+"Broedt in de taiga van de Oeral tot Oost-Siberië en overwintert in Zuidoost-Azië.",
+"Nauwelijks groter dan een goudhaan en net zo beweeglijk in de kruinen van wilgen en berken.",
+"Groen boven, lange geelwitte wenkbrauwstreep, twee lichte vleugelstrepen en lichte tertialranden; geen kruinstreep en geen gele stuit."]},
+{n:"Pallas' boszanger",l:"Phylloscopus proregulus",e:"Pallas's Leaf Warbler",d:["Taigaboszanger","Humes boszanger","Goudhaan","Vuurgoudhaan"],c:[
+"Vernoemd naar een Duitse natuuronderzoeker die in dienst van tsarina Catharina de Grote Siberië doorkruiste.",
+"Bidt vaak even voor een blad of tak, waarbij een lichte vlek op de onderrug oplicht.",
+"Broedt in naaldbossen van Zuid-Siberië tot Noord-China; zeldzame najaarsgast aan de Noordzeekust, vooral in oktober en november.",
+"Met zo'n 9 tot 10 centimeter een van de kleinste zangvogels die in Europa wordt gezien.",
+"Citroengele stuit, lichte kruinstreep, felgele wenkbrauwstreep en twee gele vleugelstrepen."]},
+{n:"Noordse boszanger",l:"Phylloscopus borealis",e:"Arctic Warbler",d:["Grauwe fitis","Fitis","Taigaboszanger","Bergfluiter"],c:[
+"Een van de laatste trekvogels die in Scandinavië arriveert: vaak pas half juni.",
+"Roep: een droog, kort 'dzik', heel anders dan dat van Fitis of Tjiftjaf.",
+"Broedt in berkenbos van Noord-Scandinavië tot over de Beringstraat in Alaska, en overwintert in Zuidoost-Azië.",
+"Zang: een snelle, droge, monotone triller.",
+"Forser dan een Fitis, met een lange wenkbrauwstreep die achteraan omhoog krult, een smal licht vleugelstreepje en lichte poten."]},
+{n:"Graszanger",l:"Cisticola juncidis",e:"Zitting Cisticola",d:["Sprinkhaanzanger","Waterrietzanger","Cetti's zanger","Provençaalse grasmus"],c:[
+"Het mannetje begint aan meerdere nesten en lokt daar vrouwtjes naartoe; het vrouwtje werkt het nest af.",
+"Zingt in een golvende baltsvlucht en laat op elke top een scherp, metaalachtig 'zip' horen.",
+"Rond de Middellandse Zee algemeen in graslanden, rijstvelden en kwelders; broedt noordelijk tot in Bretagne.",
+"Het nest is een rechtopstaande buidel van grashalmen die met spinrag aan elkaar zijn genaaid.",
+"Piepklein, gestreept bruin, met een korte waaierstaart met zwarte en witte toppen."]},
+{n:"Waterrietzanger",l:"Acrocephalus paludicola",e:"Aquatic Warbler",d:["Rietzanger","Struikrietzanger","Snor","Graszanger"],c:[
+"Mannetjes en vrouwtjes paren met meerdere partners; het vrouwtje voert de jongen helemaal alleen.",
+"Een belangrijk overwinteringsgebied werd pas in 2007 gevonden, in de moerassen van Senegal.",
+"Meest bedreigde zangvogel van het Europese vasteland; het bolwerk ligt in de zeggemoerassen van Wit-Rusland, Polen en Oekraïne.",
+"Kwam vroeger op najaarstrek in kleine aantallen door de Lage Landen en werd dan vooral bij ringstations ontdekt.",
+"Bleek geel-beige met een brede crèmekleurige kruinstreep tussen twee zwarte strepen, en een gestreepte stuit."]},
+{n:"Struikrietzanger",l:"Acrocephalus dumetorum",e:"Blyth's Reed Warbler",d:["Bosrietzanger","Kleine karekiet","Veldrietzanger","Grote karekiet"],c:[
+"Breidt zich al decennia westwaarts uit, via Finland en de Baltische staten.",
+"Zingt vooral 's nachts: traag, met lange herhalingen, imitaties en steeds een droog 'tsjek-tsjek' ertussen.",
+"Overwintert in India en Sri Lanka, niet in Afrika zoals zijn naaste verwanten.",
+"Zingt vaak vanuit struiken en bosranden, niet uit het riet.",
+"Koel olijfbruin, korte handpenprojectie, geen lichte tertialranden en een korte lichte wenkbrauwstreep tot net achter het oog."]},
+{n:"Krekelzanger",l:"Locustella fluviatilis",e:"River Warbler",d:["Snor","Sprinkhaanzanger","Lanceolaatzanger","Graszanger"],c:[
+"Overwintert in Oost-Afrika en trekt via het Midden-Oosten; in West-Europa zelden te zien.",
+"Zang: ritmisch, gonzend 'zje-zje-zje-zje', als een naaimachine.",
+"Broedt in vochtige, dichte ruigtes en ooibossen van Oost-Europa; de westgrens ligt ongeveer in Duitsland.",
+"Zingt vaak 's nachts vanaf een lage tak, met wijd geopende snavel.",
+"Effen donker olijfbruin, vaag gestreepte keel en lange onderstaartdekveren met brede lichte toppen."]},
+{n:"Provençaalse grasmus",l:"Curruca undata",e:"Dartford Warbler",a:["Sylvia undata"],d:["Sardijnse grasmus","Baleareese grasmus","Kleine zwartkop","Baardgrasmus"],c:[
+"De Engelse naam verwijst naar een stadje in Kent waar in 1773 de eerste exemplaren voor de wetenschap werden verzameld.",
+"Zeer gevoelig voor strenge winters: na de winter van 1962/63 waren er in Engeland nog maar een tiental paren over.",
+"Standvogel van heide, garrigue en maquis in West-Europa en rond de westelijke Middellandse Zee.",
+"Houdt de lange staart vaak opgewipt en schiet laag van struik naar struik.",
+"Donker leigrijs boven, diep wijnrood onder, met een rode oogring."]},
+{n:"Withalsvliegenvanger",l:"Ficedula albicollis",e:"Collared Flycatcher",d:["Bonte vliegenvanger","Balkanvliegenvanger","Atlasvliegenvanger","Kleine vliegenvanger"],c:[
+"Vormt hybriden met zijn naaste verwant op Gotland en Öland.",
+"Broedt in holtes in oude loofbossen en neemt graag nestkasten aan.",
+"Broedt van Oost-Frankrijk via Midden-Europa tot Oekraïne en overwintert in Afrika ten zuiden van de evenaar.",
+"Het mannetje heeft een grote witte vlek aan de basis van de handpennen.",
+"Mannetje zwart-wit met een volledige witte halsband en een grijswitte stuit."]},
+{n:"Kleine vliegenvanger",l:"Ficedula parva",e:"Red-breasted Flycatcher",d:["Taigavliegenvanger","Roodborst","Grauwe vliegenvanger","Withalsvliegenvanger"],c:[
+"Een van de weinige Europese zangvogels die naar Pakistan en India trekt in plaats van naar Afrika.",
+"Wipt de staart omhoog en toont dan witte vlakken aan de basis van de buitenste staartpennen, als een tapuitje.",
+"Broedt in schaduwrijke oude beuken- en gemengde bossen van Midden- en Oost-Europa.",
+"Roep: een droog, ratelend 'zrrrt', als een winterkoninkje.",
+"Klein en grijsbruin met een witte oogring; het oudere mannetje heeft een oranjerode keel."]},
+{n:"Roodkeelpieper",l:"Anthus cervinus",e:"Red-throated Pipit",d:["Graspieper","Boompieper","Siberische boompieper","Petsjorapieper"],c:[
+"Op najaarstrek vaak alleen herkend aan de roep, die kenners tussen duizenden andere piepers uitpikken.",
+"Roep: een lang, ijl en uitgerekt 'psiiiie', iets aflopend.",
+"Broedt op de toendra van Noord-Scandinavië en Siberië; overwintert in Afrika en Zuid-Azië.",
+"Juveniel heeft zwarte strepen op de stuit en twee lichte 'bretelstrepen' op de mantel.",
+"In broedkleed een roestrode keel en wenkbrauwstreep."]},
+{n:"Citroenkwikstaart",l:"Motacilla citreola",e:"Citrine Wagtail",d:["Gele kwikstaart","Grote gele kwikstaart","Engelse kwikstaart","Witte kwikstaart"],c:[
+"Breidde zich in de twintigste eeuw westwaarts uit en broedt nu ook in Polen en de Baltische staten.",
+"Juveniele vogels zijn kleurloos grijs-wit, met een rondom omzoomde oorstreek en brede witte vleugelstrepen.",
+"Broedt in natte graslanden en moerassen van Rusland tot Centraal-Azië en Tibet.",
+"Roep: een rauw 'tsrriep', rauwer dan dat van zijn bekendere gele verwant.",
+"Mannetje met een volledig citroengele kop, zwarte nekband en grijze rug."]},
+{n:"Grote pieper",l:"Anthus richardi",e:"Richard's Pipit",d:["Duinpieper","Mongoolse pieper","Graspieper","Boompieper"],c:[
+"In het Engels vernoemd naar een Franse verzamelaar uit Lunéville.",
+"Bidt vaak even boven het gras voordat hij landt, met afhangende poten.",
+"Broedt in Siberië en Mongolië, overwintert in Zuid-Azië; in het najaar zeldzaam maar geregeld in West-Europa.",
+"Roep: een luid, explosief 'sjreep', een beetje musachtig.",
+"Groot en rechtop als een kleine lijster, met lange poten, een zeer lange achternagel en een stevige snavel."]},
+{n:"Rotsmus",l:"Petronia petronia",e:"Rock Sparrow",d:["Huismus","Spaanse mus","Sneeuwvink","Ringmus"],c:[
+"Heeft een gele keelvlek die hij bij de balts opzet, maar die in het veld bijna nooit te zien is.",
+"Roep: een nasaal, oplopend 'vie-oei'.",
+"Broedt in holtes in rotsen, ruïnes en oude muren in Zuid-Europa.",
+"Witte vlekken aan de toppen van de staartpennen, zichtbaar als hij wegvliegt.",
+"Musachtig, met een lichte kruinstreep tussen donkere zijkruinstrepen en een dikke snavel."]},
+{n:"Sneeuwvink",l:"Montifringilla nivalis",e:"White-winged Snowfinch",d:["Sneeuwgors","Rotsmus","Alpenheggenmus","IJsgors"],c:[
+"Broedt graag in gaten van berghutten, skiliften en lawinemuren.",
+"Een van de weinige zangvogels die het hele jaar boven de boomgrens leeft, tot ruim 3000 meter.",
+"Komt voor in Pyreneeën, Alpen, Apennijnen en Balkangebergten, en verder oostwaarts tot Tibet.",
+"In vlucht lijken de vleugels grotendeels wit met zwarte punten.",
+"Grijze kop, bruine rug en in de zomer een zwarte keelvlek bij het mannetje."]},
+{n:"Alpenheggenmus",l:"Prunella collaris",e:"Alpine Accentor",d:["Heggenmus","Bergheggenmus","Rotsmus","Sneeuwvink"],c:[
+"Vrouwtjes zoeken actief paringen met meerdere mannetjes, die daarna allemaal helpen voeren.",
+"Komt in de winter vaak tam naar skihutten en bergrestaurants.",
+"Broedt in de rotsige zone boven de boomgrens, van de Pyreneeën tot de Himalaya.",
+"Grijze kop en borst, kastanjebruin gestreepte flanken.",
+"Keel wit met fijne zwarte schubjes, en een gele snavelbasis."]},
+{n:"Haakbek",l:"Pinicola enucleator",e:"Pine Grosbeak",d:["Roodmus","Witbandkruisbek","Grote kruisbek","Goudvink"],c:[
+"Zo tam dat hij in de Noorse en Finse taiga soms tot op een meter te benaderen is.",
+"Eet 's winters knoppen en lijsterbessen; komt bij invasies soms tot in Midden-Europa.",
+"Broedt in de noordelijke taiga van Scandinavië tot Noord-Amerika.",
+"Roep: een helder, fluitend drietonig 'tuu-lie-luu'.",
+"Zo groot als een lijster, met een dikke haaksnavel en twee witte vleugelstrepen; mannetje dofrood, vrouwtje grijs met olijfgele kop."]},
+{n:"Witbandkruisbek",l:"Loxia leucoptera",e:"Two-barred Crossbill",d:["Kruisbek","Grote kruisbek","Schotse kruisbek","Haakbek"],c:[
+"Gespecialiseerd in larikszaden; zijn gekruiste snavel is fijner dan die van verwante soorten.",
+"Komt in invasiejaren in kleine aantallen tot in de Lage Landen.",
+"Broedt in de taiga van Finland tot Siberië, en ook in Noord-Amerika.",
+"Zang: snel, droog en ratelend, met veel trillers.",
+"Roze-rood (man) of groengeel (vrouw), met twee brede witte vleugelstrepen en witte toppen aan de tertials."]},
+{n:"Roodmus",l:"Carpodacus erythrinus",e:"Common Rosefinch",d:["Haakbek","Kneu","Grote roodmus","Barmsijs"],c:[
+"Zijn korte fluitzang wordt in het Engels vertaald als 'pleased to meet you'.",
+"Zingt vanaf de top van struiken in vochtige, ruige gebieden; in Nederland een onregelmatige broedvogel.",
+"Broedt van Scandinavië en Oost-Europa tot Kamtsjatka, overwintert in India en Zuidoost-Azië.",
+"Vrouwtje en jonge vogels zijn opvallend kaal grijsbruin, met een kraaloog en dikke snavel.",
+"Oud mannetje met karmijnrode kop, borst en stuit."]},
+{n:"Taigagaai",l:"Perisoreus infaustus",e:"Siberian Jay",d:["Notenkraker","Vlaamse gaai","Alpenkauw","Klapekster"],c:[
+"Het dominante jong blijft vaak bij de ouders; zijn broers en zussen worden verjaagd.",
+"Plakt voedselvoorraden met kleverig speeksel achter schors en tussen korstmossen.",
+"Standvogel van de oude naaldbossen van Scandinavië tot Siberië.",
+"Bijzonder nieuwsgierig; komt af op houthakkers en kampvuren.",
+"Grijsbruin met een donkere kap en roestrode vleugelvelden, stuit en staartzijden."]},
+{n:"Notenkraker",l:"Nucifraga caryocatactes",e:"Spotted Nutcracker",d:["Taigagaai","Spreeuw","Alpenkauw","Vlaamse gaai"],c:[
+"Bergt per najaar tienduizenden zaden op en vindt het merendeel maanden later terug, ook onder sneeuw.",
+"Vervoert zaden in een keelzak onder de tong.",
+"In 1968 kwam een grote invasie van de dunsnavelige Siberische vorm naar West-Europa.",
+"Leeft in bergbossen met arve en hazelaar, en in de taiga.",
+"Chocoladebruin met witte druppels en witte onderstaartdekveren."]},
+{n:"Alpenkraai",l:"Pyrrhocorax pyrrhocorax",e:"Red-billed Chough",d:["Alpenkauw","Kauw","Roek","Zwarte kraai"],c:[
+"Staat op het wapen van Cornwall en keerde daar in 2001 op eigen kracht terug als broedvogel.",
+"Graaft met de snavel naar larven en mieren in kort begraasd grasland.",
+"Broedt in de bergen van Zuid-Europa, maar ook langs zeekliffen van Bretagne, Wales, Ierland en Schotland.",
+"Acrobatische vlieger met diep gevingerde, rechthoekige vleugels.",
+"Glanzend zwart met een lange, gebogen rode snavel en rode poten."]},
+{n:"Witrugspecht",l:"Dendrocopos leucotos",e:"White-backed Woodpecker",d:["Grote bonte specht","Middelste bonte specht","Syrische bonte specht","Drieteenspecht"],c:[
+"Leeft grotendeels van keverlarven in dood en rottend loofhout; verdwijnt waar het bos wordt opgeruimd.",
+"In Zweden zo goed als uitgestorven, ondanks een groot herstelproject.",
+"Komt voor in oude, natte loofbossen in de Pyreneeën, Scandinavië, Oost-Europa en de Balkan.",
+"Roffelt lang en versnellend, met een uitdovend einde.",
+"Bonte specht zonder witte schoudervlekken, met een witte onderrug en gestreepte roze flanken."]},
+{n:"Drieteenspecht",l:"Picoides tridactylus",e:"Eurasian Three-toed Woodpecker",d:["Witrugspecht","Kleine bonte specht","Grote bonte specht","Zwarte specht"],c:[
+"Hakt rijen gaatjes rond stammen om boomsap te drinken.",
+"Volgt bosbranden en schorskeverplagen: dode sparren zijn zijn voedselbron.",
+"Leeft in de taiga en in de naaldbossen van Alpen en Karpaten.",
+"Zwart-wit zonder enig rood, met een witte rugstreep en zwarte wangen.",
+"Het mannetje heeft een gele kruin, en de soort heeft een teen minder dan de meeste spechten."]},
+{n:"Grijskopspecht",l:"Picus canus",e:"Grey-headed Woodpecker",d:["Groene specht","Iberische groene specht","Zwarte specht","Middelste bonte specht"],c:[
+"Zoekt net als zijn grotere verwant veel mieren, maar is minder afhankelijk van grasland.",
+"Zang: een reeks heldere fluittonen die steeds trager en lager worden.",
+"Leeft in oude loofbossen van Midden- en Oost-Europa tot Japan; ontbreekt op de Britse eilanden en in Iberië.",
+"Roffelt veel vaker dan zijn groene verwant.",
+"Grijze kop, smalle zwarte snorstreep, groene rug; alleen het mannetje heeft een rood voorhoofd."]},
+{n:"Middelste bonte specht",l:"Dendrocoptes medius",e:"Middle Spotted Woodpecker",d:["Grote bonte specht","Syrische bonte specht","Witrugspecht","Kleine bonte specht"],c:[
+"Roffelt zelden en zoekt voedsel vooral in de ruwe schors van oude eiken in plaats van te hakken.",
+"Baltsroep: een neuzig, klagend 'kwèh kwèh kwèh'.",
+"Leeft in oude eiken- en haagbeukbossen; in Nederland de laatste decennia sterk toegenomen.",
+"Bij beide geslachten is de hele kruin rood.",
+"Bonte specht met witte wangen zonder doorlopende zwarte snorstreep tot de snavel, en roze onderstaartdekveren."]},
+{n:"Ruigpootuil",l:"Aegolius funereus",e:"Boreal Owl",a:["Tengmalm's Owl"],d:["Steenuil","Dwerguil","Dwergooruil","Sperweruil"],c:[
+"Zijn ooropeningen zitten asymmetrisch, zelfs in de schedel zelf.",
+"Broedt bijna altijd in oude holen van de Zwarte specht.",
+"Leeft in de taiga en in naaldbossen van middelgebergten zoals Harz, Ardennen en Alpen.",
+"Zang: een snelle reeks 'poe-poe-poe-poe-poe' die aanzwelt, ver hoorbaar in stille nachten.",
+"Klein, met een grote vierkante kop, hoge witte gezichtssluier met zwarte rand en een verbaasde blik."]},
+{n:"Dwerguil",l:"Glaucidium passerinum",e:"Eurasian Pygmy Owl",d:["Ruigpootuil","Steenuil","Dwergooruil","Sperweruil"],c:[
+"Legt in de winter voorraden van muizen en zangvogels aan in boomholtes.",
+"Zang: een eenvoudig, fluitend 'djuu' met tussenpozen; makkelijk na te fluiten, en zangvogels reageren er fel op.",
+"Leeft in naaldbossen van Scandinavië, de Alpen en Midden-Europese gebergten.",
+"Vooral actief in de schemering, maar ook overdag.",
+"Kleinste uil van Europa, nauwelijks zo groot als een spreeuw, met een korte staart die hij zijwaarts zwaait."]},
+{n:"Sperweruil",l:"Surnia ulula",e:"Northern Hawk-Owl",d:["Laplanduil","Oeraluil","Ruigpootuil","Dwerguil"],c:[
+"Komt in sommige jaren met invasies uit Rusland en Scandinavië naar het zuiden.",
+"Jaagt overdag vanaf de toppen van sparren en berken.",
+"Leeft in de open taiga en op bosbrandvlaktes van Scandinavië tot Alaska.",
+"Vliegt snel en laag en lijkt dan verrassend veel op een roofvogel uit een heel andere familie.",
+"Lange staart, wit gezicht met zwarte rand, fijn gebandeerde onderzijde."]},
+{n:"Laplanduil",l:"Strix nebulosa",e:"Great Grey Owl",d:["Oeraluil","Sneeuwuil","Oehoe","Bosuil"],c:[
+"Hoort woelmuizen onder een dik sneeuwdek en duikt er met de klauwen voorop doorheen.",
+"Lijkt enorm, maar weegt veel minder dan een Oehoe: het is voor een groot deel veren.",
+"Broedt in oude naaldbossen met moerassen in Noord-Scandinavië, Finland en Rusland.",
+"Zang: diepe, langzaam versnellende hoe-tonen, heel laag en niet ver hoorbaar.",
+"Grote grijze uil met concentrische ringen in de gezichtssluier, gele ogen en een wit 'vlinderdasje'."]},
+{n:"Oeraluil",l:"Strix uralensis",e:"Ural Owl",d:["Bosuil","Laplanduil","Sperweruil","Ransuil"],c:[
+"Valt mensen bij het nest zo fel aan dat ringers er een helm en gezichtsbescherming voor dragen.",
+"Wordt opnieuw uitgezet in Beieren en in het Wienerwald bij Wenen.",
+"Leeft in taiga en oude gemengde bossen van Scandinavië tot Japan, met losse populaties in Midden-Europa.",
+"Zang: een diepe, korte reeks 'woe-hoe ... woe-hoe-hoewoe'.",
+"Grote grijsbruine uil met een effen ronde gezichtssluier, kleine donkere ogen en een lange staart."]},
+{n:"Dwergooruil",l:"Otus scops",e:"Eurasian Scops Owl",d:["Ransuil","Steenuil","Dwerguil","Ruigpootuil"],c:[
+"Een van de weinige Europese uilen die ten zuiden van de Sahara overwintert.",
+"Zang: een monotoon 'tjuu' om de paar seconden, de hele nacht; wordt vaak verward met de vroedmeesterpad.",
+"Leeft in Zuid-Europa in olijfgaarden, parken, lanen en dorpen.",
+"Eet vooral grote insecten zoals sprinkhanen en nachtvlinders.",
+"Klein, grijsbruin en boomschorsachtig getekend, met kleine oorpluimen en gele ogen."]},
+{n:"Lammergier",l:"Gypaetus barbatus",e:"Bearded Vulture",a:["Baardgier","Lammergeier"],d:["Aasgier","Vale gier","Monniksgier","Steenarend"],c:[
+"Kleurt zijn witte veren roestoranje door te baden in ijzerhoudend water of modder.",
+"Laat beenderen van grote hoogte op rotsen vallen om ze te breken.",
+"Sinds 1986 teruggebracht in de Alpen; komt ook voor in Pyreneeën, Corsica en Kreta.",
+"Het dieet bestaat grotendeels uit botten en merg.",
+"Lange wigvormige staart, smalle vleugels, zwarte 'baard' onder de snavel en een rode oogring."]},
+{n:"Aasgier",l:"Neophron percnopterus",e:"Egyptian Vulture",d:["Lammergier","Vale gier","Slangenarend","Monniksgier"],c:[
+"Gooit stenen op struisvogeleieren om ze te kraken.",
+"De enige gier van Europa die echt wegtrekt, naar Afrika ten zuiden van de Sahara.",
+"Broedt in rotswanden in Spanje, de Balkan en Turkije.",
+"Juveniel is chocoladebruin en wordt pas na ongeveer vijf jaar wit.",
+"Vuilwit met zwarte slagpennen, wigvormige staart en een kaal geel gezicht."]},
+{n:"Slangenarend",l:"Circaetus gallicus",e:"Short-toed Snake Eagle",d:["Dwergarend","Wespendief","Buizerd","Havikarend"],c:[
+"Legt maar één ei per jaar.",
+"Slikt slangen met de kop voorop in en voert ze zo ook aan het jong.",
+"Broedvogel van Zuid- en Oost-Europa; overwintert in de Sahel.",
+"Bidt vaak lang en zwaar op dezelfde plek.",
+"Grote lichte arend met een ronde, uilachtige kop, gele ogen en een donkere borst."]},
+{n:"Dwergarend",l:"Hieraaetus pennatus",e:"Booted Eagle",d:["Wespendief","Slangenarend","Havikarend","Zwarte wouw"],c:[
+"Heeft kleine witte vlekjes waar de vleugel aan de romp vastzit: de 'landingslichten'.",
+"Komt voor in een lichte en een donkere vorm.",
+"Broedt in bossen van Spanje, Frankrijk, de Balkan en Oost-Europa; overwintert in Afrika.",
+"Kleinste arend van Europa, ongeveer zo groot als een buizerd.",
+"Lichte vorm: witte romp en ondervleugeldekveren tegen zwarte slagpennen, en een lichte band over de bovenvleugel."]},
+{n:"Schreeuwarend",l:"Clanga pomarina",e:"Lesser Spotted Eagle",a:["Aquila pomarina"],d:["Bastaardarend","Steppearend","Keizerarend","Buizerd"],c:[
+"Legt meestal twee eieren, maar het oudste jong doodt bijna altijd het jongste.",
+"Trekt in grote aantallen over de Bosporus en Eilat naar Zuidelijk Afrika.",
+"Broedt in vochtige bossen met graslanden in Oost-Europa, van Duitsland tot Oekraïne.",
+"Jaagt veel lopend op de grond op kikkers en woelmuizen.",
+"Middelgrote bruine arend met lichtere bovenvleugeldekveren en een dubbele witte vlek bij de handpenbasis."]},
+{n:"Roodpootvalk",l:"Falco vespertinus",e:"Red-footed Falcon",d:["Boomvalk","Kleine torenvalk","Eleonora's valk","Smelleken"],c:[
+"Broedt in kolonies in oude roekennesten en nestkasten op de Hongaarse poesta.",
+"Vangt grote insecten in de lucht en eet ze in vlucht op; bidt ook veel.",
+"Trekt in een grote lus: in het najaar via een oostelijke route naar zuidelijk Afrika, in het voorjaar westelijker terug.",
+"Vrouwtje met oranje kruin en onderzijde en een zwart masker.",
+"Mannetje leigrijs met roestrode 'broek' en onderstaart en oranjerode poten."]},
+{n:"Eleonora's valk",l:"Falco eleonorae",e:"Eleonora's Falcon",d:["Boomvalk","Roodpootvalk","Slechtvalk","Lannervalk"],c:[
+"Vernoemd naar een Sardijnse vorstin uit de veertiende eeuw die de nesten van valken wettelijk zou hebben beschermd.",
+"Broedt pas in augustus en september, om de jongen te voeden met zangvogels die over zee trekken.",
+"Broedt in kolonies op kliffen en eilandjes in de Middellandse Zee, met de meeste paren in Griekenland.",
+"Overwintert vooral op Madagaskar.",
+"Slanke, langvleugelige valk met een lichte en een donkere vorm; lijkt op een grote Boomvalk."]},
+{n:"Kleine torenvalk",l:"Falco naumanni",e:"Lesser Kestrel",d:["Torenvalk","Roodpootvalk","Smelleken","Boomvalk"],c:[
+"Het mannetje heeft witte nagels; die van zijn grote verwant zijn zwart.",
+"Broedt in kolonies in oude kerken, kastelen en boerderijen in Spanje en Portugal.",
+"Jaagt op sprinkhanen en kevers in steppes en graanakkers.",
+"Jaagt vaak in groepen en bidt minder dan zijn bekende verwant.",
+"Mannetje met ongevlekte roestbruine rug, blauwgrijze kop en een blauwgrijze band over de vleugel."]},
+{n:"Giervalk",l:"Falco rusticolus",e:"Gyrfalcon",d:["Slechtvalk","Sakervalk","Lannervalk","Smelleken"],c:[
+"Werd in de middeleeuwen alleen door vorsten gevlogen en als diplomatiek geschenk gegeven.",
+"Jaagt veel op sneeuwhoenders, en zijn aantallen volgen die van zijn prooi.",
+"Broedt in het Arctisch gebied: IJsland, Groenland, Noord-Scandinavië en Siberië.",
+"Komt in een witte, grijze en donkere vorm voor; de witte vooral in Groenland.",
+"Grootste valk ter wereld: breed, zwaar en met een lange staart."]},
+{n:"Kleine trap",l:"Tetrax tetrax",e:"Little Bustard",d:["Grote trap","Kraagtrap","Griel","Korhoen"],c:[
+"Het mannetje maakt in vlucht een fluitend geluid met een ingekorte handpen.",
+"Baltsend mannetje springt op en laat een droog, scheetachtig 'prrrt' horen.",
+"Leeft in steppes en extensieve akkers van Spanje, Portugal, Frankrijk en Zuid-Rusland.",
+"In vlucht lijken de vleugels bijna geheel wit.",
+"Mannetje met zwarte hals met een witte V-tekening; verder zandkleurig en fijn gevlekt."]},
+{n:"Vorkstaartplevier",l:"Glareola pratincola",e:"Collared Pratincole",d:["Steppevorkstaartplevier","Renvogel","Morinelplevier","Steltkluut"],c:[
+"Ondanks de naam geen echte plevier; jaagt als een zwaluw op insecten.",
+"Broedt in kolonies op droge kwelders en akkers bij delta's als die van de Ebro, Guadalquivir en Rhône.",
+"Overwintert in Afrika ten zuiden van de Sahara.",
+"Roodbruine ondervleugels en een witte achterrand aan de armpennen.",
+"Korte snavel met rode basis, roomgele keel omzoomd door een zwarte lijn, gevorkte staart."]},
+{n:"Morinelplevier",l:"Charadrius morinellus",e:"Eurasian Dotterel",d:["Goudplevier","Bontbekplevier","Aziatische goudplevier","Kievit"],c:[
+"Het vrouwtje is feller gekleurd; het mannetje broedt en zorgt alleen voor de jongen.",
+"Zo tam dat de Engelse naam is afgeleid van een woord voor dwaas.",
+"Broedt op kale bergtoppen in Schotland en Scandinavië en op de toendra.",
+"Pleistert op trek in kleine groepjes op vaste plekken in kale akkers en heide.",
+"Brede witte wenkbrauwstrepen die in de nek samenkomen, een witte borstband en een roestrode buik."]},
+{n:"Breedbekstrandloper",l:"Calidris falcinellus",e:"Broad-billed Sandpiper",d:["Bonte strandloper","Krombekstrandloper","Kleine strandloper","Temmincks strandloper"],c:[
+"Snavel aan de basis breed en aan het eind iets naar beneden geknikt.",
+"Gevorkte wenkbrauwstreep: twee lichte strepen boven het oog.",
+"Broedt in natte venen in Noord-Scandinavië en Noord-Rusland.",
+"Foerageert langzaam en prikt verticaal in zacht slik.",
+"Iets kleiner dan een Bonte strandloper, donker met witte mantelstrepen, als een mini-snip."]},
+{n:"Terekruiter",l:"Xenus cinereus",e:"Terek Sandpiper",d:["Oeverloper","Poelruiter","Witgat","Bosruiter"],c:[
+"Vernoemd naar een rivier in de Kaukasus.",
+"Rent schokkerig heen en weer en knikt met het achterlijf, als een oeverloper.",
+"Broedt langs rivieren van Finland tot Oost-Siberië.",
+"Korte, oranjegele poten.",
+"Lange, licht opgewipte snavel en grijsbruine bovenzijde met een zwarte schouderstreep."]},
+{n:"Poelruiter",l:"Tringa stagnatilis",e:"Marsh Sandpiper",d:["Groenpootruiter","Bosruiter","Tureluur","Terekruiter"],c:[
+"Broedt in steppemeren en moerassen van Oekraïne tot Centraal-Azië.",
+"Op trek zeldzaam maar regelmatig in West-Europa, vooral in de nazomer.",
+"Overwintert in Afrika en Zuid-Azië.",
+"Lange groenige poten die in vlucht ver achter de staart uitsteken.",
+"Slanke, sierlijke ruiter met een naaldfijne, rechte snavel; lijkt een kleine Groenpootruiter."]},
+{n:"Grauwe franjepoot",l:"Phalaropus lobatus",e:"Red-necked Phalarope",d:["Rosse franjepoot","Wilsons franjepoot","Bosruiter","Kleine strandloper"],c:[
+"Vrouwtjes zijn kleurrijker, baltsen en laten het broeden helemaal aan het mannetje over.",
+"Draait snel rondjes op het water om voedsel naar de oppervlakte te halen.",
+"Broedt in Schotland, IJsland, Scandinavië en op de toendra; een deel overwintert op open zee in de Arabische Zee.",
+"Zeer tam, en zwemt hoog op het water als een speelgoedeendje.",
+"Naaldfijne zwarte snavel; in broedkleed een oranjerode halszijde en witte keel."]},
+{n:"Ivoormeeuw",l:"Pagophila eburnea",e:"Ivory Gull",d:["Kleine burgemeester","Grote burgemeester","Ross' meeuw","Drieteenmeeuw"],c:[
+"Volgt ijsberen om resten van zeehonden te eten.",
+"Broedt in het hoge Noordpoolgebied: Spitsbergen, Frans Jozefland en Groenland.",
+"Leeft het hele jaar aan de rand van het pakijs.",
+"Een dwaalgast in Nederland is een landelijke sensatie.",
+"Volwassen geheel wit, met zwarte poten en een blauwgrijze snavel met gele punt."]},
+{n:"Ross' meeuw",l:"Rhodostethia rosea",e:"Ross's Gull",d:["Dwergmeeuw","Vorkstaartmeeuw","Ivoormeeuw","Drieteenmeeuw"],c:[
+"Het broedgebied werd pas in 1905 ontdekt, in de rivierdelta's van Noordoost-Siberië.",
+"Overwintert grotendeels in en rond het pakijs van de Beringzee en de Noordelijke IJszee.",
+"Vernoemd naar een Britse poolreiziger die ook de magnetische noordpool bereikte.",
+"Wigvormige staart en grijze ondervleugels.",
+"Kleine meeuw met een roze waas op de buik en in de zomer een smal zwart kraagje."]},
+{n:"Audouins meeuw",l:"Ichthyaetus audouinii",e:"Audouin's Gull",d:["Dunbekmeeuw","Zwartkopmeeuw","Geelpootmeeuw","Kokmeeuw"],c:[
+"Was rond 1970 een van de zeldzaamste meeuwen ter wereld; nu broedt het merendeel in de Ebrodelta.",
+"Foerageert 's nachts op vis op open zee en volgt vissersboten.",
+"Broedt alleen in de Middellandse Zee en overwintert langs de Atlantische kust van Afrika.",
+"Vernoemd naar een Franse natuuronderzoeker.",
+"Donkerrode snavel met een zwarte band en gele punt, groengrijze poten en een donker oog."]},
+{n:"Dunbekmeeuw",l:"Chroicocephalus genei",e:"Slender-billed Gull",d:["Kokmeeuw","Audouins meeuw","Zwartkopmeeuw","Dwergmeeuw"],c:[
+"Broedt in dichte kolonies in lagunes en zoutpannen, vaak vlak naast sterns.",
+"Komt voor in de Camargue, de Ebrodelta, Sardinië, de Zwarte Zee en verder oostwaarts.",
+"Heeft het hele jaar een witte kop, zonder donkere kap.",
+"In broedkleed vaak een roze waas op borst en buik.",
+"Lijkt op een Kokmeeuw, maar met een langere hals, een langere dunne snavel en een lichter oog."]},
+{n:"Witwangstern",l:"Chlidonias hybrida",e:"Whiskered Tern",d:["Zwarte stern","Witvleugelstern","Lachstern","Visdief"],c:[
+"Bouwt drijvende nesten op waterlelies en andere waterplanten.",
+"Plukt insecten van het water in plaats van te duiken, en vangt ook kikkertjes.",
+"Broedt in moerassen van Spanje tot Centraal-Azië, en de laatste jaren steeds noordelijker.",
+"Iets groter en dikker gesnaveld dan zijn zwarte verwanten.",
+"Zwarte kap, witte wangstreep, donkergrijze buik en donkerrode snavel."]},
+{n:"Lachstern",l:"Gelochelidon nilotica",e:"Gull-billed Tern",d:["Grote stern","Visdief","Reuzenstern","Witwangstern"],c:[
+"Vangt nauwelijks vis, maar wel insecten, hagedissen, muizen en krabben boven land.",
+"Broedt in kolonies op zandplaten en kwelders van mediterrane delta's.",
+"Was vroeger broedvogel in Denemarken en Noord-Duitsland; die populatie is bijna verdwenen.",
+"Brede vleugels en een weinig gevorkte staart; vliegt wat meeuwachtig.",
+"Bleekgrijs met zwarte kap en een korte, dikke, geheel zwarte snavel."]},
+{n:"Baleaarse pijlstormvogel",l:"Puffinus mauretanicus",e:"Balearic Shearwater",d:["Noordse pijlstormvogel","Yelkouanpijlstormvogel","Vale pijlstormvogel","Grauwe pijlstormvogel"],c:[
+"Een van de meest bedreigde zeevogels van Europa, vooral door bijvangst in de visserij.",
+"Broedt alleen op een eilandengroep in de westelijke Middellandse Zee, in grotten en rotsspleten.",
+"Trekt na het broeden naar de Golf van Biskaje en Het Kanaal; zeldzaam langs de Nederlandse kust.",
+"Vliegt laag met snelle vleugelslagen en scheert over de golven.",
+"Donkerbruin boven, vuil bruinwit onder met donkere oksels; donkerder dan verwante soorten."]},
+{n:"Stellers eider",l:"Polysticta stelleri",e:"Steller's Eider",d:["Eider","Koningseider","Brilzee-eend","Harlekijneend"],c:[
+"Vernoemd naar een Duitse natuuronderzoeker die met Vitus Bering naar Alaska reisde.",
+"Overwintert in groepen in het Varangerfjord in Noord-Noorwegen en langs de Baltische kust.",
+"Broedt op de toendra van Siberië en Alaska.",
+"Kleinste eider; groepen duiken vaak tegelijk.",
+"Mannetje wit met zwarte kin, roestbruine buik, groene knobbel achter op de kop en een zwarte oogvlek."]},
+{n:"Witkopeend",l:"Oxyura leucocephala",e:"White-headed Duck",d:["Rosse stekelstaart","Marmereend","Kuifeend","Witoogeend"],c:[
+"Wordt in Europa bedreigd door kruising met een uitgezette Amerikaanse verwant.",
+"Vrouwtjes leggen in verhouding tot hun lichaamsgewicht enorm grote eieren.",
+"Herstelde in Spanje van zo'n twintig vogels in 1977 tot enkele duizenden.",
+"Houdt de stijve staart vaak rechtop.",
+"Mannetje met witte kop, smalle zwarte kruin en een opgezwollen hemelsblauwe snavel."]},
+{n:"Marmereend",l:"Marmaronetta angustirostris",e:"Marbled Duck",d:["Krakeend","Zomertaling","Witkopeend","Witoogeend"],c:[
+"Werd lang bij de grondeleenden ingedeeld, maar staat genetisch dichter bij de duikeenden.",
+"Broedt in Spanje vooral in de moerassen van de Guadalquivir, met grote schommelingen per jaar.",
+"Komt verder voor in Noord-Afrika, Turkije, Irak en Iran.",
+"Een van de zeldzaamste broedeenden van Europa.",
+"Zandkleurig met crèmewitte vlekjes, een donker oogmasker en een klein, ruig kuifje."]},
+{n:"Witoogeend",l:"Aythya nyroca",e:"Ferruginous Duck",d:["Kuifeend","Tafeleend","Krooneend","Marmereend"],c:[
+"Kruisingen tussen Tafeleend en Kuifeend zijn de bekendste determinatieval bij deze soort.",
+"Broedt in rietrijke moerassen en visvijvers van Oost-Europa.",
+"Zeldzame gast in Nederland, vaak tussen groepen andere duikeenden.",
+"Witte onderstaartdekveren vallen op, ook van achteren.",
+"Diep kastanjebruin, en het mannetje heeft een wit oog."]},
+{n:"Roodhalsgans",l:"Branta ruficollis",e:"Red-breasted Goose",d:["Rotgans","Brandgans","Dwerggans","Grote Canadese gans"],c:[
+"Broedt vaak vlak bij nesten van Slechtvalk of Ruigpootbuizerd, die vossen op afstand houden.",
+"Broedt vooral op het Taimyr-schiereiland.",
+"Overwintert grotendeels aan de Bulgaarse en Roemeense Zwarte Zeekust.",
+"In Nederland zelden, en dan meestal tussen groepen Brandganzen of Rotganzen.",
+"Klein en zwart-wit, met een roestrode borst en wangvlek omzoomd door wit."]},
+{n:"Dwerggans",l:"Anser erythropus",e:"Lesser White-fronted Goose",d:["Kolgans","Rietgans","Kleine rietgans","Grauwe gans"],c:[
+"In Zweden werd een kleine populatie opgebouwd met vogels die achter Brandganzen naar Nederland leerden trekken.",
+"Overwintert in kleine aantallen in Nederland, vooral in het Oudeland van Strijen.",
+"Broedt in de bergtoendra van Noord-Scandinavië en Rusland.",
+"Foerageert snel en levendig, met korte hals en kleine kop.",
+"Kleine gans met een felgele oogring en een witte bles die tot op de kruin loopt."]},
+{n:"Heremietibis",l:"Geronticus eremita",e:"Northern Bald Ibis",a:["Waldrapp"],d:["Zwarte ibis","Lepelaar","Heilige ibis","Zwarte ooievaar"],c:[
+"Werd in 1555 beschreven door Conrad Gessner en verdween kort daarna uit Midden-Europa.",
+"Jonge vogels leren de trekroute naar Toscane door achter een ultralicht vliegtuigje aan te vliegen.",
+"Een wilde populatie leeft nog in Marokko; daarnaast zijn er herintroducties in Oostenrijk, Beieren en Spanje.",
+"Broedt in kolonies op rotsrichels en kasteelmuren.",
+"Zwart met groene en paarse glans, een kale rode kop, gebogen rode snavel en een rafelig kuifje."]},
+{n:"Ralreiger",l:"Ardeola ralloides",e:"Squacco Heron",d:["Koereiger","Kwak","Woudaap","Kleine zilverreiger"],c:[
+"Broedt in gemengde reigerkolonies, vaak samen met Kwakken en Kleine zilverreigers.",
+"Staat roerloos tussen de waterplanten en is in rust zo goed als onzichtbaar.",
+"Broedt in Zuid- en Oost-Europa, overwintert in Afrika.",
+"Vliegt hij op, dan lijkt hij ineens bijna helemaal wit.",
+"Kleine okerbruine reiger met lange gestreepte nekveren; snavel in de broedtijd blauw met zwarte punt."]},
+{n:"Purperkoet",l:"Porphyrio porphyrio",e:"Western Swamphen",d:["Meerkoet","Kamkoet","Waterhoen","Porseleinhoen"],c:[
+"Houdt voedsel vast in een poot en brengt het zo naar de snavel.",
+"Was in Spanje bijna uitgeroeid, maar heeft zich hersteld en broedt nu ook in Frankrijk.",
+"Leeft in rietvelden en moerassen van Iberië, Sardinië en Noord-Afrika.",
+"Roep: harde, toeterende en kakelende geluiden.",
+"Groot en glanzend paarsblauw, met een enorme rode snavel en voorhoofdsschild en rode poten."]},
+{n:"Kamkoet",l:"Fulica cristata",e:"Red-knobbed Coot",d:["Meerkoet","Purperkoet","Waterhoen","Amerikaanse meerkoet"],c:[
+"Wordt in Andalusië uitgezet en daar gevolgd met gekleurde halsringen.",
+"In de broedtijd groeien twee rode knobbels boven op het voorhoofdsschild.",
+"Komt in Europa alleen in Zuid-Spanje voor; verder in Marokko en Oost- en Zuidelijk Afrika.",
+"In vlucht ontbreekt de witte achterrand aan de vleugel die zijn verwant wel heeft.",
+"Lijkt sprekend op een Meerkoet, maar het witte schild sluit rond aan op de veren, zonder zwarte punt erin."]},
+{n:"Kleinst waterhoen",l:"Zapornia pusilla",e:"Baillon's Crake",a:["Porzana pusilla"],d:["Klein waterhoen","Porseleinhoen","Waterral","Kwartelkoning"],c:[
+"Zang: een droog, kikkerachtig ratelen dat sterk lijkt op het kwaken van een groene kikker.",
+"Laat zich bijna nooit zien; de meeste waarnemingen komen van nachtelijk luisteren.",
+"Broedt verspreid van Spanje tot Japan en in Afrika; in Nederland sporadisch na natte voorjaren.",
+"Kleinste ral van Europa, nauwelijks groter dan een leeuwerik.",
+"Warm bruin boven met witte vlekjes, blauwgrijs onder, flanken scherp zwart-wit gebandeerd, groene snavel zonder rood."]},
+{n:"Hazelhoen",l:"Tetrastes bonasia",e:"Hazel Grouse",a:["Bonasa bonasia"],d:["Korhoen","Auerhoen","Alpensneeuwhoen","Patrijs"],c:[
+"Anders dan zijn verwanten leeft hij monogaam, in paren die het jaar rond een klein territorium bezetten.",
+"Zang: een zeer hoog, fijn gefloten 'tsie-tsie-tsietiri'; jagers lokken hem met een fluitje.",
+"Leeft in dichte gemengde bossen met els en berk, van de Ardennen en Alpen tot Siberië.",
+"Klein boshoen, nauwelijks groter dan een patrijs.",
+"Grijsbruin gemarmerd, met een klein kuifje en een zwarte staartband; het mannetje heeft een zwarte keel met witte rand."]},
+{n:"Steenhoen",l:"Alectoris graeca",e:"Rock Partridge",d:["Rode patrijs","Barbarijse patrijs","Aziatische steenpatrijs","Patrijs"],c:[
+"Kruist in de Zee-Alpen soms met zijn westelijke verwant.",
+"Leeft op zonnige, rotsige berghellingen tot boven de boomgrens.",
+"Komt voor in de Alpen, de Apennijnen, op Sicilië en op de Balkan.",
+"Roep: een schel, ritmisch gekakel, vooral vroeg in de ochtend.",
+"Witte keel omzoomd door een scherpe zwarte band zonder zwarte spikkels eronder, en gebande flanken."]},
+{n:"Bosgors",l:"Emberiza rustica",e:"Rustic Bunting",d:["Dwerggors","Rietgors","Wilgengors","Ortolaan"],c:[
+"Was in Scandinavië algemeen, maar is sinds 1980 met meer dan driekwart afgenomen.",
+"Broedt in natte taiga met moerassen en sparren.",
+"Overwintert in China, Korea en Japan.",
+"Zet bij opwinding een klein kuifje op.",
+"Roestbruine borstband en flanken op een witte buik; mannetje met een zwart-witte kop."]},
+{n:"Dwerggors",l:"Emberiza pusilla",e:"Little Bunting",d:["Bosgors","Rietgors","Wilgengors","Geelbrauwgors"],c:[
+"Najaarsdwaalgast uit Siberië, vaak samen met boszangers aan de kust gevonden.",
+"Roep: een scherp, kort 'tik', bijna als van een Roodborst.",
+"Broedt in de taiga van Noord-Finland tot Oost-Siberië.",
+"Kleinste gors van Europa.",
+"Kastanjebruine wangen en kruinstreep met zwarte rand, en een smalle lichte oogring."]},
+{n:"Ortolaan",l:"Emberiza hortulana",e:"Ortolan Bunting",d:["Grijze ortolaan","Geelgors","Cirlgors","Grauwe gors"],c:[
+"Werd in Frankrijk vetgemest en onder een servet over het hoofd gegeten; sinds 1999 verboden.",
+"In Nederland als broedvogel verdwenen; de laatste paren zaten op de zandgronden in het oosten.",
+"Broedt in warme akkerlandschappen en op berghellingen; overwintert in de Sahel.",
+"Zang: een eenvoudige reeks van enkele heldere tonen, gevolgd door een paar lagere.",
+"Olijfgrijze kop, gele keel en snorstreep, witte oogring en roze snavel."]},
+{n:"Kalanderleeuwerik",l:"Melanocorypha calandra",e:"Calandra Lark",d:["Kortteenleeuwerik","Veldleeuwerik","Bergkalanderleeuwerik","Zwarte leeuwerik"],c:[
+"Imiteert in zijn zang veel andere vogels.",
+"In vlucht valt de donkere ondervleugel met witte achterrand op.",
+"Leeft in steppes en graanvelden rond de Middellandse Zee en in Centraal-Azië.",
+"Grote, zware leeuwerik met een dikke snavel.",
+"Grote zwarte vlek aan beide zijden van de hals."]},
+{n:"Duponts leeuwerik",l:"Chersophilus duponti",e:"Dupont's Lark",d:["Kuifleeuwerik","Theklaleeuwerik","Boomleeuwerik","Kortteenleeuwerik"],c:[
+"Zingt vooral 's nachts en vlak voor zonsopkomst, vaak hoog in de lucht.",
+"Loopt liever weg dan dat hij vliegt; berucht moeilijk te zien.",
+"In Europa alleen op de hoogvlakten van Spanje, en sterk afnemend.",
+"Vernoemd naar een Franse natuurhistoricus en handelaar.",
+"Slanke leeuwerik met een lange, iets gebogen snavel en een rechte houding."]},
+{n:"Theklaleeuwerik",l:"Galerida theklae",e:"Thekla's Lark",d:["Kuifleeuwerik","Duponts leeuwerik","Boomleeuwerik","Kortteenleeuwerik"],c:[
+"Vernoemd naar de zus van de Duitse vogelkundige Alfred Brehm.",
+"In het veld nauwelijks te onderscheiden van zijn naaste verwant; kenners kijken naar ondervleugel en borststrepen.",
+"Leeft in Iberië, Zuid-Frankrijk en Noord-Afrika op rotsige, begroeide hellingen.",
+"Zit graag op struiken, wat zijn verwant zelden doet.",
+"Gekuifd, met een kortere snavel, grijzige ondervleugel en scherpere borststrepen dan zijn bekende verwant."]},
+{n:"Blauwe rotslijster",l:"Monticola solitarius",e:"Blue Rock Thrush",d:["Rode rotslijster","Beflijster","Zwarte tapuit","Merel"],c:[
+"Nationale vogel van Malta.",
+"Zit graag op kerktorens, vuurtorens en ruïnes.",
+"Leeft het hele jaar op rotsige kusten en in bergen rond de Middellandse Zee.",
+"Zang: helder en melancholiek, lijsterachtig.",
+"Mannetje geheel donker leiblauw; vrouwtje bruin geschubd."]},
+{n:"Zwarte tapuit",l:"Oenanthe leucura",e:"Black Wheatear",d:["Bonte tapuit","Rouwtapuit","Zwarte roodstaart","Blauwe rotslijster"],c:[
+"Legt voor de nestholte een 'drempel' van soms honderden steentjes aan.",
+"Leeft in droge, rotsige ravijnen in Spanje en Noord-Afrika.",
+"Standvogel; een van de weinige tapuiten die niet wegtrekt.",
+"De staart is wit met een zwarte omgekeerde T.",
+"Geheel zwart behalve een witte stuit en staart."]},
+{n:"Rouwmees",l:"Poecile lugubris",e:"Sombre Tit",d:["Matkop","Glanskop","Bruinkopmees","Koolmees"],c:[
+"Grote, plompe mees die vaak schuw en weinig opvallend is.",
+"Komt voor van Slovenië via de Balkan en Griekenland tot Turkije en Iran.",
+"Leeft op droge hellingen met eiken, in boomgaarden en rotsig struweel.",
+"Roep: een rauw, raspend 'tsjrrr', zoals van een matkop.",
+"Grote donkerbruine kap en grote zwarte bef, met witte wangen."]},
+{n:"Bruinkopmees",l:"Poecile cinctus",e:"Siberian Tit",a:["Grey-headed Chickadee"],d:["Matkop","Rouwmees","Glanskop","Kuifmees"],c:[
+"Overleeft winters van min veertig graden door 's nachts zijn lichaamstemperatuur te verlagen.",
+"Hamstert in zomer en herfst duizenden insecten en zaden achter schors.",
+"Leeft in oude naaldbossen van Lapland tot Siberië en Alaska.",
+"Gaat sterk achteruit door kaalkap in Finland.",
+"Bruine kap, zwarte bef, witte wangen en roestbruine flanken."]},
+{n:"Azuurmees",l:"Cyanistes cyanus",e:"Azure Tit",d:["Pimpelmees","Kuifmees","Staartmees","Buidelmees"],c:[
+"Kruist soms met zijn bekende verwant; die hybriden werden vroeger als aparte soort beschreven.",
+"Breidde zich in de twintigste eeuw westwaarts uit, maar trok zich later weer terug.",
+"Leeft in wilgen- en berkenbos langs rivieren, van Wit-Rusland tot Centraal-Azië.",
+"Heeft een langere staart dan zijn bekende verwant.",
+"Wit en blauw: witte kop met donkerblauwe oogstreep, veel wit in vleugels en staart."]},
+{n:"Rotsklever",l:"Sitta neumayer",e:"Western Rock Nuthatch",d:["Boomklever","Muurkruiper","Corsicaanse boomklever","Krüpers boomklever"],c:[
+"Bouwt een trechtervormig nest van modder tegen een rotswand, met een ingangspijp.",
+"Zingt luid, met snelle schallende trillers die tegen de rotsen weerkaatsen.",
+"Leeft op de Balkan en in Turkije op kale kalkrotsen.",
+"Klimt kop-omlaag over rotsen zoals zijn verwanten dat over boomstammen doen.",
+"Blauwgrijs boven, wit en lichtroze onder, met een lange zwarte oogstreep."]},
+{n:"Corsicaanse boomklever",l:"Sitta whiteheadi",e:"Corsican Nuthatch",d:["Krüpers boomklever","Boomklever","Algerijnse boomklever","Rotsklever"],c:[
+"Endemisch: komt op één eiland ter wereld voor.",
+"Leeft in oude bossen van een ondersoort van de zwarte den.",
+"Is afhankelijk van dode bomen om nestholen in uit te hakken.",
+"Werd pas in 1883 ontdekt door een Brits verzamelaar.",
+"Klein en grijsblauw boven; het mannetje heeft een zwarte kruin en een witte wenkbrauwstreep."]},
+{n:"Kleine klapekster",l:"Lanius minor",e:"Lesser Grey Shrike",d:["Klapekster","Iberische klapekster","Grauwe klauwier","Roodkopklauwier"],c:[
+"Bidt vaak als een torenvalk boven akkers.",
+"Trekt in een lus: in het voorjaar via Oost-Afrika en Arabië terug, in het najaar westelijker naar Zuidelijk Afrika.",
+"In West-Europa sterk afgenomen; bolwerken liggen in Roemenië, Bulgarije en Oekraïne.",
+"Zit vaak op elektriciteitsdraden langs wegen.",
+"Grijs met een zwart masker dat over het voorhoofd doorloopt, en een roze waas op de borst."]},
+{n:"Maskerklauwier",l:"Lanius nubicus",e:"Masked Shrike",d:["Roodkopklauwier","Grauwe klauwier","Kleine klapekster","Bruine klauwier"],c:[
+"Jaagt vaak vanuit de schaduw van een boomkruin in plaats van vanaf een open uitkijkpost.",
+"Kleinste en slankste klauwier van Europa.",
+"Broedt in Griekenland, Bulgarije en Turkije; overwintert in Noordoost-Afrika.",
+"Lange staart en een wit vleugelveld.",
+"Zwart-wit, met een wit voorhoofd en oranje flanken."]},
+{n:"Scharrelaar",l:"Coracias garrulus",e:"European Roller",d:["Bijeneter","IJsvogel","Hop","Vlaamse gaai"],c:[
+"Jongen braken een oranje, stinkende vloeistof uit als ze worden bedreigd.",
+"Tuimelt in de baltsvlucht om zijn as, wat hem zijn Engelse naam opleverde.",
+"Broedt in holtes in oude bomen, oevers en gebouwen van Spanje tot Centraal-Azië; overwintert in Afrika.",
+"Roep: een hard, rauw, kraaiachtig 'rak-rak'.",
+"Turkooisblauw met een kaneelbruine rug."]},
+{n:"Kuifkoekoek",l:"Clamator glandarius",e:"Great Spotted Cuckoo",d:["Koekoek","Ekster","Klapekster","Scharrelaar"],c:[
+"Legt zijn eieren vooral in nesten van eksters en kraaien.",
+"De jongen werken de gastheerjongen niet uit het nest, maar groeien met hen op.",
+"Broedt in Spanje, Portugal en Zuid-Frankrijk; overwintert in Afrika.",
+"Een van de eerste trekvogels die terugkeert: soms al in februari.",
+"Grijze kuif, lange staart, crèmekleurige keel en witte vlekken op een grijsbruine rug."]},
+{n:"Moorse nachtzwaluw",l:"Caprimulgus ruficollis",e:"Red-necked Nightjar",d:["Nachtzwaluw","Egyptische nachtzwaluw","Gierzwaluw","Dwergooruil"],c:[
+"Zang: een ritmisch, hol 'koetok-koetok-koetok', alsof iemand met een houten hamer slaat.",
+"Zit 's nachts graag op zandwegen en wordt daar in het licht van koplampen gezien.",
+"Broedt in Spanje, Portugal en Noord-Afrika; overwintert in West-Afrika.",
+"Groter en langer gestaart dan zijn noordelijke verwant.",
+"Schorskleurig, met een roestbruine halsband en een grote witte keelvlek."]},
+{n:"Kaffergierzwaluw",l:"Apus caffer",e:"White-rumped Swift",d:["Huisgierzwaluw","Vale gierzwaluw","Alpengierzwaluw","Gierzwaluw"],c:[
+"Neemt nesten van de Roodstuitzwaluw over en bekleedt ze met veren.",
+"Werd pas in de jaren zestig voor het eerst broedend in Europa gevonden.",
+"Komt in Europa alleen in het zuiden van Spanje en Portugal voor; verder in Afrika.",
+"Arriveert laat in Spanje, vaak pas in mei.",
+"Zwart met een smalle witte stuit, een witte keel en een diep gevorkte staart."]},
+{n:"Rotszwaluw",l:"Ptyonoprogne rupestris",e:"Eurasian Crag Martin",d:["Oeverzwaluw","Roodstuitzwaluw","Huiszwaluw","Vale gierzwaluw"],c:[
+"Een van de weinige zwaluwen die in Europa kan overwinteren.",
+"Bouwt een open nest van modder onder rotsoverhangen, bruggen en tunnels.",
+"Leeft in bergen en op rotskusten van Zuid-Europa tot Centraal-Azië.",
+"Als hij de staart spreidt, worden witte vlekjes zichtbaar.",
+"Effen grijsbruin, met donkere ondervleugeldekveren en een licht gestippelde keel."]},
+{n:"Kuifaalscholver",l:"Gulosus aristotelis",e:"European Shag",a:["Phalacrocorax aristotelis"],d:["Aalscholver","Dwergaalscholver","Jan-van-gent","Zwarte zee-eend"],c:[
+"Duikt tientallen meters diep naar bodemvissen zoals zandspiering.",
+"Foerageert vrijwel alleen op zee, zelden op zoet water.",
+"Broedt op kliffen langs de Atlantische kust van Noorwegen tot Portugal en in de Middellandse Zee.",
+"Slanker dan zijn bekende verwant, met een dunnere snavel en steilere voorhoofd.",
+"Zwart met groene glans, gele mondhoek en in het voorjaar een omhoogstaand kuifje."]},
+{n:"Kroeskoppelikaan",l:"Pelecanus crispus",e:"Dalmatian Pelican",d:["Roze pelikaan","Jan-van-gent","Grote zilverreiger","Knobbelzwaan"],c:[
+"De grootste kolonie ter wereld ligt aan het Prespameer, op de grens van Griekenland, Albanië en Noord-Macedonië.",
+"Een van de zwaarste vliegende vogels ter wereld.",
+"Broedt in moerassen van de Balkan tot Mongolië.",
+"In de broedtijd is de keelzak fel oranjerood.",
+"Zilvergrijs-wit met krullende nek- en kopveren en grijze poten."]},
+{n:"Zwarte zeekoet",l:"Cepphus grylle",e:"Black Guillemot",d:["Zeekoet","Alk","Kleine alk","Papegaaiduiker"],c:[
+"Legt twee eieren, terwijl zijn verwanten er maar één leggen.",
+"Duikt vooral naar botervissen en andere bodemvisjes tussen de rotsen.",
+"Broedt langs rotskusten van Scandinavië, IJsland, Schotland, Ierland en de Oostzee.",
+"Rode poten en een felrode mondbinnenkant.",
+"In zomerkleed geheel zwart met een grote witte vleugelvlek."]},
+{n:"Kleine alk",l:"Alle alle",e:"Little Auk",a:["Dovekie"],d:["Papegaaiduiker","Zwarte zeekoet","Alk","Zeekoet"],c:[
+"Broedt met miljoenen in rotsspleten op Spitsbergen en Groenland.",
+"Verzamelt roeipootkreeftjes in een keelzak om de jongen te voeren.",
+"Wordt na noordwesterstormen soms in aantal langs de Nederlandse kust gezien, of zelfs landinwaarts.",
+"Vliegt met snelle, zoemende vleugelslag laag over zee.",
+"Spreeuwformaat, zwart-wit, met een zeer korte dikke snavel."]},
+{n:"Roze spreeuw",l:"Pastor roseus",e:"Rosy Starling",d:["Spreeuw","Zwarte spreeuw","Pestvogel","Beflijster"],c:[
+"Volgt zwermen sprinkhanen en broedt in grote kolonies waar die voorkomen.",
+"Kolonies verschijnen ieder jaar op andere plaatsen.",
+"Broedt in de steppes van Oost-Europa tot Centraal-Azië, overwintert in India.",
+"Bij invasies komen vogels tot in West-Europa; jonge vogels zijn lastig te onderscheiden van een gewone verwant.",
+"Roze rug en buik, zwarte kop met kuif, zwarte vleugels."]},
+{n:"Buidelmees",l:"Remiz pendulus",e:"Eurasian Penduline Tit",d:["Baardman","Staartmees","Grauwe klauwier","Pimpelmees"],c:[
+"Beide ouders kunnen het nest in de steek laten; soms blijft een legsel helemaal onverzorgd achter.",
+"Het mannetje bouwt een hangend nest van wilgen- en lisdoddepluis, met een ingangsbuisje.",
+"Broedt in moerassige wilgenstruwelen; in Nederland zeer zeldzaam geworden.",
+"Roep: een hoog, ijl en uitgerekt 'tsieeuw'.",
+"Grijze kop met een zwart masker en een kastanjebruine rug."]},
+{n:"Citroensijs",l:"Carduelis citrinella",e:"Citril Finch",d:["Sijs","Corsicaanse citroensijs","Europese kanarie","Groenling"],c:[
+"Werd lang bij de sijzen of kanaries ingedeeld; genetisch staat hij dicht bij de putter.",
+"Leeft vlak onder de boomgrens, in bergnaaldbossen en -weiden.",
+"Komt voor in de Alpen, de Pyreneeën, het Zwarte Woud en Spaanse gebergten.",
+"Een nauwe verwant leeft op Corsica en Sardinië en heeft een bruinere rug.",
+"Groengeel met grijze nek en achterhoofd, en zwarte vleugels met gele strepen."]},
+{n:"Woestijnvink",l:"Bucanetes githagineus",e:"Trumpeter Finch",d:["Kneu","Roodmus","Europese kanarie","Barmsijs"],c:[
+"Zang: een nasaal, zoemend getoeter, als een kindertrompetje.",
+"Moet dagelijks drinken en is daarom vaak bij waterplaatsen te zien.",
+"Komt in Europa voor in de droogste delen van Zuidoost-Spanje en op de Canarische Eilanden.",
+"Kleine, dikkoppige vink van kale rotshellingen.",
+"Zandgrijs met een roze waas, en bij het mannetje een dikke koraalrode snavel."]},
+{n:"Steppekiekendief",l:"Circus macrourus",e:"Pallid Harrier",d:["Grauwe kiekendief","Blauwe kiekendief","Bruine kiekendief","Grijze wouw"],c:[
+"Wordt de laatste jaren veel vaker in West-Europa gezien, ook in Nederland.",
+"Jonge vogels hebben een opvallende lichte 'boa' rond de nek.",
+"Broedt in de steppen van Rusland en Kazachstan; overwintert in de Sahel en India.",
+"Vliegt licht en buigzaam laag over open land.",
+"Mannetje bleekgrijs met een smalle zwarte wig in de vleugelpunt."]},
+{n:"Havikarend",l:"Aquila fasciata",e:"Bonelli's Eagle",a:["Hieraaetus fasciatus"],d:["Dwergarend","Slangenarend","Steenarend","Wespendief"],c:[
+"Paren jagen vaak samen, waarbij de een de prooi opjaagt.",
+"Pakt patrijzen, konijnen en duiven in een snelle duikvlucht.",
+"Leeft het hele jaar in de bergen van Spanje, Zuid-Frankrijk en Griekenland.",
+"In het Engels vernoemd naar een Italiaanse ornitholoog.",
+"Wit onder met een brede donkere band over de ondervleugel en een witte vlek op de rug."]},
+{n:"Spaanse keizerarend",l:"Aquila adalberti",e:"Spanish Imperial Eagle",d:["Keizerarend","Steenarend","Havikarend","Bastaardarend"],c:[
+"Werd bedreigd door elektrocutie op stroommasten en door gif; neemt nu weer toe.",
+"Leeft vooral van konijnen, en had het moeilijk door virusziekten bij die prooi.",
+"Endemisch op het Iberisch schiereiland.",
+"Juvenielen zijn rossig-beige zonder donkere vlekken.",
+"Donkerbruine arend met een witte voorrand van de vleugel en witte schoudervlekken."]},
+{n:"Grijze wouw",l:"Elanus caeruleus",e:"Black-winged Kite",d:["Rode wouw","Zwarte wouw","Grauwe kiekendief","Steppekiekendief"],c:[
+"Breidt zich vanuit Spanje uit naar Frankrijk en is ook al een paar keer in Nederland gezien.",
+"Bidt als een torenvalk en jaagt vooral op muizen.",
+"Leeft in Spanje en Portugal in open eikenweiden.",
+"Rode ogen.",
+"Klein en lichtgrijs-wit met zwarte schoudervlekken en, van onderen, donkere vleugelpunten."]},
+{n:"Rosse waaierstaart",l:"Cercotrichas galactotes",e:"Rufous-tailed Scrub Robin",d:["Nachtegaal","Gekraagde roodstaart","Roodborsttapuit","Noordse nachtegaal"],c:[
+"Spreidt en heft keer op keer de staart, die zwart-witte toppen heeft.",
+"Een van de laatste trekvogels die in Spanje arriveert.",
+"Leeft in droge struwelen, wijngaarden en olijfgaarden van Zuid-Spanje, Griekenland en Noord-Afrika.",
+"Zingt vanaf een hoge post en in zangvlucht.",
+"Bruin met een lichte wenkbrauwstreep en een lange roestrode staart."]},
+{n:"Blauwstaart",l:"Tarsiger cyanurus",e:"Red-flanked Bluetail",d:["Roodborst","Gekraagde roodstaart","Zwarte roodstaart","Blauwborst"],c:[
+"Breidde zich vanuit Siberië westwaarts uit en broedt nu in kleine aantallen in Finland.",
+"Najaarsdwaalgast in West-Europa; een Nederlandse waarneming trekt honderden vogelaars.",
+"Broedt in donkere, mosrijke sparrenbossen.",
+"Vrouwtjes en jonge mannetjes zijn grijsbruin, maar hebben wel een blauwe staart.",
+"Oranje flanken, witte keel en blauwe staart; oude mannetjes blauw van boven."]},
+{n:"Noordse nachtegaal",l:"Luscinia luscinia",e:"Thrush Nightingale",a:["Sprosser"],d:["Nachtegaal","Roodborst","Blauwborst","Rosse waaierstaart"],c:[
+"Zang met droge, klikkende 'tsjok'-reeksen, zonder het aanzwellende 'tjoe-tjoe-tjoe' van zijn zuidelijke verwant.",
+"Kruist soms met die verwant in de overlapzone in Midden-Europa.",
+"Broedt van Zuid-Scandinavië en Polen tot West-Siberië; overwintert in Oost-Afrika.",
+"Komt in Nederland vooral als zeldzame doortrekker voor.",
+"Effen donkerbruin, met een vaag gevlekte borst en een minder rossige staart."]}
+];
+
+const $=i=>document.getElementById(i);
+const app=$('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+const lev=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const byName=n=>B.find(b=>b.n===n);
+
+const IDX=[];const seenK=new Set();
+B.forEach(b=>[b.n,b.l,b.e,...(b.a||[])].forEach(x=>{const k=norm(x);IDX.push({k,n:b.n});seenK.add(k)}));
+B.forEach(b=>b.d.forEach(x=>{const k=norm(x);if(!seenK.has(k)){seenK.add(k);IDX.push({k,n:x})}}));
+
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const N=10;
+let S;
+
+const mult=()=>(S.mode==='type'?2:1)*(S.hard?2:1);
+const maxC=()=>S.hard?3:6;
+const cur=()=>byName(S.q[S.i]);
+const ranks=[[0,"Zondagsvogelaar"],[15,"Tuinvogeltellertje"],[30,"Vogelaar met telescoop"],[50,"Twitcher"],[70,"Vogelringer"],[85,"Feije-niveau"]];
+
+function newGame(mode,hard){
+ let seen=store.get('vq-seen',[]).filter(byName);
+ let pool=B.filter(b=>!seen.includes(b.n));
+ if(pool.length<N){seen=[];pool=B}
+ const q=shuf(pool).slice(0,N).map(b=>b.n);
+ store.set('vq-seen',seen.concat(q));
+ S={mode:mode||S?.mode||'mc',hard:hard??S?.hard??false,q,i:0,score:0,log:[],phase:'play'};
+ setupQ();
+}
+function setupQ(){
+ const b=cur();
+ S.shown=1;S.wrong=[];S.msg='';S.draft='';S.pick=null;S.phase='play';
+ S.opts=shuf([b.n,...shuf(b.d).slice(0,3)]);
+}
+function finish(ok){
+ const pts=ok?(7-S.shown)*mult():0;
+ S.score+=pts;S.log.push({n:cur().n,pts,ok});S.phase='answered';
+ if(!S.hard)S.shown=Math.max(S.shown,6);
+}
+function next(){
+ if(S.i<N-1){S.i++;setupQ()}else{
+  S.phase='done';
+  const key=S.mode+(S.hard?'-h':'');const best=store.get('vq-best',{});
+  S.prevBest=best[key]||0;
+  if(S.score>(best[key]||0)){best[key]=S.score;store.set('vq-best',best)}
+ }
+ render(true);
+}
+function hint(){if(S.shown<maxC()){S.shown++;S.msg='';render()}}
+function guessTyped(txt){
+ const g=norm(txt);if(!g)return;
+ const b=cur();
+ let best=null,bd=99;
+ for(const x of IDX){const d=x.k===g?0:lev(g,x.k);if(d<bd||(d===bd&&x.n===b.n)){bd=d;best=x}}
+ const t=g.length>=10?2:g.length>=6?1:0;
+ if(best&&bd<=t&&best.n===b.n){S.msg='';finish(true);render();return}
+ const label=best&&bd<=t?best.n:txt.trim();
+ S.wrong.push(label);
+ if(S.shown<maxC()){S.shown++;S.msg=(best&&bd<=t?'Nee, het is geen '+label+'.':'Nee.')+' Je krijgt een extra aanwijzing.';S.draft=''}
+ else{S.msg='Nee, en de aanwijzingen zijn op.';finish(false)}
+ render();
+}
+function pickOpt(n){
+ if(S.phase!=='play')return;
+ S.pick=n;finish(n===cur().n);render();
+}
+
+function cluesOf(b){return [...b.c.map(esc),'Wetenschappelijke naam: <i>'+esc(b.l)+'</i>']}
+
+function render(scrollTop){
+ $('m-mc').setAttribute('aria-pressed',S.mode==='mc');
+ $('m-type').setAttribute('aria-pressed',S.mode==='type');
+ $('hard').checked=S.hard;
+ if(S.phase==='done'){renderDone();return}
+ const b=cur(),cl=cluesOf(b),mx=maxC(),m=mult();
+ const dots=S.q.map((_,k)=>{const l=S.log[k];return `<i class="${l?(l.ok?'ok':'no'):''}${k===S.i?' cur':''}"></i>`}).join('');
+ const open=S.phase==='answered'?mx:S.shown;
+ const lis=cl.slice(0,mx).map((c,k)=>k<open
+  ?`<li class="${k===S.shown-1&&S.phase==='play'&&k>0?'new':''}"><span class="pt">${(6-k)*m}<small>pt</small></span>${c}</li>`
+  :`<li class="hid"><span class="pt">${(6-k)*m}<small>pt</small></span>Aanwijzing ${k+1}, nog verborgen</li>`).join('');
+ let side='';
+ const now=(7-S.shown)*m;
+ if(S.phase==='play'){
+  side+=`<h2>Welke vogel?</h2><p class="sub">Nu goed raden levert ${now} punt${now===1?'':'en'} op.</p>`;
+  if(S.mode==='mc'){
+   side+=`<div class="opts">${S.opts.map((o,k)=>`<button class="opt" data-act="opt" data-v="${esc(o)}"><kbd>${k+1}</kbd>${esc(o)}</button>`).join('')}</div>`;
+  }else{
+   side+=`<form class="guess" id="gform"><input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Naam van de soort" aria-label="Naam van de soort" value="${esc(S.draft||'')}"><button class="btn">Raad</button></form>`;
+   side+=`<p class="msg no" aria-live="polite">${esc(S.msg||'')}</p>`;
+   if(S.wrong.length)side+=`<div class="tried">${S.wrong.map(w=>`<s>${esc(w)}</s>`).join('')}</div>`;
+  }
+  side+=`<div class="row"><button class="btn ghost" data-act="hint" ${S.shown>=mx?'disabled':''}>Extra aanwijzing</button><button class="btn ghost" data-act="give">Opgeven</button></div>`;
+ }else{
+  const l=S.log[S.log.length-1];
+  if(S.mode==='mc')side+=`<div class="opts">${S.opts.map((o,k)=>`<button class="opt ${o===b.n?'right':o===S.pick?'wrong':''}" disabled><kbd>${k+1}</kbd>${esc(o)}</button>`).join('')}</div>`;
+  else if(S.wrong.length)side+=`<div class="tried">${S.wrong.map(w=>`<s>${esc(w)}</s>`).join('')}</div>`;
+  side+=`<div class="reveal" aria-live="polite"><div class="big ${l.ok?'ok':''}">${l.ok?'+'+l.pts:'0'}</div><h3>${esc(b.n)}</h3><p class="lat">${esc(b.l)}</p><p class="sub">${esc(b.e)}</p>
+  <button class="btn" data-act="next" id="nextbtn">${S.i<N-1?'Volgende vogel':'Bekijk de uitslag'}</button></div>`;
+ }
+ app.innerHTML=`<div class="stat"><span>Vogel <b>${S.i+1}</b> van ${N}</span><span>Score <b>${S.score}</b></span><div class="dots" aria-hidden="true">${dots}</div></div>
+ <div class="game"><ol class="clues" aria-label="Aanwijzingen">${lis}</ol><aside class="side">${side}</aside></div>`;
+ const g=$('guess');if(g&&scrollTop!=='noFocus'&&S.mode==='type')g.focus({preventScroll:true});
+ if(S.phase==='answered')$('nextbtn')?.focus({preventScroll:true});
+}
+function renderDone(){
+ const max=N*6*mult(),pct=Math.round(S.score/max*100);
+ const r=ranks.filter(x=>pct>=x[0]).pop()[1];
+ const rec=S.score>S.prevBest&&S.score>0;
+ app.innerHTML=`<div class="res"><h2>${esc(r)}</h2>
+ <div class="score">${S.score}</div><p class="sub">van de ${max} punten (${pct}%)${rec?', een nieuw record voor deze spelvorm':S.prevBest?', record voor deze spelvorm: '+S.prevBest:''}.</p>
+ <ul>${S.log.map(l=>{const b=byName(l.n);return `<li><span>${esc(b.n)}<i>${esc(b.l)} · ${esc(b.e)}</i></span><b class="${l.pts?'':'z'}">${l.pts}</b></li>`}).join('')}</ul>
+ <button class="btn" data-act="new">Nog een ronde</button></div>`;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act]');if(!t)return;
+ const a=t.dataset.act;
+ if(a==='mode'){newGame(t.dataset.v,S.hard);render()}
+ else if(a==='hard'){newGame(S.mode,t.checked);render()}
+ else if(a==='new'){newGame(S.mode,S.hard);render();app.scrollIntoView({block:'start'})}
+ else if(a==='opt')pickOpt(t.dataset.v);
+ else if(a==='hint')hint();
+ else if(a==='give'){S.msg='';finish(false);render()}
+ else if(a==='next')next();
+});
+document.addEventListener('submit',e=>{if(e.target.id==='gform'){e.preventDefault();guessTyped($('guess').value)}});
+document.addEventListener('input',e=>{if(e.target.id==='guess')S.draft=e.target.value});
+document.addEventListener('keydown',e=>{
+ if(!S||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(S.phase==='play'&&S.mode==='mc'&&/^[1-4]$/.test(e.key))pickOpt(S.opts[+e.key-1]);
+});
+
+function start(d){
+ if(d&&Array.isArray(d.q)&&d.q.every(byName))S=d;
+ else newGame('mc',false);
+ render('noFocus');
+}
+window.claude?.hot?.snapshot?.(()=>S);
+const h=window.claude?.hot;
+if(h?.ready)h.ready(start);else start(h?.data??{});
+}
+</script>
+</body>
+</html>
