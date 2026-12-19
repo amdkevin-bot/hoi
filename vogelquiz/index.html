@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vogelquiz voor kenners</title>
-<meta name="claude:search" content="Een moeilijke determinatiequiz over Europese vogels. Je krijgt per vogel steeds makkelijkere aanwijzingen en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Gestileerd als een veldgids met een getekende muurkruiper op een rotswand. Lijkt op een raadspel of vogelquiz voor gevorderde vogelaars.">
+<meta name="claude:search" content="Een moeilijke determinatiequiz over Europese vogels. Je krijgt per vogel een ingezoomde, wazige foto die steeds scherper wordt en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Gestileerd als een veldgids met een getekende muurkruiper op een rotswand. Lijkt op een raadspel of vogelquiz voor gevorderde vogelaars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -76,6 +76,11 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 .res li i{color:var(--soft);display:block;font-size:14px}
 .res li b{font-size:20px;font-family:Fraunces,Georgia,serif;align-self:center}
 .res li b.z{color:var(--red)}
+.photo{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:14px;background:var(--rock);margin-bottom:6px}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo.full img{object-fit:contain}
+.credit{font-size:13px;color:var(--soft);margin:0 0 12px}
+.res li.th{grid-template-columns:72px minmax(0,1fr) auto;align-items:center}.res li img{width:72px;height:52px;object-fit:cover;border-radius:8px;display:block}
 .rules{color:var(--soft);font-size:15px;margin-top:28px;max-width:70ch}
 @media(max-width:820px){header .wrap{grid-template-columns:minmax(0,1fr)}svg.art{max-height:220px}.game{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
 @media(prefers-reduced-motion:no-preference){.clues li.new{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(-6px);opacity:0}}}
@@ -92,6 +97,7 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
      <button id="m-mc" data-act="mode" data-v="mc">Meerkeuze</button>
      <button id="m-type" data-act="mode" data-v="type">Zelf typen ×2</button>
     </div>
+    <label class="tog"><input type="checkbox" id="foto" data-act="foto" checked> Met foto</label>
     <label class="tog"><input type="checkbox" id="hard" data-act="hard"> Onmogelijk ×2</label>
     <button class="btn" data-act="new">Nieuw spel</button>
    </div>
@@ -144,7 +150,7 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 <main class="band">
  <div class="wrap" id="app"></div>
  <div class="wrap">
-  <p class="rules" id="rules">Punten per vogel: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, kleine tikfouten ook.</p>
+  <p class="rules" id="rules">Punten per vogel: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, kleine tikfouten ook. De foto begint sterk ingezoomd en wazig en wordt bij elke aanwijzing scherper; zet hem uit voor de pure tekstversie. Foto's: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker onder elke foto.</p>
  </div>
 </main>
 
@@ -715,7 +721,7 @@ const B=[
 "Broedt in de steppes van Oost-Europa tot Centraal-Azië, overwintert in India.",
 "Bij invasies komen vogels tot in West-Europa; jonge vogels zijn lastig te onderscheiden van een gewone verwant.",
 "Roze rug en buik, zwarte kop met kuif, zwarte vleugels."]},
-{n:"Buidelmees",l:"Remiz pendulus",e:"Eurasian Penduline Tit",d:["Baardman","Staartmees","Grauwe klauwier","Pimpelmees"],c:[
+{n:"Buidelmees",l:"Remiz pendulinus",e:"Eurasian Penduline Tit",d:["Baardman","Staartmees","Grauwe klauwier","Pimpelmees"],c:[
 "Beide ouders kunnen het nest in de steek laten; soms blijft een legsel helemaal onverzorgd achter.",
 "Het mannetje bouwt een hangend nest van wilgen- en lisdoddepluis, met een ingangsbuisje.",
 "Broedt in moerassige wilgenstruwelen; in Nederland zeer zeldzaam geworden.",
@@ -777,6 +783,110 @@ const B=[
 "Effen donkerbruin, met een vaag gevlekte borst en een minder rossige staart."]}
 ];
 
+const PH={"Muurkruiper":["img/muurkruiper.jpg","(c) Carlo, some rights reserved (CC BY-NC)"],
+"Taigaboszanger":["img/taigaboszanger.jpg","(c) Kim, Hyun-tae, some rights reserved (CC BY)"],
+"Pallas' boszanger":["img/pallas-boszanger.jpg","(c) Vyacheslav Luzanov, some rights reserved (CC BY-NC)"],
+"Noordse boszanger":["img/noordse-boszanger.jpg","(c) Filipp Suvorov, some rights reserved (CC BY-NC)"],
+"Graszanger":["img/graszanger.jpg","(c) Karim Haddad, some rights reserved (CC BY)"],
+"Waterrietzanger":["img/waterrietzanger.jpg","(c) ulysse_lafond, some rights reserved (CC BY-NC)"],
+"Struikrietzanger":["img/struikrietzanger.jpg","(c) Olavi60, some rights reserved (CC BY-NC)"],
+"Krekelzanger":["img/krekelzanger.jpg","(c) Pavel Shukov, some rights reserved (CC BY-NC)"],
+"Provençaalse grasmus":["img/provencaalse-grasmus.jpg","(c) naturpel, some rights reserved (CC BY-NC)"],
+"Withalsvliegenvanger":["img/withalsvliegenvanger.jpg","(c) ruzovdmitry, some rights reserved (CC BY-NC)"],
+"Kleine vliegenvanger":["img/kleine-vliegenvanger.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Roodkeelpieper":["img/roodkeelpieper.jpg","(c) Greg Lasley, some rights reserved (CC BY-NC)"],
+"Citroenkwikstaart":["img/citroenkwikstaart.jpg","(c) egorbirder, some rights reserved (CC BY)"],
+"Grote pieper":["img/grote-pieper.jpg","(c) Kim, Hyun-tae, some rights reserved (CC BY)"],
+"Rotsmus":["img/rotsmus.jpg","(c) Ani Sarkisyan, some rights reserved (CC BY)"],
+"Sneeuwvink":["img/sneeuwvink.jpg","(c) Dragonfyre, some rights reserved (CC BY-NC)"],
+"Alpenheggenmus":["img/alpenheggenmus.jpg","(c) Attila Steiner, some rights reserved (CC BY-NC)"],
+"Haakbek":["img/haakbek.jpg","(c) Vasily Kalinichenko, some rights reserved (CC BY-NC)"],
+"Witbandkruisbek":["img/witbandkruisbek.jpg","(c) edporopat, some rights reserved (CC BY-NC)"],
+"Roodmus":["img/roodmus.jpg","(c) Геннадий Колотин, some rights reserved (CC BY-NC)"],
+"Taigagaai":["img/taigagaai.jpg","(c) Ron Knight, some rights reserved (CC BY)"],
+"Notenkraker":["img/notenkraker.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Alpenkraai":["img/alpenkraai.jpg","(c) Pavel Shukov, some rights reserved (CC BY-NC)"],
+"Witrugspecht":["img/witrugspecht.jpg","(c) Leonid, some rights reserved (CC BY-NC)"],
+"Drieteenspecht":["img/drieteenspecht.jpg","(c) Leonid, some rights reserved (CC BY-NC)"],
+"Grijskopspecht":["img/grijskopspecht.jpg","(c) Erik Eckstein, some rights reserved (CC BY-NC)"],
+"Middelste bonte specht":["img/middelste-bonte-specht.jpg","(c) Андрей Деев, some rights reserved (CC BY-NC)"],
+"Ruigpootuil":["img/ruigpootuil.jpg","(c) Геннадий Колотин, some rights reserved (CC BY-NC)"],
+"Dwerguil":["img/dwerguil.jpg","(c) Mikhail Ezdakov, some rights reserved (CC BY-NC)"],
+"Sperweruil":["img/sperweruil.jpg","(c) Terry Gray, some rights reserved (CC BY-NC)"],
+"Laplanduil":["img/laplanduil.jpg","(c) Alexey Zyryanov, some rights reserved (CC BY-NC)"],
+"Oeraluil":["img/oeraluil.jpg","(c) Алексей Эбель, some rights reserved (CC BY-NC)"],
+"Dwergooruil":["img/dwergooruil.jpg","(c) naturpel, some rights reserved (CC BY-NC)"],
+"Lammergier":["img/lammergier.jpg","(c) petermcintyre, some rights reserved (CC BY-NC)"],
+"Aasgier":["img/aasgier.jpg","(c) Pavel Shukov, some rights reserved (CC BY-NC)"],
+"Slangenarend":["img/slangenarend.jpg","(c) Vijay Vanaparthy, some rights reserved (CC BY)"],
+"Dwergarend":["img/dwergarend.jpg","(c) Михаил Анурьев, some rights reserved (CC BY-NC)"],
+"Schreeuwarend":["img/schreeuwarend.jpg","(c) zametnya, some rights reserved (CC BY-NC)"],
+"Roodpootvalk":["img/roodpootvalk.jpg","(c) Mourad Harzallah, some rights reserved (CC BY)"],
+"Eleonora's valk":["img/eleonora-s-valk.jpg","(c) Valia Pavlou, some rights reserved (CC BY-NC)"],
+"Kleine torenvalk":["img/kleine-torenvalk.jpg","(c) Геннадий Дякин, some rights reserved (CC BY-NC)"],
+"Giervalk":["img/giervalk.jpg","(c) kulyabin67, some rights reserved (CC BY-NC)"],
+"Kleine trap":["img/kleine-trap.jpg","(c) Daniel Raposo, some rights reserved (CC BY-NC)"],
+"Vorkstaartplevier":["img/vorkstaartplevier.jpg","(c) Tomasz Wilk, some rights reserved (CC BY-NC)"],
+"Morinelplevier":["img/morinelplevier.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Breedbekstrandloper":["img/breedbekstrandloper.jpg","(c) Анатолий Кузьмин, some rights reserved (CC BY-NC)"],
+"Terekruiter":["img/terekruiter.jpg","(c) Phuwarin Suchartbunmak, some rights reserved (CC BY-NC)"],
+"Poelruiter":["img/poelruiter.jpg","(c) Ad Konings, some rights reserved (CC BY-NC)"],
+"Grauwe franjepoot":["img/grauwe-franjepoot.jpg","(c) Yinan Li, some rights reserved (CC BY-NC)"],
+"Ivoormeeuw":["img/ivoormeeuw.jpg","(c) Blake Matheson, some rights reserved (CC BY-NC)"],
+"Ross' meeuw":["img/ross-meeuw.jpg","(c) alexdersu, some rights reserved (CC BY-NC)"],
+"Audouins meeuw":["img/audouins-meeuw.jpg","(c) Xavier Rufray, some rights reserved (CC BY-NC)"],
+"Dunbekmeeuw":["img/dunbekmeeuw.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Witwangstern":["img/witwangstern.jpg","(c) Daniel Eugenio Pérez Garrido, some rights reserved (CC BY-NC)"],
+"Lachstern":["img/lachstern.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Baleaarse pijlstormvogel":["img/baleaarse-pijlstormvogel.jpg","(c) R.Rodrigues, some rights reserved (CC BY-NC)"],
+"Stellers eider":["img/stellers-eider.jpg","(c) Liam Ragan, some rights reserved (CC BY-NC)"],
+"Witkopeend":["img/witkopeend.jpg","(c) Otgonbayar Tsend, some rights reserved (CC BY-NC)"],
+"Marmereend":["img/marmereend.jpg","(c) jjulio2000, some rights reserved (CC BY-NC)"],
+"Witoogeend":["img/witoogeend.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Roodhalsgans":["img/roodhalsgans.jpg","(c) Christoph Moning, some rights reserved (CC BY)"],
+"Dwerggans":["img/dwerggans.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Heremietibis":["img/heremietibis.jpg","(c) Levente Pribéli, some rights reserved (CC BY-NC)"],
+"Ralreiger":["img/ralreiger.jpg","(c) josefwirth, some rights reserved (CC BY-NC)"],
+"Purperkoet":["img/purperkoet.jpg","(c) jjulio2000, some rights reserved (CC BY-NC)"],
+"Kamkoet":["img/kamkoet.jpg","(c) Xavier Rufray, some rights reserved (CC BY-NC)"],
+"Kleinst waterhoen":["img/kleinst-waterhoen.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Hazelhoen":["img/hazelhoen.jpg","(c) 夏仲归, some rights reserved (CC BY)"],
+"Steenhoen":["img/steenhoen.jpg","(c) dimitriskokkinidis, some rights reserved (CC BY-NC)"],
+"Bosgors":["img/bosgors.jpg","(c) Erik Eckstein, some rights reserved (CC BY-NC)"],
+"Dwerggors":["img/dwerggors.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Ortolaan":["img/ortolaan.jpg","(c) Tânia Araújo, some rights reserved (CC BY-NC)"],
+"Kalanderleeuwerik":["img/kalanderleeuwerik.jpg","(c) Татьяна Меньшикова, some rights reserved (CC BY-NC)"],
+"Duponts leeuwerik":["img/duponts-leeuwerik.jpg","(c) Xavier Rufray, some rights reserved (CC BY-NC)"],
+"Theklaleeuwerik":["img/theklaleeuwerik.jpg","(c) Javisa Hun, some rights reserved (CC BY-NC)"],
+"Blauwe rotslijster":["img/blauwe-rotslijster.jpg","(c) Pavel Shukov, some rights reserved (CC BY-NC)"],
+"Zwarte tapuit":["img/zwarte-tapuit.jpg","(c) naturpel, some rights reserved (CC BY-NC)"],
+"Rouwmees":["img/rouwmees.jpg","(c) Christoph Moning, some rights reserved (CC BY)"],
+"Bruinkopmees":["img/bruinkopmees.jpg","(c) Dmitry Dubikovskiy, some rights reserved (CC BY-NC)"],
+"Azuurmees":["img/azuurmees.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Rotsklever":["img/rotsklever.jpg","(c) David F. Belmonte, some rights reserved (CC BY)"],
+"Corsicaanse boomklever":["img/corsicaanse-boomklever.jpg","(c) Christoph Moning, some rights reserved (CC BY)"],
+"Kleine klapekster":["img/kleine-klapekster.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Maskerklauwier":["img/maskerklauwier.jpg","(c) Yaman Omran, some rights reserved (CC BY-NC)"],
+"Scharrelaar":["img/scharrelaar.jpg","(c) Nik Borrow, some rights reserved (CC BY-NC)"],
+"Kuifkoekoek":["img/kuifkoekoek.jpg","(c) Frank Vassen, some rights reserved (CC BY)"],
+"Moorse nachtzwaluw":["img/moorse-nachtzwaluw.jpg","(c) naturpel, some rights reserved (CC BY-NC)"],
+"Kaffergierzwaluw":["img/kaffergierzwaluw.jpg","(c) Martin Grimm, some rights reserved (CC BY-NC)"],
+"Rotszwaluw":["img/rotszwaluw.jpg","(c) Manuel Raab, some rights reserved (CC BY-NC)"],
+"Kuifaalscholver":["img/kuifaalscholver.jpg","(c) Tony, some rights reserved (CC BY)"],
+"Kroeskoppelikaan":["img/kroeskoppelikaan.jpg","(c) David F. Belmonte, some rights reserved (CC BY)"],
+"Zwarte zeekoet":["img/zwarte-zeekoet.jpg","(c) Christoph Moning, some rights reserved (CC BY)"],
+"Kleine alk":["img/kleine-alk.jpg","(c) Christoph Moning, some rights reserved (CC BY)"],
+"Roze spreeuw":["img/roze-spreeuw.jpg","(c) Бобаченко Елена, some rights reserved (CC BY-NC)"],
+"Citroensijs":["img/citroensijs.jpg","(c) Andrew Thompson, some rights reserved (CC BY-NC)"],
+"Woestijnvink":["img/woestijnvink.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Steppekiekendief":["img/steppekiekendief.jpg","(c) Melvin Jaison, some rights reserved (CC BY-NC)"],
+"Havikarend":["img/havikarend.jpg","(c) Paul Cools, some rights reserved (CC BY-NC)"],
+"Spaanse keizerarend":["img/spaanse-keizerarend.jpg","(c) Oscar Valencoso - Salomé Planas, some rights reserved (CC BY-NC)"],
+"Grijze wouw":["img/grijze-wouw.jpg","(c) Daniel Liepack, some rights reserved (CC BY-NC)"],
+"Rosse waaierstaart":["img/rosse-waaierstaart.jpg","(c) Vasco Valadares, some rights reserved (CC BY-NC)"],
+"Blauwstaart":["img/blauwstaart.jpg","(c) ansonw38, some rights reserved (CC BY-NC)"],
+"Noordse nachtegaal":["img/noordse-nachtegaal.jpg","(c) Татьяна Губина, some rights reserved (CC BY-NC)"],
+"Buidelmees":["img/buidelmees.jpg","(c) Erik Eckstein, some rights reserved (CC BY-NC)"]};
 const $=i=>document.getElementById(i);
 const app=$('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -804,7 +914,8 @@ function newGame(mode,hard){
  if(pool.length<N){seen=[];pool=B}
  const q=shuf(pool).slice(0,N).map(b=>b.n);
  store.set('vq-seen',seen.concat(q));
- S={mode:mode||S?.mode||'mc',hard:hard??S?.hard??false,q,i:0,score:0,log:[],phase:'play'};
+ S={mode:mode||S?.mode||'mc',hard:hard??S?.hard??false,photo:S?.photo??true,q,i:0,score:0,log:[],phase:'play'};
+ q.forEach(n=>{const im=new Image();im.src=PH[n][0]});
  setupQ();
 }
 function setupQ(){
@@ -851,10 +962,16 @@ function render(scrollTop){
  $('m-mc').setAttribute('aria-pressed',S.mode==='mc');
  $('m-type').setAttribute('aria-pressed',S.mode==='type');
  $('hard').checked=S.hard;
+ $('foto').checked=S.photo!==false;
  if(S.phase==='done'){renderDone();return}
  const b=cur(),cl=cluesOf(b),mx=maxC(),m=mult();
  const dots=S.q.map((_,k)=>{const l=S.log[k];return `<i class="${l?(l.ok?'ok':'no'):''}${k===S.i?' cur':''}"></i>`}).join('');
  const open=S.phase==='answered'?mx:S.shown;
+ let pic='';
+ if(S.photo!==false&&PH[b.n]){
+  const lv=S.phase==='answered'?6:S.shown,z=[1,3.2,2.5,1.9,1.5,1.2,1][lv],bl=[0,16,10,6,2,0,0][lv];
+  pic=`<div class="photo ${lv>=6?'full':''}"><img src="${esc(PH[b.n][0])}" alt="Foto van de gezochte vogel${lv<6?', ingezoomd en vervaagd':''}" style="transform:scale(${z});filter:${bl?'blur('+bl+'px)':'none'}"></div><p class="credit">Foto: ${esc(PH[b.n][1])}, via iNaturalist</p>`;
+ }
  const lis=cl.slice(0,mx).map((c,k)=>k<open
   ?`<li class="${k===S.shown-1&&S.phase==='play'&&k>0?'new':''}"><span class="pt">${(6-k)*m}<small>pt</small></span>${c}</li>`
   :`<li class="hid"><span class="pt">${(6-k)*m}<small>pt</small></span>Aanwijzing ${k+1}, nog verborgen</li>`).join('');
@@ -878,7 +995,7 @@ function render(scrollTop){
   <button class="btn" data-act="next" id="nextbtn">${S.i<N-1?'Volgende vogel':'Bekijk de uitslag'}</button></div>`;
  }
  app.innerHTML=`<div class="stat"><span>Vogel <b>${S.i+1}</b> van ${N}</span><span>Score <b>${S.score}</b></span><div class="dots" aria-hidden="true">${dots}</div></div>
- <div class="game"><ol class="clues" aria-label="Aanwijzingen">${lis}</ol><aside class="side">${side}</aside></div>`;
+ <div class="game"><div>${pic}<ol class="clues" aria-label="Aanwijzingen">${lis}</ol></div><aside class="side">${side}</aside></div>`;
  const g=$('guess');if(g&&scrollTop!=='noFocus'&&S.mode==='type')g.focus({preventScroll:true});
  if(S.phase==='answered')$('nextbtn')?.focus({preventScroll:true});
 }
@@ -888,7 +1005,7 @@ function renderDone(){
  const rec=S.score>S.prevBest&&S.score>0;
  app.innerHTML=`<div class="res"><h2>${esc(r)}</h2>
  <div class="score">${S.score}</div><p class="sub">van de ${max} punten (${pct}%)${rec?', een nieuw record voor deze spelvorm':S.prevBest?', record voor deze spelvorm: '+S.prevBest:''}.</p>
- <ul>${S.log.map(l=>{const b=byName(l.n);return `<li><span>${esc(b.n)}<i>${esc(b.l)} · ${esc(b.e)}</i></span><b class="${l.pts?'':'z'}">${l.pts}</b></li>`}).join('')}</ul>
+ <ul>${S.log.map(l=>{const b=byName(l.n);return `<li class="th">${PH[b.n]?`<img src="${esc(PH[b.n][0])}" alt="">`:'<span></span>'}<span>${esc(b.n)}<i>${esc(b.l)} · ${esc(b.e)}</i></span><b class="${l.pts?'':'z'}">${l.pts}</b></li>`}).join('')}</ul>
  <button class="btn" data-act="new">Nog een ronde</button></div>`;
 }
 
@@ -897,6 +1014,7 @@ document.addEventListener('click',e=>{
  const a=t.dataset.act;
  if(a==='mode'){newGame(t.dataset.v,S.hard);render()}
  else if(a==='hard'){newGame(S.mode,t.checked);render()}
+ else if(a==='foto'){S.photo=t.checked;render('noFocus')}
  else if(a==='new'){newGame(S.mode,S.hard);render();app.scrollIntoView({block:'start'})}
  else if(a==='opt')pickOpt(t.dataset.v);
  else if(a==='hint')hint();
