@@ -1002,12 +1002,13 @@ function newGame(mode,hard){
  const q=shuf(pool).slice(0,N).map(b=>b.n);
  store.set('vq-seen',seen.concat(q));
  S={mode:mode||S?.mode||'mc',hard:hard??S?.hard??false,photo:S?.photo??true,sound:S?.sound??true,q,i:0,score:0,log:[],phase:'play'};
- q.forEach(n=>{const im=new Image();im.src=PH[n][0]});
+ q.forEach(n=>{const im=new Image();im.src=PH[n][0];prep(n)});
  setupQ();
 }
 function setupQ(){
  const b=cur();
  stopAudio();
+ prep(S.q[S.i]);
  S.shown=1;S.heard=false;S.wrong=[];S.msg='';S.draft='';S.pick=null;S.phase='play';
  S.opts=shuf([b.n,...shuf(b.d).slice(0,3)]);
 }
@@ -1044,57 +1045,78 @@ function pickOpt(n){
  S.pick=n;finish(n===cur().n);render();
 }
 
-let P=null,actx=null,an=null,raf=0,sono=null;
-const ptime=()=>P?(P.playing?actx.currentTime-P.t0:P.off):0;
-function stopAudio(){if(P&&P.src){P.src.onended=null;try{P.src.stop()}catch(e){}}P=null;cancelAnimationFrame(raf);sono=null}
-function startAt(off){
- const src=actx.createBufferSource();src.buffer=P.buf;src.connect(an);
- src.onended=()=>{if(P&&P.src===src){P.playing=false;P.off=P.buf.duration;cancelAnimationFrame(raf);drawSono();render('noFocus')}};
- src.start(0,off);P.src=src;P.t0=actx.currentTime-off;P.playing=true;
- cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+const SC={};let A=null,raf=0;
+function prep(n){
+ if(!SND[n])return null;
+ if(SC[n])return SC[n];
+ const e=SC[n]={url:null,sono:null,max:0,err:false};
+ e.p=(async()=>{
+  try{
+   const ab=await (await fetch(SND[n][0])).arrayBuffer();
+   e.url=URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'}));
+   try{e.sono=await makeSono(ab.slice(0))}catch(x){}
+  }catch(x){e.err=true}
+  if(S&&S.phase!=='done'&&cur()?.n===n)updBtn();
+ })();
+ return e;
 }
-async function togglePlay(){
- const b=cur(),sd=SND[b.n];if(!sd)return;
- actx=actx||new (window.AudioContext||window.webkitAudioContext)();
- if(actx.state==='suspended')actx.resume();
- if(!an){an=actx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;an.connect(actx.destination)}
- if(P&&P.name===b.n){
-  if(!P.buf)return;
-  if(P.playing){P.off=ptime();P.playing=false;P.src.onended=null;P.src.stop();cancelAnimationFrame(raf)}
-  else startAt(P.off>=P.buf.duration-0.05?0:P.off);
-  render('noFocus');return;
- }
- if(S.phase==='play')S.heard=true;
+function fft(re,im){
+ const n=re.length;
+ for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let len=2;len<=n;len<<=1){const ang=-2*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang);
+  for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const a=i+k,b=a+len/2,tr=re[b]*cr-im[b]*ci,ti=re[b]*ci+im[b]*cr;re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
+}
+async function makeSono(ab){
+ const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ const oc=new OC(1,22050,22050);
+ const buf=await new Promise((ok,no)=>{const r=oc.decodeAudioData(ab,ok,no);if(r&&r.catch)r.catch(no)});
+ const x=buf.getChannelData(0),sr=buf.sampleRate,N=512,hop=Math.max(64,Math.round(sr*0.012));
+ const kmax=Math.min(N/2,Math.floor(11000/(sr/2)*N/2)),W=Math.max(1,Math.floor((x.length-N)/hop)),win=new Float32Array(N).map((_,i)=>0.5-0.5*Math.cos(2*Math.PI*i/(N-1)));
+ const db=new Float32Array(W*kmax);let mx=-1e9;
+ const re=new Float32Array(N),im=new Float32Array(N);
+ for(let f=0;f<W;f++){for(let i=0;i<N;i++){re[i]=x[f*hop+i]*win[i];im[i]=0}fft(re,im);
+  for(let k=0;k<kmax;k++){const v=10*Math.log10(re[k]*re[k]+im[k]*im[k]+1e-12);db[f*kmax+k]=v;if(v>mx)mx=v}}
+ const cv=document.createElement('canvas');cv.width=W;cv.height=kmax;
+ const c=cv.getContext('2d'),img=c.createImageData(W,kmax);
+ for(let f=0;f<W;f++)for(let k=0;k<kmax;k++){const a=Math.min(1,Math.max(0,(db[f*kmax+k]-mx+60)/48)),o=((kmax-1-k)*W+f)*4;
+  img.data[o]=255;img.data[o+1]=120+135*a;img.data[o+2]=130+125*a;img.data[o+3]=255*a*a}
+ c.putImageData(img,0,0);return cv;
+}
+function playLbl(n){
+ const e=SC[n],free=S.heard||S.phase!=='play';
+ if(A&&A.name===n)return A.blocked?'Tik nog eens':A.el.paused?'Luister':'Pauze';
+ if(e&&e.err)return 'Niet beschikbaar';
+ if(e&&!e.url)return 'Laden…';
+ return 'Luister'+(free?'':' (−1 pt)');
+}
+function updBtn(){const c=$('playbtn');if(c&&S.phase!=='done'){c.textContent=playLbl(cur().n);c.classList.toggle('paid',!!S.heard)}drawSono()}
+function stopAudio(){if(A){A.el.pause();A=null}cancelAnimationFrame(raf)}
+function loop(){drawSono();if(A&&!A.el.paused)raf=requestAnimationFrame(loop)}
+function togglePlay(){
+ const b=cur(),e=prep(b.n);if(!e)return;
+ if(A&&A.name===b.n){if(A.el.paused){A.el.play().catch(()=>{})}else A.el.pause();return}
+ if(!e.url)return;
+ if(S.phase==='play'&&!S.heard)S.heard=true;
  stopAudio();
- const me=P={name:b.n,off:0,playing:false,buf:null};
- sono=document.createElement('canvas');sono.width=900;sono.height=200;sono.lx=0;
- render('noFocus');
- try{
-  const ab=await (await fetch(sd[0])).arrayBuffer();
-  const buf=await new Promise((ok,no)=>actx.decodeAudioData(ab,ok,no));
-  if(P!==me)return;P.buf=buf;startAt(0);
- }catch(e){if(P===me){P=null;const c=$('playbtn');if(c)c.textContent='Afspelen lukt niet'}return}
- render('noFocus');
-}
-function tick(){
- if(!P||!P.buf||!sono)return;
- const d=P.buf.duration,x=Math.min(sono.width,Math.round(ptime()/d*sono.width)),c=sono.getContext('2d');
- if(x>sono.lx){
-  const f=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(f);
-  const top=Math.floor(f.length*11000/(actx.sampleRate/2)),H=sono.height;
-  for(let y=0;y<H;y++){const v=f[Math.floor((1-y/H)*top)]/255,a=Math.max(0,(v-.35)/.65);if(a>0){c.fillStyle=`rgba(255,${Math.round(120+135*a)},${Math.round(130+125*a)},${a})`;c.fillRect(sono.lx,y,x-sono.lx+1,1)}}
-  sono.lx=x;
- }
- drawSono();if(P.playing)raf=requestAnimationFrame(tick);
+ const el=new Audio();el.preload='auto';el.src=e.url;
+ A={name:b.n,el,blocked:false};
+ const up=()=>{updBtn();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+ el.addEventListener('play',()=>{if(A&&A.el===el)A.blocked=false;up()});el.addEventListener('pause',up);el.addEventListener('ended',()=>{e.max=1;up()});
+ el.play().catch(()=>{if(A&&A.el===el){A.blocked=true;updBtn()}});
+ updBtn();
+ const s2=document.querySelector('.side .sub');if(s2&&S.phase==='play'){const now=Math.max(0,7-S.shown-1)*mult();s2.textContent=`Nu goed raden levert ${now} punt${now===1?'':'en'} op.`}
 }
 function drawSono(){
  const cv=$('sono');if(!cv)return;
- const w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;
+ const b=cur(),e=SC[b.n],w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;
  if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
  const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
- if(sono)c.drawImage(sono,0,0,cv.width,cv.height);
- if(P&&P.buf){const x=(ptime()/P.buf.duration)*cv.width;c.fillStyle='rgba(255,255,255,.5)';c.fillRect(x,0,1.5*r,cv.height)}
- else if(!sono){c.fillStyle='rgba(255,255,255,.35)';c.font=(13*r)+'px Figtree,sans-serif';c.fillText('Sonogram verschijnt tijdens het afspelen',10*r,cv.height/2+4*r)}
+ const mine=A&&A.name===b.n,pos=mine&&A.el.duration?A.el.currentTime/A.el.duration:0;
+ if(e&&mine)e.max=Math.max(e.max,pos);
+ const shown=e?(S.phase!=='play'&&!mine&&e.max===0?0:e.max):0;
+ if(e&&e.sono&&shown>0){c.imageSmoothingEnabled=true;c.drawImage(e.sono,0,0,e.sono.width*shown,e.sono.height,0,0,cv.width*shown,cv.height)}
+ if(mine){c.fillStyle='rgba(255,255,255,.6)';c.fillRect(pos*cv.width,0,1.5*r,cv.height)}
+ if(!shown){c.fillStyle='rgba(255,255,255,.4)';c.font=(13*r)+'px Figtree,sans-serif';c.fillText(e&&e.err?'Opname kon niet laden':'Sonogram verschijnt tijdens het afspelen',10*r,cv.height/2+4*r)}
 }
 function cluesOf(b){return [...b.c.map(esc),'Wetenschappelijke naam: <i>'+esc(b.l)+'</i>']}
 
@@ -1115,7 +1137,7 @@ function render(scrollTop){
  }
  if(S.sound!==false){
   const sd=SND[b.n],free=S.heard||S.phase!=='play';
-  pic+=sd?`<div class="sound"><button class="play ${S.heard?'paid':''}" data-act="play" id="playbtn">${P&&P.name===b.n?(!P.buf?'Laden…':P.playing?'Pauze':'Luister'):'Luister'+(free?'':' (−1 pt)')}</button><canvas id="sono" aria-label="Sonogram van de opname"></canvas></div><p class="credit">Geluid: ${esc(sd[1])}, via iNaturalist, ingekort</p>`
+  pic+=sd?`<div class="sound"><button class="play ${S.heard?'paid':''}" data-act="play" id="playbtn">${playLbl(b.n)}</button><canvas id="sono" aria-label="Sonogram van de opname"></canvas></div><p class="credit">Geluid: ${esc(sd[1])}, via iNaturalist, ingekort</p>`
    :`<p class="credit">Van deze vogel heb ik geen bruikbare opname.</p>`;
  }
  const lis=cl.slice(0,mx).map((c,k)=>k<open
