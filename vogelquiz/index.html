@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vogelquiz voor kenners</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="Een moeilijke determinatiequiz over vogels die in Nederland voorkomen, met optioneel alle Europese soorten. Je krijgt per vogel een foto, een geluidsopname met meelopend sonogram en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Gestileerd als een veldgids met bovenaan een fotocollage van vogels. Lijkt op een raadspel of vogelquiz voor gevorderde vogelaars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
@@ -86,6 +87,26 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 .res li i{color:var(--soft);display:block;font-size:14px}
 .res li b{font-size:20px;font-family:Fraunces,Georgia,serif;align-self:center}
 .res li b.z{color:var(--red)}
+.hs{margin-top:40px}
+.hs>*{max-width:820px}
+.hs-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.hs h2{font-size:clamp(26px,3.5vw,34px)}
+.hs-tabs{display:inline-flex;gap:6px}
+.mini{font:600 14px Figtree,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.mini[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.hs .note{color:var(--soft);font-size:14px;margin:8px 0 0}
+.hs ol{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.hs li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.hs li .rk{font:700 18px Fraunces,Georgia,serif;color:var(--soft);text-align:center}
+.hs li:nth-child(-n+3) .rk{color:var(--red)}
+.hs li .nm{font-weight:700;overflow-wrap:anywhere}
+.hs li i{display:block;color:var(--soft);font-size:13px;font-style:normal;font-weight:400}
+.hs li b{font:700 22px Fraunces,Georgia,serif}
+.hs li.me{border:2px solid var(--red)}
+form.hsave{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;max-width:520px}
+form.hsave label{flex-basis:100%;font-weight:700}
+form.hsave input{flex:1;min-width:0;font:16px Figtree,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.hs-ok{font-weight:700;margin:18px 0 6px}
 .photo{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:14px;background:var(--rock);margin-bottom:6px}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .photo.full img{object-fit:contain}
@@ -137,6 +158,7 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 
 <main class="band">
  <div class="wrap" id="app"></div>
+ <section class="wrap hs" id="hs" aria-labelledby="hs-h"></section>
  <div class="wrap">
   <p class="rules" id="rules">Punten per vogel: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, kleine tikfouten ook. De foto is gratis. Het geluid beluisteren kost één punt; daarna mag je het zo vaak afspelen als je wilt. Zet foto of geluid uit voor een moeilijkere versie; terwijl het speelt tekent het sonogram mee, met hoge tonen bovenaan. Niet elke soort heeft een opname. Met Alleen Nederland krijg je soorten die hier broeden, doortrekken, overwinteren of (bijna) elk jaar als dwaalgast opduiken; zet het uit om ook de soorten mee te nemen die alleen elders in Europa voorkomen. Foto's en geluiden: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder; de geluiden zijn ingekort tot het luidste stuk van hooguit 15 seconden.</p>
  </div>
@@ -2267,6 +2289,61 @@ B.forEach(b=>[b.n,b.l,b.e,...(b.a||[])].forEach(x=>{const k=norm(x);IDX.push({k,
 B.forEach(b=>b.d.forEach(x=>{const k=norm(x);if(!seenK.has(k)){seenK.add(k);IDX.push({k,n:x})}}));
 
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Highscores: gedeeld via de db van het artifact, anders alleen op dit apparaat
+const catOf=()=>[S.mode==='type'?'type':'mc',S.hard?'h':'n',S.nl===false?'eu':'nl'].join('-');
+const catLabel=c=>{const[m,h,p]=String(c).split('-');return[m==='type'?'Zelf typen':'Meerkeuze',h==='h'?'Onmogelijk':'',p==='eu'?'Heel Europa':'Alleen Nederland'].filter(Boolean).join(' · ')};
+const HS={rows:store.get('vq-hs',[]),src:'local',state:'local',all:false,mine:null,html:''};
+let DB=null;
+const cleanRow=r=>({id:String(r.id||''),name:String(r.name||'?').slice(0,20),score:Math.max(0,Math.round(+r.score||0)),cat:typeof r.cat==='string'?r.cat:'',t:String(r.t||'')});
+const fmtDate=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'})};
+function hsTop(cat,all){return HS.rows.map(cleanRow).filter(r=>all||r.cat===cat).sort((a,b)=>b.score-a.score||a.t.localeCompare(b.t))}
+function renderHS(){
+ const el=$('hs');if(!el||!S)return;
+ const cat=catOf(),rows=hsTop(cat,HS.all).slice(0,10);
+ const src=HS.src==='db'?(HS.state==='slow'?'De gedeelde lijst reageert nog niet, dus dit kan verouderd zijn.':'Gedeeld met iedereen die deze quiz opent.'):(HS.state==='loading'?'De gedeelde lijst wordt geladen…':'Deze lijst staat alleen op dit apparaat.');
+ const html=`<div class="hs-head"><h2 id="hs-h">Highscores</h2><div class="hs-tabs"><button class="mini" data-act="hsview" data-v="cat" aria-pressed="${!HS.all}">Deze spelvorm</button><button class="mini" data-act="hsview" data-v="all" aria-pressed="${HS.all}">Alles</button></div></div>
+ <p class="note">${HS.all?'Alle spelvormen door elkaar.':'Top 10 voor '+esc(catLabel(cat))+'.'} ${esc(src)}</p>
+ ${rows.length?`<ol>${rows.map((r,i)=>`<li class="${HS.mine&&r.id===HS.mine?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}<i>${esc([HS.all?catLabel(r.cat):'',fmtDate(r.t)].filter(Boolean).join(' · '))}</i></span><b>${r.score}</b></li>`).join('')}</ol>`:`<p class="note">Nog geen scores${HS.all?'':' voor deze spelvorm'}. Speel een ronde en zet je naam erin.</p>`}`;
+ if(html!==HS.html){HS.html=html;el.innerHTML=html}
+}
+(async()=>{
+ try{
+  const db=await window.claude?.use?.('db');if(!db)return;
+  DB=db;HS.state='loading';renderHS();
+  const timer=setTimeout(()=>{if(HS.state==='loading'){HS.state='slow';renderHS()}},10000);
+  db.collection('scores').orderBy('score','desc').limit(1000).onSnapshot(snap=>{
+   if(!snap.metadata.fromCache)clearTimeout(timer);
+   HS.rows=snap.docs.map(d=>({...d.data(),id:d.id}));HS.src='db';
+   if(!snap.metadata.fromCache)HS.state='ok';
+   renderHS();
+  },()=>{clearTimeout(timer);DB=null;HS.src='local';HS.state='local';HS.rows=store.get('vq-hs',[]);renderHS()});
+ }catch(e){}
+})();
+function saveLocal(row){
+ const rows=store.get('vq-hs',[]).concat([row]).sort((a,b)=>b.score-a.score).slice(0,300);
+ store.set('vq-hs',rows);if(HS.src==='local')HS.rows=rows;
+}
+async function saveScore(name){
+ name=String(name||'').trim().slice(0,20);
+ if(!name||S.saved||S.saving||S.phase!=='done')return;
+ store.set('vq-name',name);
+ const row={name,score:S.score,cat:catOf(),t:new Date().toISOString()};
+ S.saving=true;renderDone();
+ let id=null,note='';
+ if(DB&&HS.src==='db'){
+  for(let k=0;k<2&&!id;k++){
+   try{const ref=DB.collection('scores').doc();await ref.set(row);id=ref.id}
+   catch(e){if(e?.code!=='unavailable'||k)break;await new Promise(r=>setTimeout(r,700+Math.random()*900))}
+  }
+  if(!id)note=' De gedeelde lijst was niet bereikbaar, dus je score staat alleen op dit apparaat.';
+ }
+ if(!id){id='l'+Date.now();saveLocal({...row,id})}
+ if(HS.src==='db'&&!HS.rows.some(r=>r.id===id))HS.rows=HS.rows.concat([{...row,id}]);
+ const rank=hsTop(row.cat,false).findIndex(r=>r.id===id)+1;
+ S.saving=false;S.saved=true;HS.mine=id;HS.all=false;
+ S.savedMsg=(rank?`Opgeslagen: plek ${rank} bij ${catLabel(row.cat)}.`:'Opgeslagen.')+note;
+ renderDone();renderHS();
+}
 const N=10;
 let S;
 
@@ -2412,6 +2489,7 @@ function render(scrollTop){
  $('pool').textContent=S.nl===false?B.length+' Europese soorten':poolAll(true).length+' soorten die in Nederland voorkomen';
  $('foto').checked=S.photo!==false;
  $('geluid').checked=S.sound!==false;
+ renderHS();
  if(S.phase==='done'){renderDone();return}
  const b=cur(),cl=cluesOf(b),mx=maxC(),m=mult();
  const dots=S.q.map((_,k)=>{const l=S.log[k];return `<i class="${l?(l.ok?'ok':'no'):''}${k===S.i?' cur':''}"></i>`}).join('');
@@ -2460,12 +2538,14 @@ function renderDone(){
  app.innerHTML=`<div class="res"><h2>${esc(r)}</h2>
  <div class="score">${S.score}</div><p class="sub">van de ${max} punten (${pct}%)${rec?', een nieuw record voor deze spelvorm':S.prevBest?', record voor deze spelvorm: '+S.prevBest:''}.</p>
  <ul>${S.log.map(l=>{const b=byName(l.n);return `<li class="th">${PH[b.n]?`<img src="${esc(PH[b.n][0])}" alt="">`:'<span></span>'}<span>${esc(b.n)}<i>${esc(b.l)} · ${esc(b.e)}</i></span><b class="${l.pts?'':'z'}">${l.pts}</b></li>`}).join('')}</ul>
- <button class="btn" data-act="new">Nog een ronde</button></div>`;
+ ${S.score>0?(S.saved?`<p class="hs-ok" role="status">${esc(S.savedMsg||'')}</p>`:`<form class="hsave" id="hsform"><label for="hsname">Naam voor de highscorelijst</label><input id="hsname" maxlength="20" autocomplete="nickname" required value="${esc(store.get('vq-name',''))}"><button class="btn" ${S.saving?'disabled':''}>Zet in de lijst</button></form>`):''}
+ <button class="btn ghost" data-act="new">Nog een ronde</button></div>`;
 }
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-act]');if(!t)return;
  const a=t.dataset.act;
+ if(a==='hsview'){HS.all=t.dataset.v==='all';renderHS();return}
  if(a==='mode'){newGame(t.dataset.v,S.hard);render()}
  else if(a==='hard'){newGame(S.mode,t.checked);render()}
  else if(a==='nl'){newGame(S.mode,S.hard,t.checked);render()}
@@ -2478,7 +2558,7 @@ document.addEventListener('click',e=>{
  else if(a==='give'){S.msg='';finish(false);render()}
  else if(a==='next')next();
 });
-document.addEventListener('submit',e=>{if(e.target.id==='gform'){e.preventDefault();guessTyped($('guess').value)}});
+document.addEventListener('submit',e=>{if(e.target.id==='gform'){e.preventDefault();guessTyped($('guess').value)}else if(e.target.id==='hsform'){e.preventDefault();saveScore($('hsname').value)}});
 document.addEventListener('input',e=>{if(e.target.id==='guess')S.draft=e.target.value});
 document.addEventListener('keydown',e=>{
  if(!S||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
