@@ -118,6 +118,33 @@ form.hsave input{flex:1;min-width:0;font:16px Figtree,sans-serif;min-height:48px
 .play.paid{background:var(--red)}
 .rules{color:var(--soft);font-size:15px;margin-top:28px;max-width:70ch}
 @media(max-width:820px){header .wrap{grid-template-columns:minmax(0,1fr)}.collage{height:250px}.collage figcaption{font-size:10px;padding:12px 5px 3px}.collage figcaption b{font-size:11px}.game{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
+.stat .amb{margin-left:auto}
+@media(min-width:900px) and (orientation:landscape){
+ html{scroll-snap-type:y proximity}
+ header,#app{scroll-snap-align:start}
+ main.band{padding-top:0}
+ #app.fit{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:12px 0 14px}
+ #app.fit .stat{flex:none;margin-bottom:10px}
+ #app.fit .game{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+ #app.fit .game>div:first-child{display:flex;flex-direction:column;min-height:0}
+ #app.fit .photo{flex:1 1 0;min-height:150px;aspect-ratio:auto;margin-bottom:4px}
+ #app.fit .photo img{position:absolute;inset:0}
+ #app.fit .credit{margin:0 0 6px;font-size:12px}
+ #app.fit .sound{margin:2px 0}
+ #app.fit .sound canvas{height:52px}
+ #app.fit ol.clues{flex:0 1 auto;min-height:0;overflow:auto;gap:6px;overscroll-behavior:contain;padding-bottom:1px}
+ #app.fit .clues li{padding:8px 12px 8px 54px;font-size:15.5px;line-height:1.4;min-height:48px}
+ #app.fit .clues li .pt{width:34px;height:34px;left:10px;top:7px;font-size:13px}
+ #app.fit .clues li.hid{padding-block:5px;min-height:0;font-size:14px}
+ #app.fit .clues li.hid .pt{width:26px;height:26px;top:3px;left:14px;font-size:12px}
+ #app.fit .clues li.hid .pt small{display:none}
+ #app.fit .side{position:static;align-self:start;max-height:100%;overflow:auto;padding:16px}
+ #app.fit .opt{min-height:46px;padding:6px 12px}
+ #app.fit .reveal{margin-top:12px;padding-top:10px}
+ #app.fit .reveal h3{font-size:26px}
+ #app.fit .reveal .big{font-size:32px}
+ .res ul{grid-template-columns:1fr 1fr}
+}
 @media(prefers-reduced-motion:no-preference){.clues li.new{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(-6px);opacity:0}}}
 </style>
 </head>
@@ -136,6 +163,7 @@ form.hsave input{flex:1;min-width:0;font:16px Figtree,sans-serif;min-height:48px
     <label class="tog"><input type="checkbox" id="geluid" data-act="geluid" checked> Met geluid</label>
     <label class="tog"><input type="checkbox" id="nl" data-act="nl"> Alleen Nederland</label>
     <label class="tog"><input type="checkbox" id="hard" data-act="hard"> Onmogelijk ×2</label>
+    <label class="tog"><input type="checkbox" id="amb" data-act="amb" checked> Natuurgeluid</label>
     <button class="btn" data-act="new">Nieuw spel</button>
    </div>
   </div>
@@ -160,7 +188,7 @@ form.hsave input{flex:1;min-width:0;font:16px Figtree,sans-serif;min-height:48px
  <div class="wrap" id="app"></div>
  <section class="wrap hs" id="hs" aria-labelledby="hs-h"></section>
  <div class="wrap">
-  <p class="rules" id="rules">Punten per soort: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, ook oudere namen en kleine tikfouten. De foto is gratis. Een roep beluisteren kost één punt; daarna mag je hem zo vaak afspelen als je wilt. Alleen van een deel van de kikkers en padden en van de muurgekko is een opname: salamanders, hagedissen, slangen en schildpadden laten zich nauwelijks horen. Zet foto of geluid uit voor een moeilijkere versie; terwijl het speelt tekent het sonogram mee, met hoge tonen bovenaan. Met Alleen Nederland krijg je de 27 soorten die hier in het wild voorkomen, inclusief een paar uitgezette exoten en de lederschildpad die soms voor de kust opduikt. Namen volgen waar mogelijk de Nederlandse namen op iNaturalist; waar die afwijken van wat in veldgidsen staat, rekent de quiz beide goed. Foto's en geluiden: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder; de geluiden zijn ingekort tot het luidste stuk van hooguit 15 seconden.</p>
+  <p class="rules" id="rules">Punten per soort: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, ook oudere namen en kleine tikfouten. De foto is gratis. Een roep beluisteren kost één punt; daarna mag je hem zo vaak afspelen als je wilt. Alleen van een deel van de kikkers en padden en van de muurgekko is een opname: salamanders, hagedissen, slangen en schildpadden laten zich nauwelijks horen. Zet foto of geluid uit voor een moeilijkere versie; terwijl het speelt tekent het sonogram mee, met hoge tonen bovenaan. Met Alleen Nederland krijg je de 27 soorten die hier in het wild voorkomen, inclusief een paar uitgezette exoten en de lederschildpad die soms voor de kust opduikt. Namen volgen waar mogelijk de Nederlandse namen op iNaturalist; waar die afwijken van wat in veldgidsen staat, rekent de quiz beide goed. Foto's en geluiden: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder; de geluiden zijn ingekort tot het luidste stuk van hooguit 15 seconden. Het rustige natuurgeluid op de achtergrond (bos met een beekje) begint bij je eerste tik, valt stil zolang een roep speelt en is uit te zetten met Natuurgeluid. Er zitten geen kikkers in, alleen vogels: opnames van merel, roodborst, zwartkop, vink en koolmees van M S, wolfshaar, wasdadan en romkeh via iNaturalist (CC BY-NC), met nagebootst beekgekabbel en bladerruisen.</p>
  </div>
 </main>
 
@@ -1019,6 +1047,18 @@ B.forEach(b=>[b.n,b.l,b.e,...(b.a||[])].forEach(x=>{const k=norm(x);IDX.push({k,
 B.forEach(b=>b.d.forEach(x=>{const k=norm(x);if(!seenK.has(k)){seenK.add(k);IDX.push({k,n:x})}}));
 
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Rustig natuurgeluid op de achtergrond; start bij de eerste tik (autoplay mag niet eerder)
+const AMB={on:store.get('hq-amb',true),started:false,el:null};
+function ambSync(){
+ const busy=A&&!A.el.paused,want=AMB.on&&AMB.started&&!busy&&!document.hidden;
+ if(want){if(!AMB.el){AMB.el=new Audio('amb/natuur.mp3');AMB.el.loop=true;AMB.el.preload='auto'}if(AMB.el.paused)AMB.el.play().catch(()=>{})}
+ else if(AMB.el&&!AMB.el.paused)AMB.el.pause();
+ const c=$('amb');if(c)c.checked=AMB.on;
+ const b=$('ambbtn');if(b){b.setAttribute('aria-pressed',AMB.on);b.textContent='Natuurgeluid: '+(AMB.on?'aan':'uit')}
+}
+const ambStart=()=>{if(!AMB.started){AMB.started=true;ambSync()}};
+document.addEventListener('pointerdown',ambStart,true);document.addEventListener('keydown',ambStart,true);
+document.addEventListener('visibilitychange',()=>ambSync());
 // Highscores: gedeeld via de db van het artifact, anders alleen op dit apparaat
 const catOf=()=>[S.mode==='type'?'type':'mc',S.hard?'h':'n',S.nl===true?'nl':'eu'].join('-');
 const catLabel=c=>{const[m,h,p]=String(c).split('-');return[m==='type'?'Zelf typen':'Meerkeuze',h==='h'?'Onmogelijk':'',p==='eu'?'Heel Europa':'Alleen Nederland'].filter(Boolean).join(' · ')};
@@ -1108,8 +1148,9 @@ function finish(ok){
  S.score+=pts;S.log.push({n:cur().n,pts,ok});S.phase='answered';
  if(!S.hard)S.shown=Math.max(S.shown,6);
 }
+const fitMQ=matchMedia('(min-width:900px) and (orientation:landscape)');
 function next(){
- if(S.i<N-1){S.i++;setupQ()}else{
+ if(S.i<N-1){S.i++;setupQ();if(fitMQ.matches)requestAnimationFrame(()=>app.scrollIntoView({block:'start'}))}else{
   S.phase='done';
   const key=S.mode+(S.hard?'-h':'')+(S.nl===true?'-nl':'');const best=store.get('hq-best',{});
   S.prevBest=best[key]||0;
@@ -1181,7 +1222,7 @@ function playLbl(n){
  return 'Luister'+(free?'':' (−1 pt)');
 }
 function updBtn(){const c=$('playbtn');if(c&&S.phase!=='done'){c.textContent=playLbl(cur().n);c.classList.toggle('paid',!!S.heard)}drawSono()}
-function stopAudio(){if(A){A.el.pause();A=null}cancelAnimationFrame(raf)}
+function stopAudio(){if(A){A.el.pause();A=null}cancelAnimationFrame(raf);ambSync()}
 function loop(){drawSono();if(A&&!A.el.paused)raf=requestAnimationFrame(loop)}
 function togglePlay(){
  const b=cur(),e=prep(b.n);if(!e)return;
@@ -1192,7 +1233,7 @@ function togglePlay(){
  const el=new Audio();el.preload='auto';el.src=e.url;
  A={name:b.n,el,blocked:false};
  const up=()=>{updBtn();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
- el.addEventListener('play',()=>{if(A&&A.el===el)A.blocked=false;up()});el.addEventListener('pause',up);el.addEventListener('ended',()=>{e.max=1;up()});
+ el.addEventListener('play',()=>{if(A&&A.el===el)A.blocked=false;up();ambSync()});el.addEventListener('pause',()=>{up();ambSync()});el.addEventListener('ended',()=>{e.max=1;up();ambSync()});
  el.play().catch(()=>{if(A&&A.el===el){A.blocked=true;updBtn()}});
  updBtn();
  const s2=document.querySelector('.side .sub');if(s2&&S.phase==='play'){const now=ptsNow();s2.textContent=`Nu goed raden levert ${now} punt${now===1?'':'en'} op.`}
@@ -1255,13 +1296,17 @@ function render(scrollTop){
   side+=`<div class="reveal" aria-live="polite"><div class="big ${l.ok?'ok':''}">${l.ok?'+'+l.pts:'0'}</div><h3>${esc(b.n)}</h3><p class="lat">${esc(b.l)}</p><p class="sub">${esc(b.e)}</p>
   <button class="btn" data-act="next" id="nextbtn">${S.i<N-1?'Volgende soort':'Bekijk de uitslag'}</button></div>`;
  }
- app.innerHTML=`<div class="stat"><span>Soort <b>${S.i+1}</b> van ${N}</span><span>Score <b>${S.score}</b></span><div class="dots" aria-hidden="true">${dots}</div></div>
+ app.classList.add('fit');
+ app.innerHTML=`<div class="stat"><span>Soort <b>${S.i+1}</b> van ${N}</span><span>Score <b>${S.score}</b></span><div class="dots" aria-hidden="true">${dots}</div><button class="mini amb" id="ambbtn" data-act="amb" aria-pressed="${AMB.on}">Natuurgeluid: ${AMB.on?'aan':'uit'}</button></div>
  <div class="game"><div>${pic}<ol class="clues" aria-label="Aanwijzingen">${lis}</ol></div><aside class="side">${side}</aside></div>`;
  drawSono();
+ const ol=app.querySelector('ol.clues'),nw=ol&&(ol.querySelector('li.new')||[...ol.querySelectorAll('li:not(.hid)')].pop());
+ if(ol&&nw&&ol.scrollHeight>ol.clientHeight){const d=nw.getBoundingClientRect().bottom-ol.getBoundingClientRect().bottom;if(d>0)ol.scrollTop+=d+2}
  const g=$('guess');if(g&&scrollTop!=='noFocus'&&S.mode==='type')g.focus({preventScroll:true});
  if(S.phase==='answered')$('nextbtn')?.focus({preventScroll:true});
 }
 function renderDone(){
+ app.classList.remove('fit');
  const max=N*6*mult(),pct=Math.round(S.score/max*100);
  const r=ranks.filter(x=>pct>=x[0]).pop()[1];
  const rec=S.score>S.prevBest&&S.score>0;
@@ -1282,6 +1327,7 @@ document.addEventListener('click',e=>{
  else if(a==='foto'){S.photo=t.checked;render('noFocus')}
  else if(a==='geluid'){S.sound=t.checked;if(!t.checked)stopAudio();render('noFocus')}
  else if(a==='play')togglePlay();
+ else if(a==='amb'){AMB.on=t.type==='checkbox'?t.checked:!AMB.on;store.set('hq-amb',AMB.on);AMB.started=true;ambSync()}
  else if(a==='new'){newGame(S.mode,S.hard);render();app.scrollIntoView({block:'start'})}
  else if(a==='opt')pickOpt(t.dataset.v);
  else if(a==='hint')hint();
