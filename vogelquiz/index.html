@@ -33,7 +33,17 @@ header p{color:#c6ccd2;max-width:34em;margin:12px 0 18px}
 .btn.ghost{background:transparent;color:inherit;border:2px solid var(--line)}
 .btn:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
-svg.art{width:100%;height:auto;display:block;max-height:330px}
+.hero{align-self:stretch;display:flex;flex-direction:column;justify-content:end}
+.collage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;height:330px;border-radius:14px;overflow:hidden}
+.collage figure{position:relative;margin:0;overflow:hidden;background:#1f262d;outline:none}
+.collage figure:first-child{grid-column:span 2;grid-row:span 2}
+.collage img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.collage figcaption{position:absolute;inset:auto 0 0 0;padding:18px 8px 6px;font-size:12px;line-height:1.3;color:#eef0f2;background:linear-gradient(transparent,rgba(20,24,28,.85));opacity:0;transition:opacity .2s}
+.collage figcaption b{display:block;font-size:13px}
+.collage figure:hover figcaption,.collage figure:focus figcaption{opacity:1}
+.collage figure:focus-visible{box-shadow:inset 0 0 0 3px #f2b705}
+@media(hover:hover){.collage figure:hover img{transform:scale(1.04)}}
+header p.cnote{font-size:12px;color:#9aa3ab;margin:6px 0 14px;max-width:none}
 main{padding-block:clamp(20px,3vw,36px) 48px}
 .stat{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:18px;color:var(--soft)}
 .stat b{color:var(--ink);font-size:22px;font-family:Fraunces,Georgia,serif}
@@ -87,7 +97,7 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 .play{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--rock);color:#fff;font:700 15px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
 .play.paid{background:var(--red)}
 .rules{color:var(--soft);font-size:15px;margin-top:28px;max-width:70ch}
-@media(max-width:820px){header .wrap{grid-template-columns:minmax(0,1fr)}svg.art{max-height:220px}.game{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
+@media(max-width:820px){header .wrap{grid-template-columns:minmax(0,1fr)}.collage{height:250px}.collage figcaption{font-size:10px;padding:12px 5px 3px}.collage figcaption b{font-size:11px}.game{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
 @media(prefers-reduced-motion:no-preference){.clues li.new{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(-6px);opacity:0}}}
 </style>
 </head>
@@ -108,48 +118,20 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
     <button class="btn" data-act="new">Nieuw spel</button>
    </div>
   </div>
-  <svg class="art" viewBox="0 0 600 340" role="img" aria-label="Getekende muurkruiper met gespreide rode vleugels op een rotswand">
-   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55626e"/><stop offset="1" stop-color="#3a444e"/></linearGradient>
-    <linearGradient id="slab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a8691"/><stop offset="1" stop-color="#56616c"/></linearGradient>
-    <linearGradient id="slab2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#66727d"/><stop offset="1" stop-color="#46505a"/></linearGradient>
-    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7bec4"/><stop offset="1" stop-color="#7f878f"/></linearGradient>
-   </defs>
-   <rect width="600" height="340" fill="url(#sky)"/>
-   <path d="M0 340V60l90-30 70 40 60-50 90 20 80-35 110 45 100-20v310z" fill="#4b5661" opacity=".55"/>
-   <path d="M40 340 70 90l120-28 60 60-20 218z" fill="url(#slab2)"/>
-   <path d="M70 90l120-28 6 6-118 30z" fill="#97a2ac"/>
-   <path d="M230 340 250 40l150-18 40 80-10 238z" fill="url(#slab)"/>
-   <path d="M250 40l150-18 6 10-150 18z" fill="#a4aeb7"/>
-   <path d="M400 22l40 80-6 4-40-78z" fill="#3a434c"/>
-   <path d="M420 340 450 120l130-30 20 250z" fill="url(#slab2)"/>
-   <path d="M450 120l130-30 4 8-130 30z" fill="#939ea8"/>
-   <path d="M290 70 300 160 285 240M350 60 340 130 362 220M120 130l14 90M500 150l-10 100" stroke="#3e4852" stroke-width="3" fill="none" stroke-linecap="round"/>
-   <g fill="#d06a8a"><circle cx="96" cy="300" r="5"/><circle cx="108" cy="292" r="4"/><circle cx="512" cy="286" r="5"/><circle cx="524" cy="296" r="4"/></g>
-   <g fill="#5e8a4e"><path d="M88 318q8-22 20-26-6 14-4 28zM504 312q10-20 22-22-8 12-6 26z"/></g>
-   <ellipse cx="318" cy="250" rx="120" ry="30" fill="#2f3840" opacity=".35"/>
-   <g transform="translate(18 18)">
-    <path d="M292 185C240 150 180 108 140 116c-30 7-36 44-10 64 30 25 100 35 162 35z" fill="#18191b"/>
-    <path d="M292 185c-42-25-87-45-112-40-5 30 50 60 112 67z" fill="#c8102e"/>
-    <path d="M292 190c-30-15-60-26-80-24 4 18 40 36 80 40z" fill="#e0344c"/>
-    <g fill="#fff"><circle cx="146" cy="136" r="5"/><circle cx="158" cy="160" r="5"/><circle cx="138" cy="160" r="4"/><circle cx="176" cy="182" r="4"/></g>
-    <path d="M308 180c52-40 112-80 152-72 30 7 35 42 10 64-30 26-100 38-162 38z" fill="#18191b"/>
-    <path d="M308 182c42-27 87-50 112-45 5 31-50 63-112 71z" fill="#c8102e"/>
-    <path d="M308 188c30-16 60-30 80-28-4 19-40 38-80 42z" fill="#e0344c"/>
-    <g fill="#fff"><circle cx="454" cy="128" r="5"/><circle cx="444" cy="154" r="5"/><circle cx="466" cy="152" r="4"/><circle cx="426" cy="176" r="4"/></g>
-    <path d="M286 240 266 280q16 10 34 2l2-40z" fill="#18191b"/>
-    <path d="M266 280q16 10 34 2l-1 7q-17 8-35-2z" fill="#fff"/>
-    <ellipse cx="300" cy="210" rx="27" ry="48" transform="rotate(-18 300 210)" fill="url(#body)"/>
-    <path d="M286 172c8-12 26-16 36-6-6 20-22 34-36 30z" fill="#cfd4d8" opacity=".7"/>
-    <circle cx="320" cy="150" r="20" fill="#a3abb2"/>
-    <path d="M312 160c10 8 22 6 26-6-6 16-22 22-34 14z" fill="#18191b"/>
-    <path d="M334 146c16-14 26-22 42-30l2 3c-14 9-26 18-40 32z" fill="#18191b"/>
-    <circle cx="326" cy="144" r="3.4" fill="#111"/>
-    <circle cx="327" cy="143" r="1" fill="#fff"/>
-    <path d="M290 250l-10 14m24-10-4 14" stroke="#18191b" stroke-width="4" stroke-linecap="round"/>
-   </g>
-   <text x="584" y="326" text-anchor="end" fill="#e3e7ea" font-family="Figtree,sans-serif" font-size="15" font-style="italic">Muurkruiper, Tichodroma muraria</text>
-  </svg>
+  <div class="hero">
+  <div class="collage" role="group" aria-label="Fotocollage van Europese vogels">
+   <figure tabindex="0"><img src="img/muurkruiper.jpg" alt="Muurkruiper" style="object-position:56% 42%"><figcaption><b>Muurkruiper</b> © Carlo · CC BY-NC</figcaption></figure>
+   <figure tabindex="0"><img src="img/scharrelaar.jpg" alt="Scharrelaar" style="object-position:55% 50%"><figcaption><b>Scharrelaar</b> © Nik Borrow · CC BY-NC</figcaption></figure>
+   <figure tabindex="0"><img src="img/harlekijneend.jpg" alt="Harlekijneend" style="object-position:50% 50%"><figcaption><b>Harlekijneend</b> © Антон Виноградов · CC BY-NC</figcaption></figure>
+   <figure tabindex="0"><img src="img/pestvogel.jpg" alt="Pestvogel" style="object-position:60% 50%"><figcaption><b>Pestvogel</b> © Илья Сухов · CC BY-NC</figcaption></figure>
+   <figure tabindex="0"><img src="img/koningseider.jpg" alt="Koningseider" style="object-position:55% 50%" loading="lazy"><figcaption><b>Koningseider</b> © Paul Cools · CC BY-NC</figcaption></figure>
+   <figure tabindex="0"><img src="img/roodkopklauwier.jpg" alt="Roodkopklauwier" style="object-position:50% 50%" loading="lazy"><figcaption><b>Roodkopklauwier</b> © naturpel · CC BY-NC</figcaption></figure>
+   <figure tabindex="0"><img src="img/auerhoen.jpg" alt="Auerhoen" style="object-position:60% 50%" loading="lazy"><figcaption><b>Auerhoen</b> © Christoph Moning · CC BY</figcaption></figure>
+   <figure tabindex="0"><img src="img/purperkoet.jpg" alt="Purperkoet" style="object-position:45% 50%" loading="lazy"><figcaption><b>Purperkoet</b> © jjulio2000 · CC BY-NC</figcaption></figure>
+   <figure tabindex="0"><img src="img/lammergier.jpg" alt="Lammergier" style="object-position:72% 45%" loading="lazy"><figcaption><b>Lammergier</b> © petermcintyre · CC BY-NC</figcaption></figure>
+  </div>
+  <p class="cnote">Foto's van waarnemers op iNaturalist. Tik op een foto voor de naam en de maker.</p>
+  </div>
  </div>
 </header>
 
