@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vogelquiz voor kenners</title>
-<meta name="claude:search" content="Een moeilijke determinatiequiz over Europese vogels. Je krijgt per vogel een ingezoomde, wazige foto die steeds scherper wordt, een geluidsopname met meelopend sonogram en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Gestileerd als een veldgids met een getekende muurkruiper op een rotswand. Lijkt op een raadspel of vogelquiz voor gevorderde vogelaars.">
+<meta name="claude:search" content="Een moeilijke determinatiequiz over Europese vogels. Je krijgt per vogel een licht vervaagde foto die je voor een punt scherp kunt zien, een geluidsopname met meelopend sonogram en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Gestileerd als een veldgids met een getekende muurkruiper op een rotswand. Lijkt op een raadspel of vogelquiz voor gevorderde vogelaars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -79,6 +79,7 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 .photo{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:14px;background:var(--rock);margin-bottom:6px}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .photo.full img{object-fit:contain}
+.sharp{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:rgba(20,24,28,.82);color:#fff;font:700 15px Figtree,sans-serif;cursor:pointer}
 .credit{font-size:13px;color:var(--soft);margin:0 0 12px}
 .res li.th{grid-template-columns:72px minmax(0,1fr) auto;align-items:center}.res li img{width:72px;height:52px;object-fit:cover;border-radius:8px;display:block}
 .sound{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:4px 0 6px}
@@ -155,7 +156,7 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 <main class="band">
  <div class="wrap" id="app"></div>
  <div class="wrap">
-  <p class="rules" id="rules">Punten per vogel: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, kleine tikfouten ook. De foto begint sterk ingezoomd en wazig en wordt bij elke aanwijzing scherper; zet hem uit voor de pure tekstversie. Het geluid beluisteren kost één punt (daarna mag je het zo vaak afspelen als je wilt); terwijl het speelt tekent het sonogram mee, met hoge tonen bovenaan. Niet elke soort heeft een opname. Foto's en geluiden: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder; de geluiden zijn ingekort tot het luidste stuk van hooguit 15 seconden.</p>
+  <p class="rules" id="rules">Punten per vogel: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, kleine tikfouten ook. De foto is eerst licht vervaagd; hem scherp bekijken kost één punt, net als het geluid beluisteren (daarna mag je het zo vaak afspelen als je wilt). Zet foto of geluid uit voor een moeilijkere versie; terwijl het speelt tekent het sonogram mee, met hoge tonen bovenaan. Niet elke soort heeft een opname. Foto's en geluiden: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder; de geluiden zijn ingekort tot het luidste stuk van hooguit 15 seconden.</p>
  </div>
 </main>
 
@@ -990,6 +991,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const N=10;
 let S;
 
+const ptsNow=()=>Math.max(0,7-S.shown-(S.heard?1:0)-(S.seen?1:0))*mult();
 const mult=()=>(S.mode==='type'?2:1)*(S.hard?2:1);
 const maxC=()=>S.hard?3:6;
 const cur=()=>byName(S.q[S.i]);
@@ -1009,11 +1011,11 @@ function setupQ(){
  const b=cur();
  stopAudio();
  prep(S.q[S.i]);
- S.shown=1;S.heard=false;S.wrong=[];S.msg='';S.draft='';S.pick=null;S.phase='play';
+ S.shown=1;S.heard=false;S.seen=false;S.wrong=[];S.msg='';S.draft='';S.pick=null;S.phase='play';
  S.opts=shuf([b.n,...shuf(b.d).slice(0,3)]);
 }
 function finish(ok){
- const pts=ok?Math.max(0,7-S.shown-(S.heard?1:0))*mult():0;
+ const pts=ok?ptsNow():0;
  S.score+=pts;S.log.push({n:cur().n,pts,ok});S.phase='answered';
  if(!S.hard)S.shown=Math.max(S.shown,6);
 }
@@ -1104,7 +1106,7 @@ function togglePlay(){
  el.addEventListener('play',()=>{if(A&&A.el===el)A.blocked=false;up()});el.addEventListener('pause',up);el.addEventListener('ended',()=>{e.max=1;up()});
  el.play().catch(()=>{if(A&&A.el===el){A.blocked=true;updBtn()}});
  updBtn();
- const s2=document.querySelector('.side .sub');if(s2&&S.phase==='play'){const now=Math.max(0,7-S.shown-1)*mult();s2.textContent=`Nu goed raden levert ${now} punt${now===1?'':'en'} op.`}
+ const s2=document.querySelector('.side .sub');if(s2&&S.phase==='play'){const now=ptsNow();s2.textContent=`Nu goed raden levert ${now} punt${now===1?'':'en'} op.`}
 }
 function drawSono(){
  const cv=$('sono');if(!cv)return;
@@ -1132,8 +1134,8 @@ function render(scrollTop){
  const open=S.phase==='answered'?mx:S.shown;
  let pic='';
  if(S.photo!==false&&PH[b.n]){
-  const lv=S.phase==='answered'?6:S.shown,z=[1,3.2,2.5,1.9,1.5,1.2,1][lv],bl=[0,16,10,6,2,0,0][lv];
-  pic=`<div class="photo ${lv>=6?'full':''}"><img src="${esc(PH[b.n][0])}" alt="Foto van de gezochte vogel${lv<6?', ingezoomd en vervaagd':''}" style="transform:scale(${z});filter:${bl?'blur('+bl+'px)':'none'}"></div><p class="credit">Foto: ${esc(PH[b.n][1])}, via iNaturalist</p>`;
+  const sharp=S.seen||S.phase!=='play';
+  pic=`<div class="photo ${sharp?'full':''}"><img src="${esc(PH[b.n][0])}" alt="Foto van de gezochte vogel${sharp?'':', licht vervaagd'}" style="transform:scale(${sharp?1:1.15});filter:${sharp?'none':'blur(7px)'}">${sharp?'':'<button class="sharp" data-act="sharp">Scherp zien (−1 pt)</button>'}</div><p class="credit">Foto: ${esc(PH[b.n][1])}, via iNaturalist</p>`;
  }
  if(S.sound!==false){
   const sd=SND[b.n],free=S.heard||S.phase!=='play';
@@ -1144,7 +1146,7 @@ function render(scrollTop){
   ?`<li class="${k===S.shown-1&&S.phase==='play'&&k>0?'new':''}"><span class="pt">${(6-k)*m}<small>pt</small></span>${c}</li>`
   :`<li class="hid"><span class="pt">${(6-k)*m}<small>pt</small></span>Aanwijzing ${k+1}, nog verborgen</li>`).join('');
  let side='';
- const now=Math.max(0,7-S.shown-(S.heard?1:0))*m;
+ const now=ptsNow();
  if(S.phase==='play'){
   side+=`<h2>Welke vogel?</h2><p class="sub">Nu goed raden levert ${now} punt${now===1?'':'en'} op.</p>`;
   if(S.mode==='mc'){
@@ -1186,6 +1188,7 @@ document.addEventListener('click',e=>{
  else if(a==='foto'){S.photo=t.checked;render('noFocus')}
  else if(a==='geluid'){S.sound=t.checked;if(!t.checked)stopAudio();render('noFocus')}
  else if(a==='play')togglePlay();
+ else if(a==='sharp'){if(S.phase==='play'){S.seen=true;render('noFocus')}}
  else if(a==='new'){newGame(S.mode,S.hard);render();app.scrollIntoView({block:'start'})}
  else if(a==='opt')pickOpt(t.dataset.v);
  else if(a==='hint')hint();
