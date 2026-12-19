@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vogelquiz voor kenners</title>
-<meta name="claude:search" content="Een moeilijke determinatiequiz over Europese vogels. Je krijgt per vogel een ingezoomde, wazige foto die steeds scherper wordt en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Gestileerd als een veldgids met een getekende muurkruiper op een rotswand. Lijkt op een raadspel of vogelquiz voor gevorderde vogelaars.">
+<meta name="claude:search" content="Een moeilijke determinatiequiz over Europese vogels. Je krijgt per vogel een ingezoomde, wazige foto die steeds scherper wordt, een geluidsopname met meelopend sonogram en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Gestileerd als een veldgids met een getekende muurkruiper op een rotswand. Lijkt op een raadspel of vogelquiz voor gevorderde vogelaars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -81,6 +81,10 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 .photo.full img{object-fit:contain}
 .credit{font-size:13px;color:var(--soft);margin:0 0 12px}
 .res li.th{grid-template-columns:72px minmax(0,1fr) auto;align-items:center}.res li img{width:72px;height:52px;object-fit:cover;border-radius:8px;display:block}
+.sound{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:4px 0 6px}
+.sound canvas{width:100%;height:72px;border-radius:10px;background:#1b2026;display:block}
+.play{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--rock);color:#fff;font:700 15px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.play.paid{background:var(--red)}
 .rules{color:var(--soft);font-size:15px;margin-top:28px;max-width:70ch}
 @media(max-width:820px){header .wrap{grid-template-columns:minmax(0,1fr)}svg.art{max-height:220px}.game{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
 @media(prefers-reduced-motion:no-preference){.clues li.new{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(-6px);opacity:0}}}
@@ -98,6 +102,7 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
      <button id="m-type" data-act="mode" data-v="type">Zelf typen ×2</button>
     </div>
     <label class="tog"><input type="checkbox" id="foto" data-act="foto" checked> Met foto</label>
+    <label class="tog"><input type="checkbox" id="geluid" data-act="geluid" checked> Met geluid</label>
     <label class="tog"><input type="checkbox" id="hard" data-act="hard"> Onmogelijk ×2</label>
     <button class="btn" data-act="new">Nieuw spel</button>
    </div>
@@ -150,7 +155,7 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 <main class="band">
  <div class="wrap" id="app"></div>
  <div class="wrap">
-  <p class="rules" id="rules">Punten per vogel: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, kleine tikfouten ook. De foto begint sterk ingezoomd en wazig en wordt bij elke aanwijzing scherper; zet hem uit voor de pure tekstversie. Foto's: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker onder elke foto.</p>
+  <p class="rules" id="rules">Punten per vogel: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, kleine tikfouten ook. De foto begint sterk ingezoomd en wazig en wordt bij elke aanwijzing scherper; zet hem uit voor de pure tekstversie. Het geluid beluisteren kost één punt (daarna mag je het zo vaak afspelen als je wilt); terwijl het speelt tekent het sonogram mee, met hoge tonen bovenaan. Niet elke soort heeft een opname. Foto's en geluiden: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder; de geluiden zijn ingekort tot het luidste stuk van hooguit 15 seconden.</p>
  </div>
 </main>
 
@@ -887,6 +892,88 @@ const PH={"Muurkruiper":["img/muurkruiper.jpg","(c) Carlo, some rights reserved 
 "Blauwstaart":["img/blauwstaart.jpg","(c) ansonw38, some rights reserved (CC BY-NC)"],
 "Noordse nachtegaal":["img/noordse-nachtegaal.jpg","(c) Татьяна Губина, some rights reserved (CC BY-NC)"],
 "Buidelmees":["img/buidelmees.jpg","(c) Erik Eckstein, some rights reserved (CC BY-NC)"]};
+const SND={"Taigaboszanger":["snd/taigaboszanger.mp3","(c) Leslie Hurteau, some rights reserved (CC BY-NC)"],
+"Pallas' boszanger":["snd/pallas-boszanger.mp3","(c) Maksymilian Wojtkiewicz, some rights reserved (CC BY-NC)"],
+"Noordse boszanger":["snd/noordse-boszanger.mp3","(c) 李華, some rights reserved (CC BY-NC)"],
+"Graszanger":["snd/graszanger.mp3","(c) yoursilverybeefly, some rights reserved (CC BY-NC)"],
+"Waterrietzanger":["snd/waterrietzanger.mp3","(c) Szymon Czyżewski, some rights reserved (CC BY-NC)"],
+"Struikrietzanger":["snd/struikrietzanger.mp3","(c) Татьяна Абазова, some rights reserved (CC BY-NC)"],
+"Krekelzanger":["snd/krekelzanger.mp3","(c) Анатолий Стрила, some rights reserved (CC BY-NC)"],
+"Provençaalse grasmus":["snd/provencaalse-grasmus.mp3","no rights reserved"],
+"Withalsvliegenvanger":["snd/withalsvliegenvanger.mp3","no rights reserved"],
+"Kleine vliegenvanger":["snd/kleine-vliegenvanger.mp3","(c) Дмитрий Кошелев, some rights reserved (CC BY-NC)"],
+"Roodkeelpieper":["snd/roodkeelpieper.mp3","(c) Natalia Melnikova, some rights reserved (CC BY-NC)"],
+"Citroenkwikstaart":["snd/citroenkwikstaart.mp3","(c) Владимир Джерихов, some rights reserved (CC BY-NC)"],
+"Grote pieper":["snd/grote-pieper.mp3","(c) admss, some rights reserved (CC BY-NC)"],
+"Rotsmus":["snd/rotsmus.mp3","(c) João Esteves, some rights reserved (CC BY-NC)"],
+"Sneeuwvink":["snd/sneeuwvink.mp3","(c) roby, some rights reserved (CC BY-NC)"],
+"Alpenheggenmus":["snd/alpenheggenmus.mp3","(c) JudithKloibhofer, some rights reserved (CC BY-NC)"],
+"Haakbek":["snd/haakbek.mp3","(c) Adam Ross, some rights reserved (CC BY-NC)"],
+"Witbandkruisbek":["snd/witbandkruisbek.mp3","(c) Spencer Hardy, some rights reserved (CC BY-NC)"],
+"Roodmus":["snd/roodmus.mp3","(c) Robin U., some rights reserved (CC BY-NC)"],
+"Taigagaai":["snd/taigagaai.mp3","(c) Tero Linjama, some rights reserved (CC BY)"],
+"Notenkraker":["snd/notenkraker.mp3","(c) Alexander Täuber, some rights reserved (CC BY-NC)"],
+"Alpenkraai":["snd/alpenkraai.mp3","(c) David Gutierrez, some rights reserved (CC BY-NC)"],
+"Witrugspecht":["snd/witrugspecht.mp3","(c) Maksymilian Wojtkiewicz, some rights reserved (CC BY-NC)"],
+"Drieteenspecht":["snd/drieteenspecht.mp3","(c) Aleksey Levashkin, some rights reserved (CC BY-NC)"],
+"Grijskopspecht":["snd/grijskopspecht.mp3","(c) hercynia, some rights reserved (CC BY-NC)"],
+"Middelste bonte specht":["snd/middelste-bonte-specht.mp3","(с) Андрей Радыгин, некоторые права защищены (CC BY-NC)"],
+"Ruigpootuil":["snd/ruigpootuil.mp3","(c) Phil Chaon, some rights reserved (CC BY-NC)"],
+"Dwerguil":["snd/dwerguil.mp3","(c) Aleksey Levashkin, some rights reserved (CC BY-NC)"],
+"Sperweruil":["snd/sperweruil.mp3","(c) Ryan Andrews, some rights reserved (CC BY-NC)"],
+"Laplanduil":["snd/laplanduil.mp3","(c) Dan Dugan, some rights reserved (CC BY-NC)"],
+"Dwergooruil":["snd/dwergooruil.mp3","(c) Jakob Fahr, some rights reserved (CC BY-NC)"],
+"Slangenarend":["snd/slangenarend.mp3","(c) Marco Gasponi, some rights reserved (CC BY-NC)"],
+"Dwergarend":["snd/dwergarend.mp3","(c) Tom JAMONNEAU, some rights reserved (CC BY-NC)"],
+"Schreeuwarend":["snd/schreeuwarend.mp3","(c) Aurelijus Narbutas, some rights reserved (CC BY)"],
+"Roodpootvalk":["snd/roodpootvalk.mp3","(c) Екатерина Кормина, some rights reserved (CC BY-NC)"],
+"Eleonora's valk":["snd/eleonora-s-valk.mp3","(c) Jean-Léonard Stör, some rights reserved (CC BY-NC)"],
+"Kleine torenvalk":["snd/kleine-torenvalk.mp3","(c) mauro_fioretto, some rights reserved (CC BY-NC)"],
+"Kleine trap":["snd/kleine-trap.mp3","(c) Axel Gosseries, some rights reserved (CC BY-NC)"],
+"Vorkstaartplevier":["snd/vorkstaartplevier.mp3","(c) Albert Ros, some rights reserved (CC BY-NC)"],
+"Morinelplevier":["snd/morinelplevier.mp3","(c) Karolina Stąpór, some rights reserved (CC BY-NC)"],
+"Terekruiter":["snd/terekruiter.mp3","(c) Vitaly Polyakov, some rights reserved (CC BY-NC)"],
+"Poelruiter":["snd/poelruiter.mp3","(c) tatianakirova, some rights reserved (CC BY-NC)"],
+"Grauwe franjepoot":["snd/grauwe-franjepoot.mp3","(c) Bodo Sonnenburg, some rights reserved (CC BY-NC)"],
+"Audouins meeuw":["snd/audouins-meeuw.mp3","(c) Valentino Traversa, some rights reserved (CC BY-NC)"],
+"Witwangstern":["snd/witwangstern.mp3","(c) Algis Kvaraciejus, some rights reserved (CC BY-NC)"],
+"Lachstern":["snd/lachstern.mp3","(c) Wayne Fidler, some rights reserved (CC BY-NC)"],
+"Witkopeend":["snd/witkopeend.mp3","(c) dbeadle, some rights reserved (CC BY-NC)"],
+"Ralreiger":["snd/ralreiger.mp3","(c) Viktor Kovačević, some rights reserved (CC BY-NC)"],
+"Purperkoet":["snd/purperkoet.mp3","(c) joaotomas, some rights reserved (CC BY-NC)"],
+"Kamkoet":["snd/kamkoet.mp3","(c) Nelson Conceição, some rights reserved (CC BY-NC)"],
+"Kleinst waterhoen":["snd/kleinst-waterhoen.mp3","(c) Константин Самодуров, some rights reserved (CC BY-NC)"],
+"Hazelhoen":["snd/hazelhoen.mp3","(c) lehtis, some rights reserved (CC BY-NC)"],
+"Bosgors":["snd/bosgors.mp3","(c) Juha Kinnunen, some rights reserved (CC BY-NC)"],
+"Dwerggors":["snd/dwerggors.mp3","(c) Andrzej Cz., some rights reserved (CC BY-NC)"],
+"Ortolaan":["snd/ortolaan.mp3","(c) Bodo Sonnenburg, some rights reserved (CC BY-NC)"],
+"Kalanderleeuwerik":["snd/kalanderleeuwerik.mp3","(c) anton_abushin, some rights reserved (CC BY-NC)"],
+"Duponts leeuwerik":["snd/duponts-leeuwerik.mp3","(c) Simon Piqué Caillou, some rights reserved (CC BY-NC)"],
+"Theklaleeuwerik":["snd/theklaleeuwerik.mp3","(c) Andrew Lamb, some rights reserved (CC BY-NC)"],
+"Blauwe rotslijster":["snd/blauwe-rotslijster.mp3","(c) zm77, some rights reserved (CC BY)"],
+"Zwarte tapuit":["snd/zwarte-tapuit.mp3","(c) naturpel, some rights reserved (CC BY-NC)"],
+"Rouwmees":["snd/rouwmees.mp3","(c) yelena_antipova, some rights reserved (CC BY)"],
+"Bruinkopmees":["snd/bruinkopmees.mp3","(c) tomipuhakka, some rights reserved (CC BY-NC)"],
+"Azuurmees":["snd/azuurmees.mp3","(c) tsekhmister_k, some rights reserved (CC BY-NC)"],
+"Rotsklever":["snd/rotsklever.mp3","(c) Benjámin Gábor Balog, some rights reserved (CC BY)"],
+"Corsicaanse boomklever":["snd/corsicaanse-boomklever.mp3","(c) Demian Hiß, some rights reserved (CC BY)"],
+"Kleine klapekster":["snd/kleine-klapekster.mp3","(c) Alena Fionina / Алёна Фионина, some rights reserved (CC BY-NC)"],
+"Maskerklauwier":["snd/maskerklauwier.mp3","(c) Stuart Fisher, some rights reserved (CC BY)"],
+"Scharrelaar":["snd/scharrelaar.mp3","(c) Yves Bas, some rights reserved (CC BY)"],
+"Kuifkoekoek":["snd/kuifkoekoek.mp3","(c) maayan-p, some rights reserved (CC BY-NC)"],
+"Moorse nachtzwaluw":["snd/moorse-nachtzwaluw.mp3","(c) Jan Ebr &amp; Ivana Ebrová, some rights reserved (CC BY)"],
+"Rotszwaluw":["snd/rotszwaluw.mp3","(c) roby, some rights reserved (CC BY-NC)"],
+"Kuifaalscholver":["snd/kuifaalscholver.mp3","(c) David Bellamy, some rights reserved (CC BY-NC)"],
+"Zwarte zeekoet":["snd/zwarte-zeekoet.mp3","(c) mkkennedy, some rights reserved (CC BY-NC)"],
+"Kleine alk":["snd/kleine-alk.mp3","(c) eva_pos, some rights reserved (CC BY-NC)"],
+"Roze spreeuw":["snd/roze-spreeuw.mp3","(c) Bodo Nuñez Oberg, some rights reserved (CC BY-NC)"],
+"Citroensijs":["snd/citroensijs.mp3","(c) Noam Hernández Pagany, some rights reserved (CC BY-NC)"],
+"Woestijnvink":["snd/woestijnvink.mp3","(c) Tero Linjama, some rights reserved (CC BY)"],
+"Grijze wouw":["snd/grijze-wouw.mp3","(c) Marion Maclean, some rights reserved (CC BY-NC)"],
+"Rosse waaierstaart":["snd/rosse-waaierstaart.mp3","no rights reserved"],
+"Blauwstaart":["snd/blauwstaart.mp3","(c) Chengqian Zheng, some rights reserved (CC BY-NC)"],
+"Noordse nachtegaal":["snd/noordse-nachtegaal.mp3","(c) Oleksii Vasyliuk, some rights reserved (CC BY)"],
+"Buidelmees":["snd/buidelmees.mp3","(c) Thomas ARMAND, some rights reserved (CC BY-NC)"]};
 const $=i=>document.getElementById(i);
 const app=$('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -914,17 +1001,18 @@ function newGame(mode,hard){
  if(pool.length<N){seen=[];pool=B}
  const q=shuf(pool).slice(0,N).map(b=>b.n);
  store.set('vq-seen',seen.concat(q));
- S={mode:mode||S?.mode||'mc',hard:hard??S?.hard??false,photo:S?.photo??true,q,i:0,score:0,log:[],phase:'play'};
+ S={mode:mode||S?.mode||'mc',hard:hard??S?.hard??false,photo:S?.photo??true,sound:S?.sound??true,q,i:0,score:0,log:[],phase:'play'};
  q.forEach(n=>{const im=new Image();im.src=PH[n][0]});
  setupQ();
 }
 function setupQ(){
  const b=cur();
- S.shown=1;S.wrong=[];S.msg='';S.draft='';S.pick=null;S.phase='play';
+ stopAudio();
+ S.shown=1;S.heard=false;S.wrong=[];S.msg='';S.draft='';S.pick=null;S.phase='play';
  S.opts=shuf([b.n,...shuf(b.d).slice(0,3)]);
 }
 function finish(ok){
- const pts=ok?(7-S.shown)*mult():0;
+ const pts=ok?Math.max(0,7-S.shown-(S.heard?1:0))*mult():0;
  S.score+=pts;S.log.push({n:cur().n,pts,ok});S.phase='answered';
  if(!S.hard)S.shown=Math.max(S.shown,6);
 }
@@ -956,6 +1044,58 @@ function pickOpt(n){
  S.pick=n;finish(n===cur().n);render();
 }
 
+let P=null,actx=null,an=null,raf=0,sono=null;
+const ptime=()=>P?(P.playing?actx.currentTime-P.t0:P.off):0;
+function stopAudio(){if(P&&P.src){P.src.onended=null;try{P.src.stop()}catch(e){}}P=null;cancelAnimationFrame(raf);sono=null}
+function startAt(off){
+ const src=actx.createBufferSource();src.buffer=P.buf;src.connect(an);
+ src.onended=()=>{if(P&&P.src===src){P.playing=false;P.off=P.buf.duration;cancelAnimationFrame(raf);drawSono();render('noFocus')}};
+ src.start(0,off);P.src=src;P.t0=actx.currentTime-off;P.playing=true;
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+}
+async function togglePlay(){
+ const b=cur(),sd=SND[b.n];if(!sd)return;
+ actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+ if(actx.state==='suspended')actx.resume();
+ if(!an){an=actx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;an.connect(actx.destination)}
+ if(P&&P.name===b.n){
+  if(!P.buf)return;
+  if(P.playing){P.off=ptime();P.playing=false;P.src.onended=null;P.src.stop();cancelAnimationFrame(raf)}
+  else startAt(P.off>=P.buf.duration-0.05?0:P.off);
+  render('noFocus');return;
+ }
+ if(S.phase==='play')S.heard=true;
+ stopAudio();
+ const me=P={name:b.n,off:0,playing:false,buf:null};
+ sono=document.createElement('canvas');sono.width=900;sono.height=200;sono.lx=0;
+ render('noFocus');
+ try{
+  const ab=await (await fetch(sd[0])).arrayBuffer();
+  const buf=await new Promise((ok,no)=>actx.decodeAudioData(ab,ok,no));
+  if(P!==me)return;P.buf=buf;startAt(0);
+ }catch(e){if(P===me){P=null;const c=$('playbtn');if(c)c.textContent='Afspelen lukt niet'}return}
+ render('noFocus');
+}
+function tick(){
+ if(!P||!P.buf||!sono)return;
+ const d=P.buf.duration,x=Math.min(sono.width,Math.round(ptime()/d*sono.width)),c=sono.getContext('2d');
+ if(x>sono.lx){
+  const f=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(f);
+  const top=Math.floor(f.length*11000/(actx.sampleRate/2)),H=sono.height;
+  for(let y=0;y<H;y++){const v=f[Math.floor((1-y/H)*top)]/255,a=Math.max(0,(v-.35)/.65);if(a>0){c.fillStyle=`rgba(255,${Math.round(120+135*a)},${Math.round(130+125*a)},${a})`;c.fillRect(sono.lx,y,x-sono.lx+1,1)}}
+  sono.lx=x;
+ }
+ drawSono();if(P.playing)raf=requestAnimationFrame(tick);
+}
+function drawSono(){
+ const cv=$('sono');if(!cv)return;
+ const w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;
+ if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
+ const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
+ if(sono)c.drawImage(sono,0,0,cv.width,cv.height);
+ if(P&&P.buf){const x=(ptime()/P.buf.duration)*cv.width;c.fillStyle='rgba(255,255,255,.5)';c.fillRect(x,0,1.5*r,cv.height)}
+ else if(!sono){c.fillStyle='rgba(255,255,255,.35)';c.font=(13*r)+'px Figtree,sans-serif';c.fillText('Sonogram verschijnt tijdens het afspelen',10*r,cv.height/2+4*r)}
+}
 function cluesOf(b){return [...b.c.map(esc),'Wetenschappelijke naam: <i>'+esc(b.l)+'</i>']}
 
 function render(scrollTop){
@@ -963,6 +1103,7 @@ function render(scrollTop){
  $('m-type').setAttribute('aria-pressed',S.mode==='type');
  $('hard').checked=S.hard;
  $('foto').checked=S.photo!==false;
+ $('geluid').checked=S.sound!==false;
  if(S.phase==='done'){renderDone();return}
  const b=cur(),cl=cluesOf(b),mx=maxC(),m=mult();
  const dots=S.q.map((_,k)=>{const l=S.log[k];return `<i class="${l?(l.ok?'ok':'no'):''}${k===S.i?' cur':''}"></i>`}).join('');
@@ -972,11 +1113,16 @@ function render(scrollTop){
   const lv=S.phase==='answered'?6:S.shown,z=[1,3.2,2.5,1.9,1.5,1.2,1][lv],bl=[0,16,10,6,2,0,0][lv];
   pic=`<div class="photo ${lv>=6?'full':''}"><img src="${esc(PH[b.n][0])}" alt="Foto van de gezochte vogel${lv<6?', ingezoomd en vervaagd':''}" style="transform:scale(${z});filter:${bl?'blur('+bl+'px)':'none'}"></div><p class="credit">Foto: ${esc(PH[b.n][1])}, via iNaturalist</p>`;
  }
+ if(S.sound!==false){
+  const sd=SND[b.n],free=S.heard||S.phase!=='play';
+  pic+=sd?`<div class="sound"><button class="play ${S.heard?'paid':''}" data-act="play" id="playbtn">${P&&P.name===b.n?(!P.buf?'Laden…':P.playing?'Pauze':'Luister'):'Luister'+(free?'':' (−1 pt)')}</button><canvas id="sono" aria-label="Sonogram van de opname"></canvas></div><p class="credit">Geluid: ${esc(sd[1])}, via iNaturalist, ingekort</p>`
+   :`<p class="credit">Van deze vogel heb ik geen bruikbare opname.</p>`;
+ }
  const lis=cl.slice(0,mx).map((c,k)=>k<open
   ?`<li class="${k===S.shown-1&&S.phase==='play'&&k>0?'new':''}"><span class="pt">${(6-k)*m}<small>pt</small></span>${c}</li>`
   :`<li class="hid"><span class="pt">${(6-k)*m}<small>pt</small></span>Aanwijzing ${k+1}, nog verborgen</li>`).join('');
  let side='';
- const now=(7-S.shown)*m;
+ const now=Math.max(0,7-S.shown-(S.heard?1:0))*m;
  if(S.phase==='play'){
   side+=`<h2>Welke vogel?</h2><p class="sub">Nu goed raden levert ${now} punt${now===1?'':'en'} op.</p>`;
   if(S.mode==='mc'){
@@ -996,6 +1142,7 @@ function render(scrollTop){
  }
  app.innerHTML=`<div class="stat"><span>Vogel <b>${S.i+1}</b> van ${N}</span><span>Score <b>${S.score}</b></span><div class="dots" aria-hidden="true">${dots}</div></div>
  <div class="game"><div>${pic}<ol class="clues" aria-label="Aanwijzingen">${lis}</ol></div><aside class="side">${side}</aside></div>`;
+ drawSono();
  const g=$('guess');if(g&&scrollTop!=='noFocus'&&S.mode==='type')g.focus({preventScroll:true});
  if(S.phase==='answered')$('nextbtn')?.focus({preventScroll:true});
 }
@@ -1015,6 +1162,8 @@ document.addEventListener('click',e=>{
  if(a==='mode'){newGame(t.dataset.v,S.hard);render()}
  else if(a==='hard'){newGame(S.mode,t.checked);render()}
  else if(a==='foto'){S.photo=t.checked;render('noFocus')}
+ else if(a==='geluid'){S.sound=t.checked;if(!t.checked)stopAudio();render('noFocus')}
+ else if(a==='play')togglePlay();
  else if(a==='new'){newGame(S.mode,S.hard);render();app.scrollIntoView({block:'start'})}
  else if(a==='opt')pickOpt(t.dataset.v);
  else if(a==='hint')hint();
