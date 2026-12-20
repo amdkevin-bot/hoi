@@ -1,0 +1,47 @@
+{
+ "k": "fq",
+ "noun": "vis",
+ "nlDef": false,
+ "nlLabel": "Alleen zoet water",
+ "poolOn": " soorten uit zoet water",
+ "poolOff": " Nederlandse soorten",
+ "catOn": "Alleen zoet water",
+ "catOff": "Alle soorten",
+ "title": "Vissenquiz voor kenners",
+ "h1": "Vissen voor kenners",
+ "intro": "Tien vissen, gekozen uit <span id=\"pool\">104 Nederlandse soorten</span> uit sloot, beek, rivier, Waddenzee en Noordzee. Veel ervan zijn klein, zeldzaam of lijken sprekend op een andere soort. Elke aanwijzing maakt het makkelijker, maar kost punten. Raad zo vroeg mogelijk.",
+ "palette": "--rock:#163447;--rock2:#21465e;--red:#c94f1c;--redsoft:light-dark(#fde6da,#3d2216)",
+ "deep": "#0e2433",
+ "cap": "rgba(9,22,32,.85)",
+ "sono": "#18221c",
+ "collage": "  <div class=\"collage\" role=\"group\" aria-label=\"Fotocollage van Nederlandse vissen\">\n   <figure tabindex=\"0\"><img src=\"img/rode-poon.jpg\" alt=\"Rode poon\" style=\"object-position:50% 50%\"><figcaption><b>Rode poon</b> © Frédéric ANDRE · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/zonnebaars.jpg\" alt=\"Zonnebaars\" style=\"object-position:50% 50%\"><figcaption><b>Zonnebaars</b> © Riccardo Novaga · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/zonnevis.jpg\" alt=\"Zonnevis\" style=\"object-position:50% 50%\"><figcaption><b>Zonnevis</b> © Sylvain Le Bris · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/kortsnuitzeepaardje.jpg\" alt=\"Kortsnuitzeepaardje\" style=\"object-position:50% 40%\"><figcaption><b>Kortsnuitzeepaardje</b> © Stefan · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/mul.jpg\" alt=\"Mul\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Mul</b> © Sylvain Le Bris · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/snotolf.jpg\" alt=\"Snotolf\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Snotolf</b> © Emil B · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/driedoornige-stekelbaars.jpg\" alt=\"Driedoornige stekelbaars\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Driedoornige stekelbaars</b> © Riccardo Novaga · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/elrits.jpg\" alt=\"Elrits\" style=\"object-position:40% 50%\" loading=\"lazy\"><figcaption><b>Elrits</b> © Axel Gosseries · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/snoek.jpg\" alt=\"Snoek\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Snoek</b> © w4l3nt1n · CC BY-NC</figcaption></figure>\n  </div>",
+ "rules": "Punten per vis: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, ook oudere namen als aal, voorn of beekforel en kleine tikfouten. De foto is gratis; zet hem uit voor een moeilijkere versie. Met Alleen zoet water krijg je de 56 soorten uit sloten, plassen, beken en rivieren, inclusief trekvissen als zalm, fint en prikken, een paar uitgezette exoten, en bot en dunlipharder, die ver het zoete water op zwemmen. Foto's: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder. Het rustige natuurgeluid op de achtergrond (een beekje en kabbelend water aan de oever, met merel, zanglijster en houtduif) begint bij je eerste tik en is uit te zetten met Natuurgeluid. De vogels zijn opnames van M S en hettyjerry (CC BY-NC) en Jono (CC BY) via iNaturalist; het water is nagebootst.",
+ "search": "Een moeilijke determinatiequiz over Nederlandse vissen uit sloot, rivier, Waddenzee en Noordzee, met optioneel alleen de zoetwatersoorten. Je krijgt per vis een foto en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Goed geraden soorten verzamel je in een album, en er is een gedeelde highscorelijst. Diepblauwe waterstijl met een fotocollage op het startscherm en een rustig natuurgeluid; elk scherm past precies op een liggende iPad. Lijkt op een raadspel of viskennisquiz voor kenners.",
+ "ranks": [
+  [
+   0,
+   "Dobberstaarder"
+  ],
+  [
+   15,
+   "Slootjesvisser"
+  ],
+  [
+   30,
+   "Schepnetkampioen"
+  ],
+  [
+   50,
+   "Pierenvisser op de kade"
+  ],
+  [
+   70,
+   "Visstandbemonsteraar"
+  ],
+  [
+   85,
+   "Feije-niveau"
+  ]
+ ],
+ "noSnd": ""
+}

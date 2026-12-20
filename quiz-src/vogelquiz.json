@@ -1,0 +1,47 @@
+{
+ "k": "vq",
+ "noun": "vogel",
+ "nlDef": true,
+ "nlLabel": "Alleen Nederland",
+ "poolOn": " soorten die in Nederland voorkomen",
+ "poolOff": " Europese soorten",
+ "catOn": "Alleen Nederland",
+ "catOff": "Heel Europa",
+ "title": "Vogelquiz voor kenners",
+ "h1": "Vogelquiz voor kenners",
+ "intro": "Tien vogels, gekozen uit <span id=\"pool\">166 soorten die in Nederland voorkomen</span>, veel ervan zeldzaam, schuw of verraderlijk veel lijkend op een andere soort. Elke aanwijzing maakt het makkelijker, maar kost punten. Raad zo vroeg mogelijk.",
+ "palette": "--rock:#2c343c;--rock2:#3c4650;--red:#c8102e;--redsoft:light-dark(#fbe3e7,#3d1820)",
+ "deep": "#1f262d",
+ "cap": "rgba(20,24,28,.85)",
+ "sono": "#1b2026",
+ "collage": "  <div class=\"collage\" role=\"group\" aria-label=\"Fotocollage van Europese vogels\">\n   <figure tabindex=\"0\"><img src=\"img/pestvogel.jpg\" alt=\"Pestvogel\" style=\"object-position:60% 50%\"><figcaption><b>Pestvogel</b> © Илья Сухов · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/roodkopklauwier.jpg\" alt=\"Roodkopklauwier\" style=\"object-position:50% 50%\"><figcaption><b>Roodkopklauwier</b> © naturpel · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/scharrelaar.jpg\" alt=\"Scharrelaar\" style=\"object-position:55% 50%\"><figcaption><b>Scharrelaar</b> © Nik Borrow · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/roze-spreeuw.jpg\" alt=\"Roze spreeuw\" style=\"object-position:50% 45%\"><figcaption><b>Roze spreeuw</b> © Бобаченко Елена · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/citroenkwikstaart.jpg\" alt=\"Citroenkwikstaart\" style=\"object-position:55% 50%\" loading=\"lazy\"><figcaption><b>Citroenkwikstaart</b> © egorbirder · CC BY</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/waterspreeuw.jpg\" alt=\"Waterspreeuw\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Waterspreeuw</b> © \\nDirk-Jan van Roest · CC BY</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/ijsgors.jpg\" alt=\"IJsgors\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>IJsgors</b> © Joanne Muis Redwood · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/roodhalsgans.jpg\" alt=\"Roodhalsgans\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Roodhalsgans</b> © Christoph Moning · CC BY</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/blauwstaart.jpg\" alt=\"Blauwstaart\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Blauwstaart</b> © ansonw38 · CC BY-NC</figcaption></figure>\n  </div>",
+ "rules": "Punten per vogel: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, kleine tikfouten ook. De foto is gratis. Het geluid beluisteren kost één punt; daarna mag je het zo vaak afspelen als je wilt. Zet op het startscherm foto of geluid uit voor een moeilijkere versie; terwijl het speelt tekent het sonogram mee, met hoge tonen bovenaan. Niet elke soort heeft een opname. Met Alleen Nederland krijg je soorten die hier broeden, doortrekken, overwinteren of (bijna) elk jaar als dwaalgast opduiken; zet het uit om ook de soorten mee te nemen die alleen elders in Europa voorkomen. Foto's en geluiden: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder; de geluiden zijn ingekort tot het luidste stuk van hooguit 15 seconden. Het rustige natuurgeluid op de achtergrond begint bij je eerste tik, valt stil zolang een quizopname speelt en is uit te zetten met Natuurgeluid. Het is gemengd uit opnames van merel, roodborst, zanglijster, zwartkop, vink, koolmees en houtduif (geen van alle soorten uit de quiz) van M S, enormekever, wolfshaar, Jono, hettyjerry, wasdadan en romkeh via iNaturalist (CC BY-NC en CC BY), met zacht nagebootst bladerruisen en wind.",
+ "search": "Een moeilijke determinatiequiz over Europese vogels, standaard met alleen de soorten die in Nederland voorkomen. Je krijgt per vogel een foto, vaak een geluidsopname met meelopend sonogram, en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Goed geraden soorten verzamel je in een album, en er is een gedeelde highscorelijst. Leisteengrijze veldgidsstijl met een fotocollage op het startscherm; elk scherm past precies op een liggende iPad. Lijkt op een raadspel of vogelkennisquiz voor kenners.",
+ "ranks": [
+  [
+   0,
+   "Zondagsvogelaar"
+  ],
+  [
+   15,
+   "Tuinvogeltellertje"
+  ],
+  [
+   30,
+   "Vogelaar met telescoop"
+  ],
+  [
+   50,
+   "Twitcher"
+  ],
+  [
+   70,
+   "Vogelringer"
+  ],
+  [
+   85,
+   "Feije-niveau"
+  ]
+ ],
+ "noSnd": "Van deze vogel heb ik geen bruikbare opname."
+}

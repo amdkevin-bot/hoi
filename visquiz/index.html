@@ -4,54 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vissenquiz voor kenners</title>
+<meta name="claude:search" content="Een moeilijke determinatiequiz over Nederlandse vissen uit sloot, rivier, Waddenzee en Noordzee, met optioneel alleen de zoetwatersoorten. Je krijgt per vis een foto en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Goed geraden soorten verzamel je in een album, en er is een gedeelde highscorelijst. Diepblauwe waterstijl met een fotocollage op het startscherm en een rustig natuurgeluid; elk scherm past precies op een liggende iPad. Lijkt op een raadspel of viskennisquiz voor kenners.">
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="Een moeilijke determinatiequiz over Nederlandse vissen uit sloot, rivier, Waddenzee en Noordzee, met optioneel alleen de zoetwatersoorten. Je krijgt per vis een foto en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Diepblauwe waterstijl met bovenaan een fotocollage van onder meer een rode poon, zonnevis en zonnebaars, en een rustig natuurgeluid van water en vogels. Lijkt op een raadspel of viskennisquiz voor kenners.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f2ee,#15191e);--ink:light-dark(#1b1f24,#ece8e1);--soft:light-dark(#5b636c,#a9b0b8);
 --card:light-dark(#ffffff,#20262d);--line:light-dark(#dcd8d0,#323a43);
---rock:#163447;--rock2:#21465e;--red:#c94f1c;--redsoft:light-dark(#fde6da,#3d2216);--ok:light-dark(#1f7a4d,#5fcf94);--okbg:light-dark(#e2f4ea,#173226)}
+--rock:#163447;--rock2:#21465e;--red:#c94f1c;--redsoft:light-dark(#fde6da,#3d2216);--deep:#0e2433;--cap:rgba(9,22,32,.85);--sono:#18221c;--ok:light-dark(#1f7a4d,#5fcf94);--okbg:light-dark(#e2f4ea,#173226)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
-.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+[hidden]{display:none!important}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header{background:var(--rock);color:#eef0f2;padding-block:clamp(20px,3vw,40px) 0}
-header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:end}
-header h1{font-size:clamp(34px,5vw,52px)}
-header p{color:#c6ccd2;max-width:34em;margin:12px 0 18px}
-.setup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:clamp(20px,3vw,40px)}
-.seg{display:inline-flex;background:#0e2433;border-radius:12px;padding:4px}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible,audio:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+
+/* Startscherm */
+.start{background:var(--rock);color:#eef0f2;min-height:100vh;min-height:100dvh;display:flex;padding-top:clamp(18px,3vw,40px);padding-bottom:clamp(18px,3vw,40px)}
+.start .wrap{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,44px);align-items:center}
+.start h1{font-size:clamp(30px,min(5vw,8.5vh),54px)}
+.start .intro{color:#c6ccd2;max-width:34em;margin:12px 0 16px}
+.setup{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.seg{display:inline-flex;background:var(--deep);border-radius:12px;padding:4px}
 .seg button{background:none;color:#c6ccd2;border:0;border-radius:9px;padding:0 14px;min-height:40px;font:600 15px Figtree,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:#eef0f2;color:var(--rock)}
 .tog{display:inline-flex;align-items:center;gap:8px;color:#eef0f2;font-weight:600;cursor:pointer;min-height:44px;padding:0 4px}
 .tog input{width:20px;height:20px;accent-color:var(--red)}
 .btn{font:700 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--red);color:#fff}
+.btn.big{min-height:54px;font-size:18px;padding:0 28px}
 .btn.ghost{background:transparent;color:inherit;border:2px solid var(--line)}
-.btn:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
-.hero{align-self:stretch;display:flex;flex-direction:column;justify-content:end}
-.collage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;height:330px;border-radius:14px;overflow:hidden}
-.collage figure{position:relative;margin:0;overflow:hidden;background:#0e2433;outline:none}
+.start .btn.ghost,.chip{border:2px solid rgba(255,255,255,.28);color:#eef0f2;background:transparent}
+.btn:disabled,.chip:disabled{opacity:.45;cursor:default}
+.go{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:16px}
+.go .where{color:#c6ccd2;font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;cursor:pointer}
+.mine{color:#c6ccd2;font-size:14px;margin:12px 0 0}
+.hero{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.collage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;height:min(56vh,400px);border-radius:14px;overflow:hidden}
+.collage figure{position:relative;margin:0;overflow:hidden;background:var(--deep);outline:none}
 .collage figure:first-child{grid-column:span 2;grid-row:span 2}
 .collage img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
-.collage figcaption{position:absolute;inset:auto 0 0 0;padding:18px 8px 6px;font-size:12px;line-height:1.3;color:#eef0f2;background:linear-gradient(transparent,rgba(9,22,32,.85));opacity:0;transition:opacity .2s}
+.collage figcaption{position:absolute;inset:auto 0 0 0;padding:18px 8px 6px;font-size:12px;line-height:1.3;color:#eef0f2;background:linear-gradient(transparent,var(--cap));opacity:0;transition:opacity .2s}
 .collage figcaption b{display:block;font-size:13px}
 .collage figure:hover figcaption,.collage figure:focus figcaption{opacity:1}
 .collage figure:focus-visible{box-shadow:inset 0 0 0 3px #f2b705}
 @media(hover:hover){.collage figure:hover img{transform:scale(1.04)}}
-header p.cnote{font-size:12px;color:#9aa3ab;margin:6px 0 14px;max-width:none}
-main{padding-block:clamp(20px,3vw,36px) 48px}
-.stat{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:18px;color:var(--soft)}
+.cnote{font-size:12px;color:#9aa3ab;margin:6px 0 0}
+
+/* Spelscherm */
+.play-s{padding-top:14px;padding-bottom:32px}
+.stat{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-bottom:14px;color:var(--soft)}
 .stat b{color:var(--ink);font-size:22px;font-family:Fraunces,Georgia,serif}
+.stat .amb{margin-left:auto}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .dots i.ok{background:var(--ok)}.dots i.no{background:var(--red)}.dots i.cur{outline:2px solid var(--ink);outline-offset:2px}
+.mini{font:600 14px Figtree,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.mini[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.photo{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:14px;background:var(--rock);margin-bottom:6px;display:block;width:100%;border:0;padding:0}
+button.photo{cursor:zoom-in}
+.photo img{width:100%;height:100%;object-fit:contain;display:block}
+.photo .zoom{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:3px 9px;font:600 12px Figtree,sans-serif}
+.credit{font-size:13px;color:var(--soft);margin:0 0 12px}
+.sound{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:4px 0 6px}
+.sound canvas{width:100%;height:72px;border-radius:10px;background:var(--sono);display:block}
+.play{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--rock);color:#fff;font:700 15px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.play.paid{background:var(--red)}
 ol.clues{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .clues li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 64px;position:relative;font-size:17px}
 .clues li .pt{position:absolute;left:14px;top:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;align-content:center;line-height:1;background:var(--rock);color:#fff;font:700 15px Figtree,sans-serif}
@@ -59,19 +84,19 @@ ol.clues{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .clues li.hid{color:var(--soft);background:transparent;border-style:dashed;font-size:15px}
 .clues li.hid .pt{background:var(--line);color:var(--soft)}
 .clues li.new{border-color:var(--red)}
-.side{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;position:sticky;top:16px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .side h2{font-size:24px;margin-bottom:4px}
-.side .sub{color:var(--soft);margin:0 0 14px;font-size:15px}
+.sub{color:var(--soft);margin:0 0 14px;font-size:15px}
 .opts{display:grid;gap:10px}
 .opt{text-align:left;font:600 17px Figtree,sans-serif;min-height:52px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center}
 .opt:hover:not(:disabled){border-color:var(--ink)}
 .opt kbd{font:600 13px Figtree,sans-serif;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
 .opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redsoft)}
 form.guess{display:flex;gap:8px}
-form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+form.guess input,form.hsave input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .msg{min-height:1.5em;margin:10px 0 0;font-weight:600}
-.msg.no{color:var(--red)}.msg.ok{color:var(--ok)}
+.msg.no{color:var(--red)}
 .tried{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tried s{background:var(--redsoft);border-radius:8px;padding:2px 8px;font-size:14px}
 .reveal{border-top:2px solid var(--line);margin-top:16px;padding-top:14px}
@@ -79,869 +104,242 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 .reveal .lat{font-style:italic;color:var(--soft);margin:4px 0 2px}
 .reveal .big{font:700 40px Fraunces,Georgia,serif;color:var(--red)}
 .reveal .big.ok{color:var(--ok)}
-.res{max-width:820px}
-.res h2{font-size:clamp(32px,4.5vw,48px)}
-.res .score{font:700 clamp(56px,9vw,96px)/1 Fraunces,Georgia,serif;color:var(--red);margin:14px 0 4px}
+.badge{display:inline-block;background:var(--okbg);color:var(--ok);border-radius:8px;padding:2px 10px;font:700 13px Figtree,sans-serif;margin-left:10px;vertical-align:middle}
+
+/* Uitslag */
+.done-s{padding-top:24px;padding-bottom:40px}
+.res h2{font-size:clamp(28px,min(4.5vw,7vh),46px)}
+.res .score{font:700 clamp(52px,min(9vw,13vh),96px)/1 Fraunces,Georgia,serif;color:var(--red);margin:10px 0 4px}
+.res .fresh{font-weight:700;color:var(--ok);margin:0 0 10px}
 .res ul{list-style:none;padding:0;margin:18px 0;display:grid;gap:6px}
-.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.res li i{color:var(--soft);display:block;font-size:14px}
-.res li b{font-size:20px;font-family:Fraunces,Georgia,serif;align-self:center}
-.res li b.z{color:var(--red)}
-.hs{margin-top:40px}
-.hs>*{max-width:820px}
-.hs-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
-.hs h2{font-size:clamp(26px,3.5vw,34px)}
-.hs-tabs{display:inline-flex;gap:6px}
-.mini{font:600 14px Figtree,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.mini[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.hs .note{color:var(--soft);font-size:14px;margin:8px 0 0}
-.hs ol{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
-.hs li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.hs li .rk{font:700 18px Fraunces,Georgia,serif;color:var(--soft);text-align:center}
-.hs li:nth-child(-n+3) .rk{color:var(--red)}
-.hs li .nm{font-weight:700;overflow-wrap:anywhere}
-.hs li i{display:block;color:var(--soft);font-size:13px;font-style:normal;font-weight:400}
-.hs li b{font:700 22px Fraunces,Georgia,serif}
-.hs li.me{border:2px solid var(--red)}
-form.hsave{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;max-width:520px}
+.rowbtn{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px;color:var(--ink);font:16px/1.35 Figtree,sans-serif;cursor:pointer}
+.rowbtn:hover{border-color:var(--ink)}
+.rowbtn img{width:72px;height:52px;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+.rowbtn i{color:var(--soft);display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowbtn b{font-size:20px;font-family:Fraunces,Georgia,serif}
+.rowbtn b.z{color:var(--red)}
+form.hsave{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;max-width:520px}
 form.hsave label{flex-basis:100%;font-weight:700}
-form.hsave input{flex:1;min-width:0;font:16px Figtree,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
-.hs-ok{font-weight:700;margin:18px 0 6px}
-.photo{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:14px;background:var(--rock);margin-bottom:6px}
-.photo img{width:100%;height:100%;object-fit:cover;display:block}
-.photo.full img{object-fit:contain}
-.credit{font-size:13px;color:var(--soft);margin:0 0 12px}
-.res li.th{grid-template-columns:72px minmax(0,1fr) auto;align-items:center}.res li img{width:72px;height:52px;object-fit:cover;border-radius:8px;display:block}
-.sound{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:4px 0 6px}
-.sound canvas{width:100%;height:72px;border-radius:10px;background:#18221c;display:block}
-.play{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--rock);color:#fff;font:700 15px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
-.play.paid{background:var(--red)}
-.rules{color:var(--soft);font-size:15px;margin-top:28px;max-width:70ch}
-@media(max-width:820px){header .wrap{grid-template-columns:minmax(0,1fr)}.collage{height:250px}.collage figcaption{font-size:10px;padding:12px 5px 3px}.collage figcaption b{font-size:11px}.game{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
-.stat .amb{margin-left:auto}
-@media(min-width:900px) and (orientation:landscape){
- html{scroll-snap-type:y proximity}
- header,#app{scroll-snap-align:start}
- main.band{padding-top:0}
- #app.fit{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:12px 0 14px}
- #app.fit .stat{flex:none;margin-bottom:10px}
- #app.fit .game{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
- #app.fit .game>div:first-child{display:flex;flex-direction:column;min-height:0}
- #app.fit .photo{flex:1 1 0;min-height:150px;aspect-ratio:auto;margin-bottom:4px}
- #app.fit .photo img{position:absolute;inset:0}
- #app.fit .credit{margin:0 0 6px;font-size:12px}
- #app.fit .sound{margin:2px 0}
- #app.fit .sound canvas{height:52px}
- #app.fit ol.clues{flex:0 1 auto;min-height:0;overflow:auto;gap:6px;overscroll-behavior:contain;padding-bottom:1px}
- #app.fit .clues li{padding:8px 12px 8px 54px;font-size:15.5px;line-height:1.4;min-height:48px}
- #app.fit .clues li .pt{width:34px;height:34px;left:10px;top:7px;font-size:13px}
- #app.fit .clues li.hid{padding-block:5px;min-height:0;font-size:14px}
- #app.fit .clues li.hid .pt{width:26px;height:26px;top:3px;left:14px;font-size:12px}
- #app.fit .clues li.hid .pt small{display:none}
- #app.fit .side{position:static;align-self:start;max-height:100%;overflow:auto;padding:16px}
- #app.fit .opt{min-height:46px;padding:6px 12px}
- #app.fit .reveal{margin-top:12px;padding-top:10px}
- #app.fit .reveal h3{font-size:26px}
- #app.fit .reveal .big{font-size:32px}
- .res ul{grid-template-columns:1fr 1fr}
+.hs-ok{font-weight:700;margin:14px 0 6px}
+
+/* Vensters */
+dialog{border:0;border-radius:18px;padding:0;background:var(--bg);color:var(--ink);width:min(940px,94vw);max-height:92vh;max-height:92dvh;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(10,14,18,.62)}
+.dl-head{position:sticky;top:0;z-index:1;display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dl-head h2{font-size:clamp(22px,3vw,28px);flex:1}
+.dl-body{padding:14px 16px 20px}
+.note{color:var(--soft);font-size:14px;margin:0 0 12px}
+.hs-tabs{display:inline-flex;gap:6px;margin-bottom:10px}
+.hs-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.hs-list li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.hs-list .rk{font:700 18px Fraunces,Georgia,serif;color:var(--soft);text-align:center}
+.hs-list li:nth-child(-n+3) .rk{color:var(--red)}
+.hs-list .nm{font-weight:700;overflow-wrap:anywhere}
+.hs-list i{display:block;color:var(--soft);font-size:13px;font-style:normal;font-weight:400}
+.hs-list b{font:700 22px Fraunces,Georgia,serif}
+.hs-list li.me{border:2px solid var(--red)}
+.rules{color:var(--ink);font-size:15.5px;margin:0;max-width:72ch}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;color:var(--ink);font:600 13px/1.25 Figtree,sans-serif;text-align:left}
+button.tile{cursor:pointer}
+button.tile:hover{border-color:var(--ink)}
+.tile .ph,.tile .q{display:grid;place-items:center;width:100%;aspect-ratio:4/3;background-color:var(--line)}
+.tile .ph{background-image:url(th.jpg);background-size:calc(var(--tc)*100%) calc(var(--tr)*100%);background-repeat:no-repeat}
+.tile .q{font:700 30px Fraunces,Georgia,serif;color:var(--soft);opacity:.7}
+.tile .nm{display:block;padding:6px 8px 8px;min-height:2.9em;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.tile.lock .nm{min-height:2em}
+.tile.lock{border-style:dashed;background:transparent}
+.tile.lock .nm{color:var(--soft);font-weight:400}
+.fiche{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.fiche .lat{font-style:italic;color:var(--soft);margin:0}
+.fiche audio{width:100%;margin:10px 0 4px}
+.fiche ul{margin:12px 0 0;padding-left:1.2em;display:grid;gap:6px}
+dialog.d-photo{width:auto;max-width:96vw;background:#000;border-radius:12px;overflow:hidden}
+.zoomed{display:block;border:0;padding:0;background:#000;cursor:zoom-out}
+.zoomed img{display:block;max-width:96vw;max-height:92vh;max-height:92dvh}
+
+@media(max-width:820px){
+ .start .wrap{grid-template-columns:minmax(0,1fr)}
+ .collage{height:250px}.collage figcaption{font-size:10px;padding:12px 5px 3px}.collage figcaption b{font-size:11px}
+ .game{grid-template-columns:minmax(0,1fr)}.side{order:-1}
+ .fiche{grid-template-columns:minmax(0,1fr)}
+}
+/* Liggend scherm (iPad): elk scherm past precies, zonder scrollen */
+@media(orientation:landscape) and (min-width:700px) and (min-height:440px){
+ html,body{height:100%;overflow:hidden}
+ .screen{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+ .start{padding-top:clamp(10px,3vh,36px);padding-bottom:clamp(10px,3vh,36px)}
+ .start .wrap{height:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:stretch}
+ .start .wrap>div:first-child{display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:auto}
+ .start .intro{margin:clamp(6px,1.6vh,12px) 0 clamp(8px,2vh,16px)}
+ .go{margin-top:clamp(8px,2vh,16px)}.links{margin-top:clamp(8px,1.8vh,14px)}.mine{margin-top:clamp(6px,1.4vh,12px)}
+ .hero .collage{flex:1 1 0;height:auto;min-height:120px;max-height:540px}
+ .play-s{padding-top:0;padding-bottom:0}
+ .play-s .wrap{height:100%;display:flex;flex-direction:column;padding:10px 0 12px}
+ .stat{flex:none;margin-bottom:10px}
+ .game{flex:1;min-height:0;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .game>div:first-child{display:flex;flex-direction:column;min-height:0}
+ .game .photo{flex:1 1 0;min-height:140px;aspect-ratio:auto;margin-bottom:4px}
+ .game .photo img{position:absolute;inset:0}
+ .game .credit{margin:0 0 6px;font-size:12px}
+ .game .sound{margin:2px 0}
+ .game .sound canvas{height:52px}
+ .game ol.clues{flex:0 1 auto;min-height:0;overflow:auto;gap:6px;overscroll-behavior:contain;padding-bottom:1px}
+ .game .clues li{padding:8px 12px 8px 54px;font-size:15.5px;line-height:1.4;min-height:48px}
+ .game .clues li .pt{width:34px;height:34px;left:10px;top:7px;font-size:13px}
+ .game .clues li.hid{padding-top:5px;padding-bottom:5px;min-height:0;font-size:14px}
+ .game .clues li.hid .pt{width:26px;height:26px;top:3px;left:14px;font-size:12px}
+ .game .clues li.hid .pt small{display:none}
+ .side{order:0;align-self:start;max-height:100%;overflow:auto;padding:16px}
+ .opt{min-height:46px;padding:6px 12px}
+ .reveal{margin-top:12px;padding-top:10px}
+ .reveal h3{font-size:26px}
+ .reveal .big{font-size:32px}
+ .done-s{padding-top:0;padding-bottom:0}
+ .done-s .wrap{height:100%;padding:14px 0}
+ .res{height:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(18px,3vw,36px);align-items:center}
+ .res>div{max-height:100%;overflow:auto;padding:2px}
+ .res ul{grid-template-columns:1fr 1fr;margin:0}
+ .rowbtn{grid-template-columns:60px minmax(0,1fr) auto;gap:10px;padding:6px 12px 6px 6px;font-size:15px}
+ .rowbtn img{width:60px;height:44px}
+}
+/* Laag liggend scherm: alles iets compacter */
+@media(orientation:landscape) and (min-width:700px) and (min-height:440px) and (max-height:660px){
+ .start h1{font-size:clamp(26px,7vh,40px)}
+ .start .intro{font-size:14.5px;line-height:1.45}
+ .tog{min-height:38px}.seg button{min-height:36px}
+ .btn.big{min-height:48px}.chip{min-height:40px}
+ .stat{margin-bottom:6px}.stat b{font-size:19px}
+ .play-s .wrap{padding:6px 0 8px}
+ .game{gap:18px}
+ .game .photo{min-height:110px}
+ .game .sound canvas{height:40px}.play{min-height:40px}
+ .game .credit{font-size:11.5px;margin-bottom:4px}
+ .game ol.clues{gap:5px}
+ .game .clues li{padding:6px 10px 6px 48px;font-size:14.5px;min-height:42px}
+ .game .clues li .pt{width:30px;height:30px;top:6px;left:9px;font-size:12px}
+ .side{padding:12px}.side h2{font-size:21px}
+ .opt{min-height:42px;font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){.clues li.new{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(-6px);opacity:0}}}
 </style>
 </head>
 <body>
-<header class="band">
+<section class="screen start band" id="scr-start">
  <div class="wrap">
   <div>
    <h1>Vissen voor kenners</h1>
-   <p>Tien vissen, gekozen uit <span id="pool">104 Nederlandse soorten</span> uit sloot, beek, rivier, Waddenzee en Noordzee. Veel ervan zijn klein, zeldzaam of lijken sprekend op een andere soort. Elke aanwijzing maakt het makkelijker, maar kost punten. Raad zo vroeg mogelijk.</p>
+   <p class="intro">Tien vissen, gekozen uit <span id="pool">104 Nederlandse soorten</span> uit sloot, beek, rivier, Waddenzee en Noordzee. Veel ervan zijn klein, zeldzaam of lijken sprekend op een andere soort. Elke aanwijzing maakt het makkelijker, maar kost punten. Raad zo vroeg mogelijk.</p>
    <div class="setup">
     <div class="seg" role="group" aria-label="Spelvorm">
      <button id="m-mc" data-act="mode" data-v="mc">Meerkeuze</button>
      <button id="m-type" data-act="mode" data-v="type">Zelf typen ×2</button>
     </div>
     <label class="tog"><input type="checkbox" id="foto" data-act="foto" checked> Met foto</label>
+    <label class="tog" id="geluid-l"><input type="checkbox" id="geluid" data-act="geluid" checked> Met geluid</label>
     <label class="tog"><input type="checkbox" id="nl" data-act="nl"> Alleen zoet water</label>
     <label class="tog"><input type="checkbox" id="hard" data-act="hard"> Onmogelijk ×2</label>
     <label class="tog"><input type="checkbox" id="amb" data-act="amb" checked> Natuurgeluid</label>
-    <button class="btn" data-act="new">Nieuw spel</button>
    </div>
+   <div class="go" id="go"></div>
+   <div class="links">
+    <button class="chip" id="albumbtn" data-act="album">Album</button>
+    <button class="chip" data-act="hs">Highscores</button>
+    <button class="chip" data-act="rules">Spelregels</button>
+   </div>
+   <p class="mine" id="mine"></p>
   </div>
   <div class="hero">
   <div class="collage" role="group" aria-label="Fotocollage van Nederlandse vissen">
-   <figure tabindex="0"><img src="img/rode-poon.jpg" alt="Rode poon" style="object-position:50% 50%"><figcaption><b>Rode poon</b> © Frédéric ANDRE · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/zonnebaars.jpg" alt="Zonnebaars" style="object-position:50% 50%"><figcaption><b>Zonnebaars</b> © Riccardo Novaga · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/zonnevis.jpg" alt="Zonnevis" style="object-position:50% 50%"><figcaption><b>Zonnevis</b> © Sylvain Le Bris · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/kortsnuitzeepaardje.jpg" alt="Kortsnuitzeepaardje" style="object-position:50% 40%"><figcaption><b>Kortsnuitzeepaardje</b> © Stefan · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/mul.jpg" alt="Mul" style="object-position:50% 50%" loading="lazy"><figcaption><b>Mul</b> © Sylvain Le Bris · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/snotolf.jpg" alt="Snotolf" style="object-position:50% 50%" loading="lazy"><figcaption><b>Snotolf</b> © Emil B · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/driedoornige-stekelbaars.jpg" alt="Driedoornige stekelbaars" style="object-position:50% 50%" loading="lazy"><figcaption><b>Driedoornige stekelbaars</b> © Riccardo Novaga · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/elrits.jpg" alt="Elrits" style="object-position:40% 50%" loading="lazy"><figcaption><b>Elrits</b> © Axel Gosseries · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/snoek.jpg" alt="Snoek" style="object-position:50% 50%" loading="lazy"><figcaption><b>Snoek</b> © w4l3nt1n · CC BY-NC</figcaption></figure>
-  </div>
-  <p class="cnote">Foto's van waarnemers op iNaturalist. Tik op een foto voor de naam en de maker.</p>
+    <figure tabindex="0"><img src="img/rode-poon.jpg" alt="Rode poon" style="object-position:50% 50%"><figcaption><b>Rode poon</b> © Frédéric ANDRE · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/zonnebaars.jpg" alt="Zonnebaars" style="object-position:50% 50%"><figcaption><b>Zonnebaars</b> © Riccardo Novaga · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/zonnevis.jpg" alt="Zonnevis" style="object-position:50% 50%"><figcaption><b>Zonnevis</b> © Sylvain Le Bris · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/kortsnuitzeepaardje.jpg" alt="Kortsnuitzeepaardje" style="object-position:50% 40%"><figcaption><b>Kortsnuitzeepaardje</b> © Stefan · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/mul.jpg" alt="Mul" style="object-position:50% 50%" loading="lazy"><figcaption><b>Mul</b> © Sylvain Le Bris · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/snotolf.jpg" alt="Snotolf" style="object-position:50% 50%" loading="lazy"><figcaption><b>Snotolf</b> © Emil B · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/driedoornige-stekelbaars.jpg" alt="Driedoornige stekelbaars" style="object-position:50% 50%" loading="lazy"><figcaption><b>Driedoornige stekelbaars</b> © Riccardo Novaga · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/elrits.jpg" alt="Elrits" style="object-position:40% 50%" loading="lazy"><figcaption><b>Elrits</b> © Axel Gosseries · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/snoek.jpg" alt="Snoek" style="object-position:50% 50%" loading="lazy"><figcaption><b>Snoek</b> © w4l3nt1n · CC BY-NC</figcaption></figure>
+   </div>
+   <p class="cnote">Foto's van waarnemers op iNaturalist. Tik op een foto voor de naam en de maker.</p>
   </div>
  </div>
-</header>
+</section>
+<main class="screen play-s band" id="scr-game" hidden><div class="wrap" id="app"></div></main>
+<section class="screen done-s band" id="scr-done" hidden><div class="wrap" id="done"></div></section>
+<dialog id="dlg" aria-labelledby="dlg-h"><div id="dlg-body"></div></dialog>
+<template id="rules-t">Punten per vis: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, ook oudere namen als aal, voorn of beekforel en kleine tikfouten. De foto is gratis; zet hem uit voor een moeilijkere versie. Met Alleen zoet water krijg je de 56 soorten uit sloten, plassen, beken en rivieren, inclusief trekvissen als zalm, fint en prikken, een paar uitgezette exoten, en bot en dunlipharder, die ver het zoete water op zwemmen. Foto's: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder. Het rustige natuurgeluid op de achtergrond (een beekje en kabbelend water aan de oever, met merel, zanglijster en houtduif) begint bij je eerste tik en is uit te zetten met Natuurgeluid. De vogels zijn opnames van M S en hettyjerry (CC BY-NC) en Jono (CC BY) via iNaturalist; het water is nagebootst. Elke soort die je goed raadt, komt in je album; daar kun je de foto en de aanwijzingen nog eens rustig bekijken. Soorten die je de laatste keer fout had, komen sneller terug. Je album wordt bij je Claude-account bewaard als dat lukt, en anders alleen op dit apparaat. Tik in het spel op de foto om hem groot te zien. Het korte geluidje bij goed of fout luistert ook naar de schakelaar Natuurgeluid.</template>
 
-<main class="band">
- <div class="wrap" id="app"></div>
- <section class="wrap hs" id="hs" aria-labelledby="hs-h"></section>
- <div class="wrap">
-  <p class="rules" id="rules">Punten per vis: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, ook oudere namen als aal, voorn of beekforel en kleine tikfouten. De foto is gratis; zet hem uit voor een moeilijkere versie. Met Alleen zoet water krijg je de 56 soorten uit sloten, plassen, beken en rivieren, inclusief trekvissen als zalm, fint en prikken, een paar uitgezette exoten, en bot en dunlipharder, die ver het zoete water op zwemmen. Foto's: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder. Het rustige natuurgeluid op de achtergrond (een beekje en kabbelend water aan de oever, met merel, zanglijster en houtduif) begint bij je eerste tik en is uit te zetten met Natuurgeluid. De vogels zijn opnames van M S en hettyjerry (CC BY-NC) en Jono (CC BY) via iNaturalist; het water is nagebootst.</p>
- </div>
-</main>
-
+<script src="data.js"></script>
 <script>
 {
-const B=[
-{n:"Snoek",g:"Z",l:"Esox lucius",e:"Northern Pike",d:["Snoekbaars","Roofblei","Amerikaanse hondsvis","Geep"],c:[
-"Paait heel vroeg in het jaar, vaak al in februari, op ondergelopen grasland en in ondiepe oeverzones.",
-"Kannibalisme is gewoon: grotere jongen eten hun kleinere broertjes en zusjes.",
-"Ligt stil in de vegetatie op de loer en schiet dan met een snelle uitval op zijn prooi af.",
-"Rug- en aarsvin staan ver naar achteren, vlak voor de staart, wat hem een pijlvorm geeft.",
-"Lange, platte eendensnavelbek vol tanden en een groen-bruin lijf met lichte vlekken."]},
-{n:"Baars",g:"Z",l:"Perca fluviatilis",e:"European Perch",a:["Rivierbaars"],d:["Snoekbaars","Pos","Zonnebaars","Zeebaars"],c:[
-"Legt zijn eieren in lange, netvormige linten die over takken en planten worden gedrapeerd.",
-"Jongen jagen in scholen, oudere dieren worden steeds meer viseters.",
-"Heeft twee rugvinnen, waarvan de voorste harde stekels draagt.",
-"Op de voorste rugvin zit achteraan een opvallende zwarte vlek.",
-"Groenig met vijf tot acht donkere dwarsbanden en felrode buik- en aarsvinnen."]},
-{n:"Snoekbaars",g:"Z",l:"Sander lucioperca",e:"Zander",a:["Zander"],d:["Baars","Snoek","Pos","Zeebaars"],c:[
-"Werd pas aan het eind van de negentiende eeuw in Nederland uitgezet en is nu een van de belangrijkste roofvissen.",
-"Houdt van troebel water; het oog heeft een reflecterende laag voor jagen bij weinig licht.",
-"Het mannetje bewaakt het nest en waaiert de eieren zuurstof toe.",
-"Heeft grote hondstanden vooraan in de bek.",
-"Lang en slank, grijsgroen met vage dwarsbanden en een glazig oog."]},
-{n:"Pos",g:"Z",l:"Gymnocephalus cernua",e:"Ruffe",d:["Baars","Snoekbaars","Riviergrondel","Rivierdonderpad"],c:[
-"Is als invasieve soort in de Grote Meren van Noord-Amerika terechtgekomen met ballastwater.",
-"Voelt zich prima in troebel water en leeft dicht bij de bodem.",
-"Is slijmerig in de hand en heeft holten met zintuigen op de kop.",
-"De twee rugvinnen zijn tot één lange vin vergroeid.",
-"Klein, bruingeel met donkere stippen, ook op de vinnen."]},
-{n:"Blankvoorn",g:"Z",l:"Rutilus rutilus",e:"Common Roach",a:["Voorn"],d:["Ruisvoorn","Winde","Serpeling","Kolblei"],c:[
-"Een van de algemeenste vissen van Nederland en een basis voor veel wedstrijdvissers.",
-"Vormt bastaarden met brasem en kolblei.",
-"Eet zowel waterplanten als slakken, mosselen en larven.",
-"Het begin van de rugvin staat recht boven het begin van de buikvinnen.",
-"Zilverig met een rode iris en rode buik- en aarsvinnen."]},
-{n:"Ruisvoorn",g:"Z",l:"Scardinius erythrophthalmus",e:"Common Rudd",a:["Rietvoorn"],d:["Blankvoorn","Winde","Kolblei","Alver"],c:[
-"Eet als volwassen dier vooral waterplanten.",
-"Zwemt vaak vlak onder het wateroppervlak tussen riet en lelies.",
-"De bek staat schuin omhoog gericht.",
-"Het begin van de rugvin staat duidelijk achter het begin van de buikvinnen.",
-"Goudglanzend, met een oranje iris en felrode vinnen."]},
-{n:"Brasem",g:"Z",l:"Abramis brama",e:"Common Bream",d:["Kolblei","Karper","Blankvoorn","Winde"],c:[
-"Woelt de bodem om op zoek naar muggenlarven en maakt zo het water troebel.",
-"Mannetjes krijgen in de paaitijd kleine witte knobbeltjes op kop en lijf.",
-"Kan zijn bek als een buis naar voren uitstulpen.",
-"Hoog, plat lichaam en een lange aarsvin met meer dan twintig vinstralen.",
-"Jong zilverig, oud bronskleurig, met grijze vinnen."]},
-{n:"Kolblei",g:"Z",l:"Blicca bjoerkna",e:"White Bream",a:["Kleine brasem"],d:["Brasem","Blankvoorn","Ruisvoorn","Winde"],c:[
-"Wordt door veel vissers voor een jonge brasem aangezien.",
-"Blijft kleiner, zelden boven de dertig centimeter.",
-"Heeft een relatief groot oog voor een vis van dit formaat.",
-"Borst- en buikvinnen zijn aan de basis rood of oranje.",
-"Hoog, plat en zilverig, met grijze rug- en staartvinnen."]},
-{n:"Winde",g:"Z",l:"Leuciscus idus",e:"Ide",a:["Ide"],d:["Kopvoorn","Serpeling","Blankvoorn","Roofblei"],c:[
-"De goudkleurige kweekvorm wordt veel in vijvers gehouden als orfe.",
-"Trekt in het voorjaar de rivieren op om op grind te paaien.",
-"Leeft vooral in grote rivieren, plassen en brakke binnenwateren.",
-"Aarsvin met een rechte tot iets holle rand.",
-"Robuust, zilvergrijs met een donkere rug en roodachtige onderste vinnen."]},
-{n:"Serpeling",g:"Z",l:"Leuciscus leuciscus",e:"Common Dace",d:["Winde","Kopvoorn","Blankvoorn","Alver"],c:[
-"Paait heel vroeg in het voorjaar, op grindbanken in snelstromend water.",
-"In Nederland vooral in de Maas, de grote rivieren en beken in het oosten en zuiden.",
-"Zwemt in scholen dicht bij het oppervlak op zoek naar ingevallen insecten.",
-"Aarsvin met een duidelijk holle, ingesneden rand.",
-"Slank en zilverig, met een smalle kop en geelgrijze vinnen."]},
-{n:"Kopvoorn",g:"Z",l:"Squalius cephalus",e:"European Chub",a:["Leuciscus cephalus"],d:["Winde","Serpeling","Barbeel","Blankvoorn"],c:[
-"Eet bijna alles, van kersen en bessen tot kreeftjes en kleine visjes.",
-"Leeft in Nederland vooral in de Maas en snelstromende beken.",
-"Grote, brede kop met een wijde bek.",
-"Aarsvin met een bolle, naar buiten gebogen rand.",
-"Grote schubben met een donkere rand, waardoor een netpatroon ontstaat."]},
-{n:"Roofblei",g:"Z",l:"Leuciscus aspius",e:"Asp",a:["Aspius aspius","Aspius"],d:["Winde","Kopvoorn","Snoekbaars","Alver"],c:[
-"Is de enige karperachtige in Nederland die als volwassen dier vooral vis eet.",
-"Jaagt met luide plonzen op scholen alver aan het wateroppervlak.",
-"Is in Nederland vooral te vinden in de grote rivieren.",
-"De onderkaak steekt duidelijk vooruit en past in een inkeping van de bovenkaak.",
-"Lang en zilverig met een grote bek en een blauwgrijze rug."]},
-{n:"Barbeel",g:"Z",l:"Barbus barbus",e:"Barbel",d:["Riviergrondel","Kopvoorn","Sneep","Karper"],c:[
-"Zijn kuit is giftig en kan maag- en darmklachten veroorzaken.",
-"Is een maatstaf voor schone, snelstromende rivieren, zoals de Grensmaas.",
-"Zoekt 's nachts met zijn onderstandige bek naar voedsel op de grindbodem.",
-"Vier baarddraden aan de bovenlip.",
-"Lang en rond, bronsbruin, met een vlakke buik en oranje onderste vinnen."]},
-{n:"Sneep",g:"Z",l:"Chondrostoma nasus",e:"Common Nase",a:["Nase"],d:["Barbeel","Serpeling","Kopvoorn","Winde"],c:[
-"Graast algen van stenen met een hoornachtige onderlip.",
-"Was rond 1900 algemeen in de Maas en is daarna sterk achteruitgegaan.",
-"Paait in grote groepen op grindbanken in snelstromend water.",
-"Onderstandige, rechte mondspleet met een vooruitstekende neus.",
-"Zilverig, met een zwart buikvlies en rode onderste vinnen."]},
-{n:"Riviergrondel",g:"Z",l:"Gobio gobio",e:"Gudgeon",a:["Grondel"],d:["Witvingrondel","Barbeel","Bermpje","Blauwband"],c:[
-"Kan met zijn zwemblaas zachte knorgeluiden maken.",
-"Leeft in scholen op zandige bodems in beken, rivieren en plassen.",
-"Zijn baarddraden zitten vol smaakzintuigen.",
-"Eén baarddraad in elke mondhoek.",
-"Klein en spoelvormig, met een rij donkere vlekken langs de flank."]},
-{n:"Witvingrondel",g:"Z",l:"Romanogobio belingi",e:"Northern Whitefin Gudgeon",a:["Witvinriviergrondel","Romanogobio albipinnatus"],d:["Riviergrondel","Bermpje","Barbeel","Blauwband"],c:[
-"Werd in Nederland pas laat opgemerkt, omdat hij in de diepe stroomgeul van de grote rivieren leeft.",
-"Leeft op zandige bodems in stromend water, in kleine groepen.",
-"Wordt vaak verward met zijn veel algemenere verwant.",
-"Lange baarddraden die voorbij het oog reiken.",
-"Rug- en staartvin zijn vrijwel ongevlekt."]},
-{n:"Grote modderkruiper",g:"Z",l:"Misgurnus fossilis",e:"European Weatherfish",a:["Weeraal","Weervis"],d:["Kleine modderkruiper","Bermpje","Paling","Kwabaal"],c:[
-"Kan lucht happen aan het oppervlak en zuurstof opnemen via zijn darm.",
-"Overleeft droogvallende sloten door zich in de modder in te graven.",
-"Werd vroeger als weervoorspeller gehouden, omdat hij onrustig wordt bij lage luchtdruk.",
-"Tien baarddraden rond de bek.",
-"Lang en aalachtig, bruin met donkere lengtestrepen."]},
-{n:"Kleine modderkruiper",g:"Z",l:"Cobitis taenia",e:"Spined Loach",a:["Steenbijter"],d:["Grote modderkruiper","Bermpje","Riviergrondel","Rivierdonderpad"],c:[
-"Graaft zich overdag in zand in, zodat alleen de kop eruit steekt.",
-"Zeeft voedsel uit zand dat hij in zijn bek neemt.",
-"Heeft een tweepuntige stekel onder het oog die hij kan opzetten.",
-"Zes korte baarddraden.",
-"Klein, lichtbruin met rijen donkere vlekken langs de flank."]},
-{n:"Bermpje",g:"Z",l:"Barbatula barbatula",e:"Stone Loach",a:["Noemacheilus barbatulus"],d:["Kleine modderkruiper","Riviergrondel","Rivierdonderpad","Grote modderkruiper"],c:[
-"Is een goede graadmeter voor zuurstofrijk, stromend water.",
-"Zoekt 's nachts naar larven tussen de stenen.",
-"Heeft geen stekel onder het oog, in tegenstelling tot een verwant.",
-"Zes baarddraden en een vrijwel rechte staartvin.",
-"Klein en rolrond, bruingroen gemarmerd."]},
-{n:"Kwabaal",g:"Z",l:"Lota lota",e:"Burbot",d:["Meerval","Paling","Kabeljauw","Grote modderkruiper"],c:[
-"De enige kabeljauwachtige die in zoet water leeft.",
-"Paait midden in de winter onder het ijs.",
-"Is in Nederland zeldzaam geworden en wordt met speciale projecten geholpen.",
-"Eén baarddraad onder de kin en lange tweede rug- en aarsvin.",
-"Langgerekt, bruin gemarmerd, met een brede kop."]},
-{n:"Zeelt",g:"Z",l:"Tinca tinca",e:"Tench",d:["Karper","Kroeskarper","Giebel","Graskarper"],c:[
-"Werd vroeger de 'dokter van de vijver' genoemd; zieke vissen zouden zich tegen hem aan wrijven.",
-"Leeft in plantenrijke, warme sloten en plassen met een modderbodem.",
-"Is zeer slijmerig, met kleine, diep in de huid liggende schubben.",
-"Mannetjes hebben opvallend grote, dikke buikvinnen.",
-"Olijfgroen met afgeronde vinnen, een rood oog en twee korte baarddraden."]},
-{n:"Karper",g:"Z",l:"Cyprinus carpio",e:"Common Carp",a:["Schubkarper","Spiegelkarper"],d:["Graskarper","Kroeskarper","Giebel","Zeelt"],c:[
-"Werd in de middeleeuwen door monniken in visvijvers gekweekt.",
-"Een van de populairste sportvissen; grote exemplaren worden telkens teruggezet.",
-"Komt voor als volledig geschubde vorm en als vorm met enkele grote schubben.",
-"Vier baarddraden aan de bovenlip.",
-"Groot, bronskleurig, met een lange rugvin."]},
-{n:"Kroeskarper",g:"Z",l:"Carassius carassius",e:"Crucian Carp",d:["Giebel","Karper","Zeelt","Brasem"],c:[
-"Kan maandenlang zonder zuurstof overleven door alcohol te maken.",
-"Wordt in Nederland bedreigd door kruising met een exotische verwant.",
-"Bouwt een hoger lijf als er snoek in het water zit.",
-"Geen baarddraden en een bolle rand aan de rugvin.",
-"Hoog, goudbruin, vaak met een donkere vlek voor de staart bij jongen."]},
-{n:"Giebel",g:"Z",l:"Carassius gibelio",e:"Prussian Carp",a:["Zilverkarper"],d:["Kroeskarper","Karper","Zeelt","Graskarper"],c:[
-"Vrouwtjes kunnen zich voortplanten met sperma van andere soorten, zonder dat dat genetisch meetelt.",
-"Is in veel van Europa een exoot die inheemse verwanten verdringt.",
-"Het buikvlies is zwart.",
-"Geen baarddraden en een holle of rechte rand aan de rugvin.",
-"Zilvergrijs, hoog en vrij plat, met grote schubben."]},
-{n:"Bittervoorn",g:"Z",l:"Rhodeus amarus",e:"European Bitterling",a:["Rhodeus sericeus"],d:["Vetje","Blauwband","Elrits","Alver"],c:[
-"Is voor zijn voortplanting afhankelijk van zoetwatermossels.",
-"Het vrouwtje legt met een lange legbuis eitjes in een mossel.",
-"Mannetjes kleuren in de paaitijd roze, paars en blauw.",
-"Heeft een onvolledige zijlijn van maar een paar schubben.",
-"Klein, hoog, met een blauwgroene streep op het achterlijf."]},
-{n:"Vetje",g:"Z",l:"Leucaspius delineatus",e:"Sunbleak",a:["Moderlieschen"],d:["Alver","Bittervoorn","Blauwband","Elrits"],c:[
-"Het mannetje bewaakt eitjes die in een spiraal rond een plantenstengel zijn gelegd.",
-"Leeft in scholen in kleine, plantenrijke wateren en veenplassen.",
-"Wordt zelden langer dan acht centimeter.",
-"De zijlijn loopt maar over een paar schubben achter de kop.",
-"Klein en zilverig, met een schuin omhoog gerichte bek en een blauwe glans langs de flank."]},
-{n:"Elrits",g:"Z",l:"Phoxinus phoxinus",e:"Eurasian Minnow",d:["Bittervoorn","Vetje","Blauwband","Riviergrondel"],c:[
-"Werd gebruikt in de eerste experimenten over het horen bij vissen.",
-"Komt in Nederland alleen in een paar beken in het zuiden en oosten voor.",
-"Geeft bij verwonding een schrikstof af die soortgenoten laat vluchten.",
-"Heel kleine schubben, nauwelijks zichtbaar.",
-"Klein, met donkere vlekken op de flank; mannetjes in de paaitijd met een rode buik."]},
-{n:"Alver",g:"Z",l:"Alburnus alburnus",e:"Common Bleak",d:["Vetje","Gestippelde alver","Serpeling","Blankvoorn"],c:[
-"Zijn schubben werden vroeger gebruikt om kunstparels te maken.",
-"Zwemt in grote scholen vlak onder het oppervlak.",
-"Eet vooral insecten die op het water vallen.",
-"Bovenstandige bek met een vooruitstekende onderkaak en een lange aarsvin.",
-"Slank en sterk zilverglanzend."]},
-{n:"Gestippelde alver",g:"Z",l:"Alburnoides bipunctatus",e:"Schneider",a:["Schneider"],d:["Alver","Serpeling","Elrits","Vetje"],c:[
-"Komt in Nederland alleen voor in een paar Limburgse beken en rivieren.",
-"Leeft in snelstromend, zuurstofrijk water op grindbodems.",
-"Staat op de Nederlandse Rode Lijst.",
-"De zijlijn wordt boven en onder begeleid door donkere stipjes.",
-"Klein en zilverig, met een donkere band langs de flank."]},
-{n:"Rivierdonderpad",g:"Z",l:"Cottus perifretum",e:"Chabot",a:["Cottus gobio"],d:["Beekdonderpad","Zeedonderpad","Bermpje","Zwartbekgrondel"],c:[
-"Werd pas in 2005 als aparte soort beschreven.",
-"Het mannetje bewaakt de eieren onder een steen.",
-"Leeft in Nederland in rivieren en kanalen tussen stenen oeverbeschoeiing.",
-"Heeft geen zwemblaas en kruipt op zijn grote borstvinnen over de bodem.",
-"Brede, platte kop, bruin gevlekt; de huid is ruw met kleine stekeltjes."]},
-{n:"Beekdonderpad",g:"Z",l:"Cottus rhenanus",e:"Rhenish Sculpin",d:["Rivierdonderpad","Zeedonderpad","Bermpje","Kleine modderkruiper"],c:[
-"Werd in 2005 als aparte soort beschreven, genoemd naar de Rijn.",
-"Leeft in Nederland in een paar snelstromende beken in het zuiden en oosten.",
-"Heeft een gladde huid, zonder de stekeltjes van zijn verwant.",
-"Mannetjes bewaken de eieren onder een steen.",
-"Brede, platte kop en een bruin gemarmerd lijf zonder zwemblaas."]},
-{n:"Tiendoornige stekelbaars",g:"Z",l:"Pungitius pungitius",e:"Ninespine Stickleback",a:["Negendoornige stekelbaars"],d:["Driedoornige stekelbaars","Vetje","Bittervoorn","Kleine zeenaald"],c:[
-"Bouwt een nest tussen de planten, boven de bodem.",
-"Het mannetje wordt in de paaitijd zwart.",
-"Leeft in plantenrijke sloten en verdraagt zuurstofarm water.",
-"Heeft een rij van zeven tot twaalf kleine stekels op de rug.",
-"Klein en slank, met een smalle staartwortel."]},
-{n:"Driedoornige stekelbaars",g:"Z",l:"Gasterosteus aculeatus",e:"Three-spined Stickleback",d:["Tiendoornige stekelbaars","Vetje","Bittervoorn","Botervis"],c:[
-"Was het onderwerp van het klassieke gedragsonderzoek van Niko Tinbergen.",
-"Komt voor als trekvorm die vanuit zee de rivieren optrekt en als vorm die in zoet water blijft.",
-"Het mannetje bouwt een nest op de bodem en lokt vrouwtjes met een zigzagdans.",
-"Drie losse stekels op de rug en benen platen op de flank.",
-"Mannetjes in de paaitijd met een felrode keel en blauwe ogen."]},
-{n:"Zeeforel",g:"Z",l:"Salmo trutta",e:"Brown Trout",a:["Beekforel","Forel","Atlantische forel","Bruine forel"],d:["Zalm","Regenboogforel","Vlagzalm","Spiering"],c:[
-"Dezelfde soort komt voor als trekvorm en als vorm die zijn hele leven in de beek blijft.",
-"Trekt door de Afsluitdijk en de Haringvlietsluizen naar de paaigronden.",
-"Paait in de winter in grindbedden in snelstromende beken.",
-"Heeft een kleine vetvin tussen rug- en staartvin.",
-"Zilverig of bruin, met zwarte en soms rode vlekken, ook onder de zijlijn."]},
-{n:"Zalm",g:"Z",l:"Salmo salar",e:"Atlantic Salmon",a:["Atlantische zalm"],d:["Zeeforel","Regenboogforel","Spiering","Vlagzalm"],c:[
-"Verdween rond 1950 uit de Rijn en keert sinds de jaren negentig voorzichtig terug.",
-"Vindt de geboortebeek terug met zijn reukvermogen.",
-"Mannetjes krijgen in de paaitijd een haakvormige onderkaak.",
-"Heeft een vetvin en een smalle staartwortel, waardoor hij zich er goed aan laat vastpakken.",
-"Zilverig met kleine zwarte vlekjes, vooral boven de zijlijn."]},
-{n:"Vlagzalm",g:"Z",l:"Thymallus thymallus",e:"Grayling",d:["Zeeforel","Zalm","Regenboogforel","Kopvoorn"],c:[
-"Zou volgens oude verhalen naar tijm ruiken, waar zijn wetenschappelijke naam naar verwijst.",
-"Komt in Nederland alleen voor in de Grensmaas en een paar Limburgse beken.",
-"Heeft een vetvin, zoals alle zalmachtigen.",
-"Vrij kleine bek met kleine tandjes.",
-"Een enorme, vlagvormige rugvin met rode en paarse vlekken."]},
-{n:"Regenboogforel",g:"Z",l:"Oncorhynchus mykiss",e:"Rainbow Trout",d:["Zeeforel","Zalm","Vlagzalm","Zonnebaars"],c:[
-"Komt oorspronkelijk uit de rivieren aan de Pacifische kust van Noord-Amerika.",
-"Wordt in Nederland uitgezet in forelvijvers en plant zich hier nauwelijks voort.",
-"Wordt veel gekweekt voor consumptie.",
-"Ook de staartvin zit vol kleine zwarte stippen.",
-"Een roze-paarse band langs de flank."]},
-{n:"Paling",g:"Z",l:"Anguilla anguilla",e:"European Eel",a:["Aal","Europese aal"],d:["Zeeprik","Rivierprik","Puitaal","Kwabaal"],c:[
-"Paait in de Sargassozee; de larven drijven jaren met de golfstroom naar Europa.",
-"Komt als doorzichtig glasaaltje de rivieren op.",
-"Kan over natte grond van het ene water naar het andere kruipen.",
-"Rug-, staart- en aarsvin zijn vergroeid tot één lange zoom.",
-"Lang en slangachtig, met piepkleine schubben in een slijmerige huid."]},
-{n:"Rivierprik",g:"Z",l:"Lampetra fluviatilis",e:"River Lamprey",a:["Negenoog"],d:["Beekprik","Zeeprik","Paling","Grote modderkruiper"],c:[
-"Leeft als volwassen dier in zee en zuigt zich vast aan vissen.",
-"Trekt in de herfst en winter de rivieren op om in het voorjaar te paaien en daarna te sterven.",
-"Heeft geen kaken, maar een zuigmond met hoornige tandjes.",
-"Zeven kieuwopeningen achter elkaar langs de kop.",
-"Lang en aalachtig, blauwgrijs, tot zo'n veertig centimeter."]},
-{n:"Beekprik",g:"Z",l:"Lampetra planeri",e:"European Brook Lamprey",d:["Rivierprik","Zeeprik","Paling","Bermpje"],c:[
-"Eet als volwassen dier helemaal niets meer.",
-"De larven leven jarenlang ingegraven in het slib van beken.",
-"Blijft zijn hele leven in zoet water.",
-"Heeft een zuigmond zonder kaken en zeven kieuwopeningen.",
-"Klein en wormachtig, zelden langer dan twintig centimeter."]},
-{n:"Zeeprik",g:"Z",l:"Petromyzon marinus",e:"Sea Lamprey",d:["Rivierprik","Beekprik","Paling","Steur"],c:[
-"Een invasieve plaag in de Grote Meren van Noord-Amerika.",
-"Bouwt in het voorjaar nesten door stenen weg te slepen met zijn zuigmond.",
-"Zuigt zich in zee vast aan grote vissen en walvissen.",
-"Zeven kieuwopeningen en een grote ronde zuigmond vol tanden.",
-"Tot een meter lang, groenbruin gemarmerd."]},
-{n:"Fint",g:"Z",l:"Alosa fallax",e:"Twaite Shad",d:["Elft","Haring","Sprot","Spiering"],c:[
-"Werd vroeger massaal gevangen in de Zeeuwse en Zuid-Hollandse wateren.",
-"Trekt in het voorjaar de rivieren op, maar paait lager stroomafwaarts dan een verwant.",
-"Heeft minder en kortere kieuwboogaanhangsels dan een nauwe verwant.",
-"Op de flank een rij van zes tot tien donkere vlekken achter de kieuw.",
-"Haringachtig en zilverig, met een ingekeepte bovenkaak."]},
-{n:"Elft",g:"Z",l:"Alosa alosa",e:"Allis Shad",a:["Meivis"],d:["Fint","Haring","Sprot","Spiering"],c:[
-"Was ooit een belangrijke vangst in de Rijn en is daar sinds de jaren dertig vrijwel verdwenen.",
-"Wordt in Duitsland met herintroductie teruggebracht.",
-"Trekt ver de rivier op om bij nacht te paaien met veel geplons.",
-"Meestal één grote donkere vlek achter de kieuw, soms met een paar kleinere.",
-"Groot, haringachtig en zilverig, tot zo'n zestig centimeter."]},
-{n:"Spiering",g:"Z",l:"Osmerus eperlanus",e:"European Smelt",d:["Haring","Fint","Alver","Zandspiering"],c:[
-"Ruikt vers gevangen naar komkommer.",
-"Leeft in grote aantallen in het IJsselmeer en is een belangrijke prooi voor visdieven.",
-"Heeft een vetvin tussen rug- en staartvin.",
-"Grote bek met scherpe tandjes en een vooruitstekende onderkaak.",
-"Slank en doorschijnend zilverig, met een glanzende lengtestreep."]},
-{n:"Steur",g:"Z",l:"Acipenser sturio",e:"European Sea Sturgeon",a:["Atlantische steur","Europese steur"],d:["Zeeprik","Meerval","Kwabaal","Paling"],c:[
-"Werd tot ver in de negentiende eeuw in de Rijn gevangen voor kaviaar.",
-"Het laatste wilde paaigebied ligt in de Gironde in Frankrijk.",
-"Er worden weer jonge dieren uitgezet in de Rijndelta.",
-"Vier baarddraden onder een lange snuit en een onderstandige bek zonder tanden.",
-"Vijf rijen benige platen over het lijf en een haaiachtige staart."]},
-{n:"Meerval",g:"Z",l:"Silurus glanis",e:"Wels Catfish",a:["Europese meerval","Wels"],d:["Kwabaal","Zwarte dwergmeerval","Paling","Snoek"],c:[
-"De grootste zoetwatervis van Nederland, die meer dan twee meter lang kan worden.",
-"Vangt soms zelfs duiven op de oever, zoals gefilmd in Frankrijk.",
-"Neemt in Nederland in aantal toe, onder andere in de Maas en de grote rivieren.",
-"Twee lange baarddraden aan de bovenkaak en vier korte aan de kin.",
-"Zeer lange aarsvin, een piepkleine rugvin en een brede, platte kop."]},
-{n:"Zonnebaars",g:"Z",l:"Lepomis gibbosus",e:"Pumpkinseed",d:["Baars","Bittervoorn","Zwarte dwergmeerval","Blauwband"],c:[
-"Komt oorspronkelijk uit Noord-Amerika en is als aquarium- en vijvervis in Europa beland.",
-"Het mannetje maakt een kuiltje in de bodem en bewaakt eieren en jongen.",
-"Staat op de Europese lijst van invasieve soorten.",
-"Een zwarte vlek met een rood randje aan het eind van de kieuwdeksel.",
-"Hoog en rond, met blauwe strepen op de kop en een oranje buik."]},
-{n:"Blauwband",g:"Z",l:"Pseudorasbora parva",e:"Stone Moroko",a:["Blauwbandgrondel"],d:["Riviergrondel","Vetje","Bittervoorn","Elrits"],c:[
-"Komt uit Oost-Azië en is met uitgezette graskarpers in Europa terechtgekomen.",
-"Draagt een parasiet die dodelijk is voor andere vissoorten.",
-"Het mannetje wordt in de paaitijd heel donker en krijgt knobbeltjes op de kop.",
-"Kleine, bovenstandige bek zonder baarddraden.",
-"Klein en zilverig, met een donkere lengtestreep."]},
-{n:"Zwartbekgrondel",g:"Z",l:"Neogobius melanostomus",e:"Round Goby",d:["Kesslers grondel","Marmergrondel","Rivierdonderpad","Brakwatergrondel"],c:[
-"Kwam uit het gebied rond de Zwarte Zee en is via schepen en kanalen in de Rijn beland.",
-"Is in korte tijd de talrijkste vis langs de stenen oevers van de grote rivieren geworden.",
-"Het mannetje wordt in de paaitijd bijna helemaal zwart.",
-"Buikvinnen zijn vergroeid tot een zuignap.",
-"Een opvallende zwarte vlek achteraan de eerste rugvin."]},
-{n:"Marmergrondel",g:"Z",l:"Proterorhinus semilunaris",e:"Western Tubenose Goby",a:["Proterorhinus marmoratus"],d:["Zwartbekgrondel","Kesslers grondel","Rivierdonderpad","Brakwatergrondel"],c:[
-"Was de eerste grondel uit het Zwarte Zeegebied die in Nederland werd gevonden.",
-"Blijft klein, zelden langer dan tien centimeter.",
-"Leeft tussen stenen en waterplanten in rivieren en kanalen.",
-"De voorste neusgaten lopen uit in buisjes die over de bovenlip hangen.",
-"Bruin gemarmerd met donkere dwarsbanden en een zuignap van vergroeide buikvinnen."]},
-{n:"Kesslers grondel",g:"Z",l:"Ponticola kessleri",e:"Bighead Goby",a:["Neogobius kessleri"],d:["Zwartbekgrondel","Marmergrondel","Rivierdonderpad","Zeedonderpad"],c:[
-"Werd rond 2007 voor het eerst in Nederland gevonden, in de grote rivieren.",
-"Eet vooral andere vissen en is daarmee een rover onder de grondels.",
-"Leeft tussen de stenen van kribben en dijkbekleding.",
-"Grote, brede kop, breder dan de rest van het lijf.",
-"Geelbruin gemarmerd, met een zuignap en een rugvin met een lichte rand."]},
-{n:"Graskarper",g:"Z",l:"Ctenopharyngodon idella",e:"Grass Carp",a:["Witte amoer"],d:["Karper","Winde","Kopvoorn","Zeelt"],c:[
-"Werd in Nederland uitgezet om waterplanten in sloten en vijvers te bestrijden.",
-"Plant zich in Nederland niet voort, omdat het water te koud en te traag stroomt.",
-"Kan meer dan een meter lang worden.",
-"Geen baarddraden en een korte rugvin.",
-"Langgerekt en rolrond, olijfgrijs, met grote schubben met een donkere rand."]},
-{n:"Zwarte dwergmeerval",g:"Z",l:"Ameiurus melas",e:"Black Bullhead",a:["Amerikaanse dwergmeerval"],d:["Meerval","Kwabaal","Zonnebaars","Grote modderkruiper"],c:[
-"Komt uit Noord-Amerika en is in Europa uitgezet als vijvervis.",
-"Leeft in scholen in troebele, voedselrijke wateren.",
-"Kan een pijnlijke prik geven met de stekels in rug- en borstvinnen.",
-"Acht baarddraden en een kleine vetvin.",
-"Donkerbruin tot zwart, met een rechte of iets ingekeepte staartvin."]},
-{n:"Amerikaanse hondsvis",g:"Z",l:"Umbra pygmaea",e:"Eastern Mudminnow",d:["Snoek","Vetje","Driedoornige stekelbaars","Riviergrondel"],c:[
-"Een Noord-Amerikaanse exoot die zich in Nederland vooral in zure vennen heeft gevestigd.",
-"Kan lucht happen en overleeft in zuurstofarm, zuur water.",
-"Is familie van de snoek.",
-"Ronde staartvin met een donkere band aan de basis.",
-"Klein en bruin, met een tiental lichte lengtestrepen."]},
-{n:"Kabeljauw",g:"M",l:"Gadus morhua",e:"Atlantic Cod",d:["Wijting","Koolvis","Schelvis","Steenbolk"],c:[
-"Werd zo zwaar bevist dat de bestanden bij Newfoundland in 1992 instortten.",
-"Jonge exemplaren heten in de handel gul.",
-"Kan meer dan een meter lang worden en eet ook soortgenoten.",
-"Drie rugvinnen, twee aarsvinnen en een duidelijke baarddraad onder de kin.",
-"Gevlekt groenbruin met een lichte, gebogen zijlijn."]},
-{n:"Wijting",g:"M",l:"Merlangius merlangus",e:"Whiting",d:["Kabeljauw","Steenbolk","Koolvis","Schelvis"],c:[
-"Jonge dieren schuilen soms tussen de tentakels van kwallen.",
-"Wordt vanaf pieren en het strand veel gevangen door zeevissers.",
-"Heeft geen of een piepkleine baarddraad.",
-"Drie rugvinnen en een donkere vlek bij de basis van de borstvin.",
-"Slank en zilverig met een spitse snuit."]},
-{n:"Steenbolk",g:"M",l:"Trisopterus luscus",e:"Pouting",a:["Bib"],d:["Wijting","Kabeljauw","Schelvis","Koolvis"],c:[
-"Leeft rond wrakken, pieren en harde structuren.",
-"Wordt door duikers vaak gezien in groepen rond wrakken in de Noordzee.",
-"Heeft een duidelijke baarddraad onder de kin.",
-"Hoog lijf en een zwarte vlek aan de basis van de borstvin.",
-"Koperkleurig met brede, donkere dwarsbanden."]},
-{n:"Koolvis",g:"M",l:"Pollachius virens",e:"Saithe",a:["Zwarte koolvis"],d:["Kabeljauw","Wijting","Schelvis","Steenbolk"],c:[
-"Wordt in Duitsland als 'Seelachs' verkocht, al is het geen zalm.",
-"Zwemt in scholen in het open water rond de Noordzee en Noorwegen.",
-"Heeft een kleine of geen baarddraad.",
-"Drie rugvinnen en een rechte, lichte zijlijn.",
-"Donkergroen tot zwart van boven, met een licht grijze buik."]},
-{n:"Schelvis",g:"M",l:"Melanogrammus aeglefinus",e:"Haddock",d:["Kabeljauw","Wijting","Koolvis","Steenbolk"],c:[
-"Wordt in Schotland gerookt en als 'Finnan haddie' gegeten.",
-"Leeft dicht bij de bodem in koelere delen van de Noordzee.",
-"Heeft een kleine baarddraad onder de kin.",
-"Een zwarte zijlijn en een spitse eerste rugvin.",
-"Een donkere vlek boven de borstvin, de 'duim van Petrus'."]},
-{n:"Schol",g:"M",l:"Pleuronectes platessa",e:"European Plaice",a:["Pladijs"],d:["Bot","Schar","Tongschar","Tong"],c:[
-"Jonge dieren leven op de wadplaten en trekken met de jaren dieper de zee in.",
-"De belangrijkste platvis voor de Nederlandse kottervisserij.",
-"Ogen en kleur liggen op de rechterkant.",
-"Een rij benige knobbeltjes achter de ogen.",
-"Bruin met felle oranje vlekken."]},
-{n:"Bot",g:"M",l:"Platichthys flesus",e:"European Flounder",a:["Botje"],d:["Schol","Schar","Tong","Tongschar"],c:[
-"De enige platvis die ver het zoete water optrekt, tot in de grote rivieren.",
-"Wordt vroeg in het voorjaar door vissers in de havens gevangen.",
-"Kan zowel links- als rechtsogig zijn.",
-"Ruwe knobbeltjes langs de basis van de rug- en aarsvin en langs de zijlijn.",
-"Grijsbruin met vage vlekken, zonder de felle oranje stippen van een verwant."]},
-{n:"Schar",g:"M",l:"Limanda limanda",e:"Common Dab",d:["Schol","Bot","Tongschar","Schurftvis"],c:[
-"Een van de algemeenste platvissen van de Noordzee, maar weinig gewaardeerd in de keuken.",
-"Wordt gebruikt om de gezondheid van de zeebodem te meten aan zijn huidziekten.",
-"De bovenzijde voelt ruw aan als je van staart naar kop strijkt.",
-"De zijlijn maakt een duidelijke boog boven de borstvin.",
-"Zandbruin met kleine donkere en lichte vlekjes."]},
-{n:"Tong",g:"M",l:"Solea solea",e:"Common Sole",a:["Zeetong"],d:["Schol","Schar","Tongschar","Bot"],c:[
-"Een van de duurste vissen van de Nederlandse kottervloot.",
-"Is vooral 's nachts actief en ligt overdag ingegraven.",
-"Gebruikt fijne haartjes aan de blinde zijde om prooi te voelen.",
-"Afgeronde kop met de bek aan de zijkant, en een zwarte vlek op de borstvin.",
-"Langwerpig, bruin, met rug- en aarsvin tot aan de staart."]},
-{n:"Tarbot",g:"M",l:"Scophthalmus maximus",e:"Turbot",a:["Psetta maxima"],d:["Griet","Schol","Schurftvis","Tongschar"],c:[
-"Een vrouwtje kan meer dan tien miljoen eitjes per jaar leggen.",
-"Wordt in de keuken een van de beste platvissen genoemd.",
-"Ogen en kleur liggen op de linkerkant.",
-"Huid zonder schubben, maar met verspreide benige knobbels.",
-"Bijna rond en breed, gevlekt bruin."]},
-{n:"Griet",g:"M",l:"Scophthalmus rhombus",e:"Brill",d:["Tarbot","Schol","Schurftvis","Schar"],c:[
-"Wordt vaak samen met een grotere verwant gevangen en minder goed betaald.",
-"Leeft op zand- en grindbodems in ondiep water.",
-"Ogen liggen op de linkerkant.",
-"Gladde, geschubde huid zonder knobbels.",
-"De eerste stralen van de rugvin zijn vertakt en vrij."]},
-{n:"Tongschar",g:"M",l:"Microstomus kitt",e:"Lemon Sole",d:["Tong","Schar","Schol","Schurftvis"],c:[
-"Heeft ondanks zijn Engelse naam niets met citroen te maken.",
-"Leeft in de diepere, koelere delen van de Noordzee.",
-"Heeft een heel kleine bek, waar ook de wetenschappelijke naam naar verwijst.",
-"Een gladde, slijmerige huid en een rechte zijlijn.",
-"Ovaal, geelbruin gemarmerd."]},
-{n:"Schurftvis",g:"M",l:"Arnoglossus laterna",e:"Scaldfish",d:["Griet","Tarbot","Schar","Tongschar"],c:[
-"De schubben laten zo makkelijk los dat de vis er vaak 'schurftig' uitziet.",
-"Wordt zelden langer dan vijftien centimeter.",
-"Leeft op zandbodems in de zuidelijke Noordzee.",
-"Ogen liggen op de linkerkant.",
-"Doorschijnend lichtbruin, dun en klein."]},
-{n:"Haring",g:"M",l:"Clupea harengus",e:"Atlantic Herring",d:["Sprot","Fint","Ansjovis","Spiering"],c:[
-"Was eeuwenlang de basis van de Nederlandse welvaart, het 'zilver der zee'.",
-"Het kaken zou in de veertiende eeuw zijn uitgevonden door Willem Beukelszoon.",
-"Wordt in juni als Hollandse Nieuwe gegeten.",
-"De buikvinnen beginnen onder het midden van de rugvin.",
-"Zilverblauw met een gladde buik, zonder getande kiel."]},
-{n:"Sprot",g:"M",l:"Sprattus sprattus",e:"European Sprat",d:["Haring","Ansjovis","Spiering","Fint"],c:[
-"Wordt in Nederland gerookt gegeten.",
-"Zwemt in enorme scholen in de kustwateren.",
-"Kleiner dan zijn bekende verwant, zelden boven de vijftien centimeter.",
-"De buikvinnen staan net voor het begin van de rugvin.",
-"Zilverig met een scherpe, getande buikkiel."]},
-{n:"Ansjovis",g:"M",l:"Engraulis encrasicolus",e:"European Anchovy",d:["Haring","Sprot","Spiering","Fint"],c:[
-"Werd vroeger in grote hoeveelheden gevangen in de Zuiderzee.",
-"Is de laatste decennia weer talrijk in de Waddenzee en de Oosterschelde.",
-"Wordt gezouten en in olie gegeten op pizza en in salades.",
-"Een zeer grote bek die tot ver achter het oog loopt.",
-"Slank en zilverblauw, met een spitse snuit die over de bek steekt."]},
-{n:"Makreel",g:"M",l:"Scomber scombrus",e:"Atlantic Mackerel",d:["Horsmakreel","Haring","Geep","Zeebaars"],c:[
-"Heeft geen zwemblaas en moet blijven zwemmen.",
-"Komt in de zomer in grote scholen naar de Nederlandse kust en pieren.",
-"Wordt veel gevangen met een lijn met veren.",
-"Kleine vinnetjes achter de tweede rug- en aarsvin.",
-"Blauwgroene rug met zwarte golvende strepen en een zilverwitte buik."]},
-{n:"Horsmakreel",g:"M",l:"Trachurus trachurus",e:"Atlantic Horse Mackerel",a:["Marsbanker"],d:["Makreel","Haring","Zeebaars","Geep"],c:[
-"Wordt in Nederland vooral gevangen door grote trawlers voor de export naar Afrika.",
-"Leeft in scholen in het open water.",
-"Een grote donkere vlek op de rand van het kieuwdeksel.",
-"Langs de hele zijlijn een rij benige, gekielde platen.",
-"Grote ogen en een zilverig, groenblauw lijf."]},
-{n:"Zeebaars",g:"M",l:"Dicentrarchus labrax",e:"European Seabass",d:["Baars","Diklipharder","Snoekbaars","Horsmakreel"],c:[
-"Wordt in Frankrijk 'loup de mer' genoemd.",
-"Komt in de zomer tot in de branding en de havens jagen.",
-"Een vrouwtje wordt pas na zo'n zes jaar geslachtsrijp, wat hem kwetsbaar maakt voor overbevissing.",
-"Twee gescheiden rugvinnen en een stekel op het kieuwdeksel.",
-"Zilvergrijs, met jongen vaak donker gestippeld."]},
-{n:"Diklipharder",g:"M",l:"Chelon labrosus",e:"Thicklip Grey Mullet",d:["Dunlipharder","Zeebaars","Haring","Mul"],c:[
-"Graast algen en slib van stenen en houten palen in havens.",
-"Zwemt 's zomers in groepen langs dijken en in havens.",
-"Moeilijk te vangen omdat hij nauwelijks aas neemt.",
-"Een dikke bovenlip met kleine wratjes.",
-"Zilvergrijs met donkere lengtestrepen en twee gescheiden rugvinnen."]},
-{n:"Dunlipharder",g:"M",l:"Chelon ramada",e:"Thinlip Grey Mullet",a:["Liza ramada"],d:["Diklipharder","Zeebaars","Haring","Spiering"],c:[
-"Trekt soms ver het zoete water op, tot in de grote rivieren.",
-"Graast algen en slib van de bodem.",
-"Zwemt 's zomers in groepen vlak onder het oppervlak in havens.",
-"Een dunne bovenlip zonder wratjes en een donkere vlek bij de basis van de borstvin.",
-"Zilvergrijs, met donkere lengtestrepen en twee gescheiden rugvinnen."]},
-{n:"Geep",g:"M",l:"Belone belone",e:"Garfish",d:["Snoek","Grote zeenaald","Makreel","Spiering"],c:[
-"Heeft groene botten, wat sommige eters doet schrikken.",
-"Komt in het voorjaar naar de kust om te paaien tussen zeegras en wier.",
-"Springt bij het vangen vaak uit het water.",
-"Lange snavel van twee kaken vol kleine tandjes.",
-"Zeer slank, met een groenblauwe rug en zilveren flanken."]},
-{n:"Smelt",g:"M",l:"Hyperoplus lanceolatus",e:"Greater Sand Eel",a:["Grote zandspiering"],d:["Zandspiering","Spiering","Geep","Haring"],c:[
-"Een belangrijke prooi voor zeehonden, sterns en alken.",
-"Graaft zich razendsnel in het zand in.",
-"Heeft geen buikvinnen.",
-"Een donkere vlek op de snuit en een vooruitstekende onderkaak.",
-"Lang en dun, zilverig met een blauwgroene rug."]},
-{n:"Zandspiering",g:"M",l:"Ammodytes tobianus",e:"Lesser Sand Eel",a:["Kleine zandspiering"],d:["Smelt","Spiering","Geep","Haring"],c:[
-"Wordt op grote schaal gevangen voor vismeel.",
-"Ligt 's nachts en 's winters ingegraven in het zand.",
-"Heeft geen buikvinnen.",
-"Kleiner dan een verwant, zonder donkere vlek op de snuit.",
-"Klein, lang en zilverig."]},
-{n:"Kleine pieterman",g:"M",l:"Echiichthys vipera",e:"Lesser Weever",a:["Trachinus vipera"],d:["Pitvis","Zeedonderpad","Harnasmannetje","Rode poon"],c:[
-"Zorgt elke zomer voor pijnlijke prikken bij strandgangers die in ondiep water stappen.",
-"Ligt ingegraven in het zand met alleen de ogen en de rugvin erboven.",
-"Hete compressen helpen tegen de pijn van de steek.",
-"Een kleine, zwarte, giftige eerste rugvin.",
-"Klein en geelbruin, met een schuin omhoog gerichte bek."]},
-{n:"Rode poon",g:"M",l:"Chelidonichthys lucerna",e:"Tub Gurnard",d:["Grauwe poon","Kleine pieterman","Zeedonderpad","Mul"],c:[
-"Maakt knorrende geluiden met zijn zwemblaas.",
-"Loopt over de bodem op drie losse vingerachtige vinstralen.",
-"Heeft een benige, hoekige kop.",
-"Grote, waaiervormige borstvinnen met een blauwe rand.",
-"Roodachtig met een witte buik."]},
-{n:"Grauwe poon",g:"M",l:"Eutrigla gurnardus",e:"Grey Gurnard",d:["Rode poon","Zeedonderpad","Harnasmannetje","Kleine pieterman"],c:[
-"Is een van de algemeenste vissen in de bijvangst van garnalenvissers.",
-"Maakt knorrende geluiden.",
-"Loopt over de bodem op losse borstvinstralen.",
-"Een donkere vlek op de eerste rugvin en een rij stekeltjes langs de zijlijn.",
-"Grijs met witte stipjes en een benige kop."]},
-{n:"Zeedonderpad",g:"M",l:"Myoxocephalus scorpius",e:"Shorthorn Sculpin",d:["Groene zeedonderpad","Rivierdonderpad","Grauwe poon","Harnasmannetje"],c:[
-"Kan bij het vangen brommen en opzwellen.",
-"Wordt veel gezien bij pieren en dijken in de winter.",
-"Mannetjes bewaken de eieren.",
-"Stekels op het kieuwdeksel, de bovenste niet langer dan het oog breed is.",
-"Brede kop, gevlekt bruin; mannetjes met een rode buik in de paaitijd."]},
-{n:"Groene zeedonderpad",g:"M",l:"Taurulus bubalis",e:"Long-spined Sea Scorpion",d:["Zeedonderpad","Rivierdonderpad","Botervis","Puitaal"],c:[
-"Leeft tussen wier en stenen in de getijdenzone.",
-"Kan van kleur veranderen om op te gaan in zijn omgeving.",
-"Blijft kleiner dan zijn verwant, zelden boven de vijftien centimeter.",
-"Een kort baarddraadje in de mondhoek en een zeer lange stekel op het kieuwdeksel.",
-"Groen, bruin of rood gemarmerd."]},
-{n:"Botervis",g:"M",l:"Pholis gunnellus",e:"Rock Gunnel",d:["Puitaal","Zeewolf","Paling","Groene zeedonderpad"],c:[
-"Ligt bij eb soms onder stenen en kan een tijd op het droge overleven.",
-"Beide ouders bewaken de eiklomp.",
-"Is zo glad dat hij makkelijk uit je handen glipt.",
-"Een lange rugvin over de hele rug, met korte stekels.",
-"Langwerpig en plat, met een rij van zwarte, wit omrande oogvlekken langs de rugvin."]},
-{n:"Puitaal",g:"M",l:"Zoarces viviparus",e:"Viviparous Eelpout",d:["Botervis","Paling","Zeewolf","Kwabaal"],c:[
-"Baart levende jongen, wat zeldzaam is bij beenvissen.",
-"Wordt gebruikt als graadmeter voor vervuiling van het water.",
-"Heeft groene botten.",
-"Rug-, staart- en aarsvin lopen in elkaar over, met een inzinking in de rugvin vlak voor de staart.",
-"Aalachtig, met een grote kop en dikke lippen."]},
-{n:"Snotolf",g:"M",l:"Cyclopterus lumpus",e:"Lumpfish",a:["Lompvis"],d:["Slakdolf","Zeedonderpad","Zeeduivel","Harnasmannetje"],c:[
-"Zijn kuit wordt verkocht als goedkope vervanger van kaviaar.",
-"Wordt in Noorwegen gekweekt om luizen van gekweekte zalm te eten.",
-"Het mannetje bewaakt de eieren in de getijdenzone.",
-"Buikvinnen vergroeid tot een zuignap.",
-"Rond en bol, met rijen benige knobbels."]},
-{n:"Harnasmannetje",g:"M",l:"Agonus cataphractus",e:"Hooknose",d:["Zeedonderpad","Grauwe poon","Kleine pieterman","Pitvis"],c:[
-"Komt veel voor in de bijvangst van garnalenvissers.",
-"Leeft op zandige en slibrijke bodems van de Noordzee en Waddenzee.",
-"Heeft veel korte baarddraadjes onder de kop.",
-"Lichaam bedekt met benige platen, als een harnas.",
-"Klein en kantig, met een driehoekige doorsnede."]},
-{n:"Grote zeenaald",g:"M",l:"Syngnathus acus",e:"Greater Pipefish",d:["Kleine zeenaald","Kortsnuitzeepaardje","Geep","Paling"],c:[
-"Het mannetje draagt de eieren in een broedzak onder de staart.",
-"Leeft tussen zeegras en wier in ondiep water.",
-"Zuigt kleine kreeftjes op met een buisvormige snuit.",
-"Kan meer dan veertig centimeter lang worden en heeft een bultje achter de kop.",
-"Lang en dun, bedekt met benige ringen, met een lange snuit."]},
-{n:"Kleine zeenaald",g:"M",l:"Syngnathus rostellatus",e:"Nilsson's Pipefish",d:["Grote zeenaald","Kortsnuitzeepaardje","Zandspiering","Geep"],c:[
-"Komt in grote aantallen voor in de Waddenzee.",
-"Het mannetje draagt de eieren in een broedzak.",
-"Zuigt plankton op met een buisvormige snuit.",
-"De snuit is korter dan de helft van de kop.",
-"Klein, dun en bruin, bedekt met benige ringen."]},
-{n:"Pitvis",g:"M",l:"Callionymus lyra",e:"Common Dragonet",d:["Kleine pieterman","Harnasmannetje","Grauwe poon","Dikkopje"],c:[
-"Mannetjes voeren een spectaculaire baltsdans op met opgezette vinnen.",
-"Ligt half ingegraven op zandbodems.",
-"Heeft een stekel op het kieuwdeksel, maar is niet giftig.",
-"Mannetjes met een zeer hoge, draadvormige eerste rugvin.",
-"Platte driehoekige kop; mannetjes met blauwe strepen en gele vlekken."]},
-{n:"Dikkopje",g:"M",l:"Pomatoschistus minutus",e:"Sand Goby",a:["Zandgrondel"],d:["Brakwatergrondel","Zwartbekgrondel","Pitvis","Marmergrondel"],c:[
-"Een belangrijke prooi voor sterns en jonge kabeljauwen in de Waddenzee.",
-"Het mannetje bouwt een nest onder een lege schelp en bedekt het met zand.",
-"Blijft klein, rond de zes tot negen centimeter.",
-"Buikvinnen vergroeid tot een zuignap, met een donkere vlek op de eerste rugvin.",
-"Zandkleurig en doorschijnend gevlekt."]},
-{n:"Brakwatergrondel",g:"M",l:"Pomatoschistus microps",e:"Common Goby",d:["Dikkopje","Zwartbekgrondel","Marmergrondel","Botervis"],c:[
-"Leeft in brakke poelen op kwelders en in getijdenpoelen.",
-"Verdraagt grote schommelingen in zoutgehalte en temperatuur.",
-"Het mannetje bewaakt de eieren onder een schelp.",
-"Buikvinnen tot een zuignap vergroeid; een donkere vlek aan de basis van de staart.",
-"Zeer klein, zelden langer dan zes centimeter, lichtbruin gevlekt."]},
-{n:"Hondshaai",g:"M",l:"Scyliorhinus canicula",e:"Small-spotted Catshark",a:["Kleingevlekte kathaai"],d:["Doornhaai","Gevlekte gladde haai","Stekelrog","Zeeduivel"],c:[
-"Zijn eikapsels met lange krulranken spoelen soms aan op het strand.",
-"Leeft op de bodem en is vooral 's nachts actief.",
-"Een van de algemeenste haaien van de Noordzee.",
-"Twee rugvinnen ver naar achteren, zonder stekels.",
-"Zandkleurig met vele kleine donkere vlekjes."]},
-{n:"Doornhaai",g:"M",l:"Squalus acanthias",e:"Spiny Dogfish",a:["Gewone doornhaai"],d:["Hondshaai","Gevlekte gladde haai","Stekelrog","Zeeduivel"],c:[
-"Werd als 'zeepaling' verkocht en daardoor ernstig overbevist.",
-"Is een van de langst levende haaien, tot meer dan vijftig jaar.",
-"De draagtijd duurt bijna twee jaar.",
-"Een giftige stekel voor elk van beide rugvinnen.",
-"Grijs met kleine witte vlekken en geen aarsvin."]},
-{n:"Gevlekte gladde haai",g:"M",l:"Mustelus asterias",e:"Starry Smooth-hound",d:["Hondshaai","Doornhaai","Stekelrog","Zeeduivel"],c:[
-"Wordt in de zomer regelmatig gevangen door sportvissers aan de Zeeuwse kust.",
-"Eet vooral krabben, die hij kraakt met platte, stompe tanden.",
-"Baart levende jongen.",
-"Twee grote rugvinnen zonder stekels.",
-"Grijs met kleine witte stippen."]},
-{n:"Stekelrog",g:"M",l:"Raja clavata",e:"Thornback Ray",d:["Hondshaai","Doornhaai","Zeeduivel","Tarbot"],c:[
-"Zijn eikapsels spoelen aan als 'zeemuizen' met vier punten.",
-"Was ooit de algemeenste van zijn familie in de Noordzee.",
-"Ligt op de bodem en zwemt met golvende borstvinnen.",
-"Grote, benige knobbels met een stekel op rug en staart.",
-"Ruitvormig en gevlekt bruin."]},
-{n:"Zeeduivel",g:"M",l:"Lophius piscatorius",e:"Angler",a:["Hozemond"],d:["Snotolf","Stekelrog","Tarbot","Zeedonderpad"],c:[
-"Lokt prooi met een hengeltje met een velletje aan het eind, een omgebouwde vinstraal.",
-"Wordt in de handel vaak zonder kop verkocht vanwege het uiterlijk.",
-"Kan prooien inslikken die bijna even groot zijn als hijzelf.",
-"Een enorme kop en een bek vol naar binnen gebogen tanden.",
-"Plat, bruin en gecamoufleerd, met franjes langs de kop."]},
-{n:"Mul",g:"M",l:"Mullus surmuletus",e:"Striped Red Mullet",d:["Rode poon","Grauwe poon","Diklipharder","Zeebaars"],c:[
-"Werd in het oude Rome levend aan tafel gebracht om het verkleuren bij het sterven te bekijken.",
-"Is de laatste decennia in de Noordzee toegenomen.",
-"Woelt de bodem om op zoek naar voedsel.",
-"Twee lange baarddraden onder de kin.",
-"Roze-rood met gele lengtestrepen."]},
-{n:"Zonnevis",g:"M",l:"Zeus faber",e:"John Dory",a:["Sint-Pietersvis"],d:["Mul","Zeebaars","Horsmakreel","Rode poon"],c:[
-"Volgens een legende kreeg hij zijn vlek van de duim van een apostel.",
-"Besluipt prooi frontaal, zodat hij door zijn smalle lijf haast onzichtbaar is.",
-"Kan zijn bek ver naar voren uitstulpen.",
-"Lange stekels in de rugvin met lange draden.",
-"Hoog en plat, met een grote zwarte, licht omrande vlek op de flank."]},
-{n:"Zeewolf",g:"M",l:"Anarhichas lupus",e:"Atlantic Wolffish",a:["Gewone zeewolf"],d:["Puitaal","Botervis","Kabeljauw","Zeeduivel"],c:[
-"Maakt antivriesstoffen aan om in ijskoud water te overleven.",
-"Kraakt schelpen en zee-egels met krachtige kiezen.",
-"Leeft op rotsige bodems, vooral in het noordelijke deel van de Noordzee.",
-"Grote hoektanden vooraan in de bek.",
-"Lang lijf met een lange rugvin en donkere dwarsbanden."]},
-{n:"Vijfdradige meun",g:"M",l:"Ciliata mustela",e:"Fivebeard Rockling",d:["Kwabaal","Kabeljauw","Botervis","Puitaal"],c:[
-"Leeft tussen stenen in de getijdenzone en bij pieren.",
-"De eerste rugvin bestaat uit een lange straal en een trillende zoom van korte straaltjes.",
-"Verwant aan de kabeljauw.",
-"Vijf baarddraden: vier op de snuit en één onder de kin.",
-"Langgerekt, donkerbruin en glad."]},
-{n:"Kortsnuitzeepaardje",g:"M",l:"Hippocampus hippocampus",e:"Short-snouted Seahorse",a:["Zeepaardje"],d:["Grote zeenaald","Kleine zeenaald","Harnasmannetje","Snotolf"],c:[
-"Wordt in Nederland vooral in de Oosterschelde en Grevelingen gezien door duikers.",
-"Het mannetje wordt zwanger en baart de jongen.",
-"Houdt zich met zijn staart vast aan zeegras of wier.",
-"De snuit is korter dan een derde van de kop.",
-"Zwemt rechtop, met een paardachtige kop."]},
-{n:"Slakdolf",g:"M",l:"Liparis liparis",e:"Striped Seasnail",d:["Snotolf","Zeedonderpad","Puitaal","Botervis"],c:[
-"Komt soms in het voorjaar voor in de bijvangst van garnalenvissers in de Waddenzee.",
-"Heeft een zachte, gelatineachtige huid zonder schubben.",
-"Leeft in koel water en is in Nederland op de zuidelijke grens van zijn verspreiding.",
-"Buikvinnen vergroeid tot een zuignap.",
-"Klein en kikkervisachtig, met lange rug- en aarsvin die tot op de staart lopen."]},
-{n:"Zeekarper",g:"M",l:"Spondyliosoma cantharus",e:"Black Seabream",a:["Zeebrasem"],d:["Zeebaars","Mul","Diklipharder","Zonnevis"],c:[
-"Mannetjes maken een kuil in grind of zand en bewaken de eieren.",
-"Kan van geslacht wisselen: begint als vrouwtje en wordt later mannetje.",
-"Duikers zien hem in de zomer in de Oosterschelde.",
-"Eén doorlopende rugvin met harde stralen vooraan.",
-"Zilvergrijs, met vage donkere lengtestrepen en een kleine bek."]}
-];
-const NL=new Set(["Snoek", "Baars", "Snoekbaars", "Pos", "Blankvoorn", "Ruisvoorn", "Brasem", "Kolblei", "Winde", "Serpeling", "Kopvoorn", "Roofblei", "Barbeel", "Sneep", "Riviergrondel", "Witvingrondel", "Grote modderkruiper", "Kleine modderkruiper", "Bermpje", "Kwabaal", "Zeelt", "Karper", "Kroeskarper", "Giebel", "Bittervoorn", "Vetje", "Elrits", "Alver", "Gestippelde alver", "Rivierdonderpad", "Beekdonderpad", "Tiendoornige stekelbaars", "Driedoornige stekelbaars", "Zeeforel", "Zalm", "Vlagzalm", "Regenboogforel", "Paling", "Rivierprik", "Beekprik", "Zeeprik", "Fint", "Elft", "Spiering", "Steur", "Meerval", "Zonnebaars", "Blauwband", "Zwartbekgrondel", "Marmergrondel", "Kesslers grondel", "Graskarper", "Zwarte dwergmeerval", "Amerikaanse hondsvis", "Bot", "Dunlipharder"]);
-const PH={"Snoek":["img/snoek.jpg","© w4l3nt1n (CC BY-NC)"],
-"Baars":["img/baars.jpg","© Sascha Schulz (CC BY-NC)"],
-"Snoekbaars":["img/snoekbaars.jpg","© leighcliftonfishing (CC BY-NC)"],
-"Pos":["img/pos.jpg","© Nikita Yablokov (CC BY-NC)"],
-"Blankvoorn":["img/blankvoorn.jpg","© Jörg Freyhof (CC BY-NC)"],
-"Ruisvoorn":["img/ruisvoorn.jpg","© Mike Durkalec (CC BY-NC)"],
-"Brasem":["img/brasem.jpg","© Peter (CC BY-NC)"],
-"Kolblei":["img/kolblei.jpg","© John D Reynolds (CC BY-NC)"],
-"Winde":["img/winde.jpg","© kevinkclausen (CC BY-NC)"],
-"Serpeling":["img/serpeling.jpg","© Ilja Fescenko (CC BY-NC)"],
-"Kopvoorn":["img/kopvoorn.jpg","© claude BEHR (CC BY-NC)"],
-"Roofblei":["img/roofblei.jpg","© mnauky (CC BY)"],
-"Barbeel":["img/barbeel.jpg","© mnauky (CC BY-NC)"],
-"Sneep":["img/sneep.jpg","© Sokolov Yuriy Ivanovich (CC BY-NC)"],
-"Riviergrondel":["img/riviergrondel.jpg","© Riccardo Novaga (CC BY-NC)"],
-"Witvingrondel":["img/witvingrondel.jpg","© Petro Miroshnyk (CC BY)"],
-"Grote modderkruiper":["img/grote-modderkruiper.jpg","© Lars Lønsmann Iversen (CC BY-NC)"],
-"Kleine modderkruiper":["img/kleine-modderkruiper.jpg","© John D Reynolds (CC BY-NC)"],
-"Bermpje":["img/bermpje.jpg","© User:Snek01 (CC BY)"],
-"Kwabaal":["img/kwabaal.jpg","© polarina (CC BY-NC)"],
-"Zeelt":["img/zeelt.jpg","© Bradley Rasmussen (CC BY-NC)"],
-"Karper":["img/karper.jpg","© Austin D West (CC BY-NC)"],
-"Kroeskarper":["img/kroeskarper.jpg","(с) big_eels, некоторые права защищены (CC BY-NC)"],
-"Giebel":["img/giebel.jpg","© gavinh (CC BY-NC)"],
-"Bittervoorn":["img/bittervoorn.jpg","© Sasha Uhnivenko (CC BY-NC)"],
-"Vetje":["img/vetje.jpg","© Yurij Ivancea (CC BY-NC)"],
-"Elrits":["img/elrits.jpg","© Axel Gosseries (CC BY-NC)"],
-"Alver":["img/alver.jpg","© Arseniy T (CC BY-NC)"],
-"Gestippelde alver":["img/gestippelde-alver.jpg","© Julien Bottinelli (CC BY-NC)"],
-"Rivierdonderpad":["img/rivierdonderpad.jpg","© Calum McLennan (CC BY-NC)"],
-"Beekdonderpad":["img/beekdonderpad.jpg","© anonymous (CC BY)"],
-"Tiendoornige stekelbaars":["img/tiendoornige-stekelbaars.jpg","© Alex R (CC BY-NC)"],
-"Driedoornige stekelbaars":["img/driedoornige-stekelbaars.jpg","© Riccardo Novaga (CC BY-NC)"],
-"Zeeforel":["img/zeeforel.jpg","© Emilio Concari (CC BY-NC)"],
-"Zalm":["img/zalm.jpg","© Drew (CC BY-NC)"],
-"Vlagzalm":["img/vlagzalm.jpg","© Michael Tessler (CC BY-NC)"],
-"Regenboogforel":["img/regenboogforel.jpg","© Emilio Concari (CC BY-NC)"],
-"Paling":["img/paling.jpg","© Frédéric ANDRE (CC BY-NC)"],
-"Rivierprik":["img/rivierprik.jpg","© Angus J Lothian (CC BY-NC)"],
-"Beekprik":["img/beekprik.jpg","© Julien Renoult (CC BY)"],
-"Zeeprik":["img/zeeprik.jpg","© NOAA Great Lakes Environmental Research Laboratory (CC BY-NC)"],
-"Fint":["img/fint.jpg","© kasikog (CC BY-NC)"],
-"Elft":["img/elft.jpg","© Gonzalo Mucientes Sandoval, いくつかの権利を保有 (CC BY-NC), Gonzalo Mucientes Sandoval によって投稿されました"],
-"Spiering":["img/spiering.jpg","© Irina Butorina (CC BY-NC)"],
-"Steur":["img/steur.jpg","© Acácio Costa, osa oikeuksista pidätetään (CC BY-NC), lähettänyt Acácio Costa"],
-"Meerval":["img/meerval.jpg","© Ingo Rogalla (CC BY-NC)"],
-"Zonnebaars":["img/zonnebaars.jpg","© Riccardo Novaga (CC BY-NC)"],
-"Blauwband":["img/blauwband.jpg","© sharkdevotee (CC BY-NC)"],
-"Zwartbekgrondel":["img/zwartbekgrondel.jpg","© Alex R (CC BY-NC)"],
-"Marmergrondel":["img/marmergrondel.jpg","© Meredith Roney (CC BY-NC)"],
-"Kesslers grondel":["img/kesslers-grondel.jpg","© Yurij Ivancea (CC BY-NC)"],
-"Graskarper":["img/graskarper.jpg","© tristanpham (CC BY-NC)"],
-"Zwarte dwergmeerval":["img/zwarte-dwergmeerval.jpg","© Tom Kennedy (CC BY)"],
-"Amerikaanse hondsvis":["img/amerikaanse-hondsvis.jpg","© sercfisheries (CC BY-NC)"],
-"Kabeljauw":["img/kabeljauw.jpg","© Viktor V. Grøtan (CC BY)"],
-"Wijting":["img/wijting.jpg","© Biopix (CC BY-NC)"],
-"Steenbolk":["img/steenbolk.jpg","© Frédéric ANDRE (CC BY-NC)"],
-"Koolvis":["img/koolvis.jpg","publiek domein (CC0)"],
-"Schelvis":["img/schelvis.jpg","© Biopix (CC BY-NC)"],
-"Schol":["img/schol.jpg","© ovillegas (CC BY-NC)"],
-"Bot":["img/bot.jpg","© Stamatis Zogaris (CC BY-NC)"],
-"Schar":["img/schar.jpg","© Bernard Picton (CC BY)"],
-"Tong":["img/tong.jpg","© Frédéric ANDRE (CC BY-NC)"],
-"Tarbot":["img/tarbot.jpg","© Gonzalo Mucientes Sandoval (CC BY-NC)"],
-"Griet":["img/griet.jpg","© Unorthodox Sketch (CC BY-NC)"],
-"Tongschar":["img/tongschar.jpg","© Bradley Rasmussen (CC BY-NC)"],
-"Schurftvis":["img/schurftvis.jpg","© Sylvain Le Bris (CC BY-NC)"],
-"Haring":["img/haring.jpg","© Jean-François Rousseau (CC BY-NC)"],
-"Sprot":["img/sprot.jpg","© jelle_wissink (CC BY-NC)"],
-"Ansjovis":["img/ansjovis.jpg","© Duarte Frade (CC BY)"],
-"Makreel":["img/makreel.jpg","© robertweeden (CC BY-NC)"],
-"Horsmakreel":["img/horsmakreel.jpg","© IHUNTA (CC BY-NC)"],
-"Zeebaars":["img/zeebaars.jpg","© Daniel Raposo (CC BY-NC)"],
-"Diklipharder":["img/diklipharder.jpg","© Sylvain Le Bris (CC BY-NC)"],
-"Dunlipharder":["img/dunlipharder.jpg","© Marinko Babić (CC BY-NC)"],
-"Geep":["img/geep.jpg","© Frédéric ANDRE (CC BY-NC)"],
-"Smelt":["img/smelt.jpg","© bh90726 (CC BY-NC)"],
-"Zandspiering":["img/zandspiering.jpg","© pavelfutoran (CC BY-NC)"],
-"Kleine pieterman":["img/kleine-pieterman.jpg","© Sylvain Le Bris (CC BY-NC)"],
-"Rode poon":["img/rode-poon.jpg","© Frédéric ANDRE (CC BY-NC)"],
-"Grauwe poon":["img/grauwe-poon.jpg","© donnymidas (CC BY-NC)"],
-"Zeedonderpad":["img/zeedonderpad.jpg","© Stefan (CC BY-NC)"],
-"Groene zeedonderpad":["img/groene-zeedonderpad.jpg","© Glenn Biscop (CC BY-NC)"],
-"Botervis":["img/botervis.jpg","© Stefan (CC BY-NC)"],
-"Puitaal":["img/puitaal.jpg","© Frédéric ANDRE (CC BY-NC)"],
-"Snotolf":["img/snotolf.jpg","© Emil B (CC BY-NC)"],
-"Harnasmannetje":["img/harnasmannetje.jpg","© philwilkinson (CC BY-NC)"],
-"Grote zeenaald":["img/grote-zeenaald.jpg","© Emil B (CC BY-NC)"],
-"Kleine zeenaald":["img/kleine-zeenaald.jpg","© Frédéric ANDRE (CC BY-NC)"],
-"Pitvis":["img/pitvis.jpg","© Emil B (CC BY-NC)"],
-"Dikkopje":["img/dikkopje.jpg","© Frédéric ANDRE (CC BY-NC)"],
-"Brakwatergrondel":["img/brakwatergrondel.jpg","© Roy Anderson (CC BY-NC)"],
-"Hondshaai":["img/hondshaai.jpg","© Ana Santos (CC BY-NC)"],
-"Doornhaai":["img/doornhaai.jpg","© Malcolm Francis (CC BY-NC)"],
-"Gevlekte gladde haai":["img/gevlekte-gladde-haai.jpg","© hannah (CC BY-NC)"],
-"Stekelrog":["img/stekelrog.jpg","© Ingo Rogalla (CC BY-NC)"],
-"Zeeduivel":["img/zeeduivel.jpg","© Poul Erik Rasmussen (CC BY-NC)"],
-"Mul":["img/mul.jpg","© Sylvain Le Bris (CC BY-NC)"],
-"Zonnevis":["img/zonnevis.jpg","© Sylvain Le Bris (CC BY-NC)"],
-"Zeewolf":["img/zeewolf.jpg","© Poul Erik Rasmussen (CC BY-NC)"],
-"Vijfdradige meun":["img/vijfdradige-meun.jpg","© Julien Renoult (CC BY)"],
-"Kortsnuitzeepaardje":["img/kortsnuitzeepaardje.jpg","© Stefan (CC BY-NC)"],
-"Slakdolf":["img/slakdolf.jpg","© pavelfutoran (CC BY-NC)"],
-"Zeekarper":["img/zeekarper.jpg","© whodden (CC BY-NC)"]};
-const SND={};
+// Per quiz verschilt alleen dit blokje en data.js; de rest komt uit quiz-src/template.html
+const Q={"k": "fq", "noun": "vis", "nlDef": false, "poolOn": " soorten uit zoet water", "poolOff": " Nederlandse soorten", "catOn": "Alleen zoet water", "catOff": "Alle soorten", "ranks": [[0, "Dobberstaarder"], [15, "Slootjesvisser"], [30, "Schepnetkampioen"], [50, "Pierenvisser op de kade"], [70, "Visstandbemonsteraar"], [85, "Feije-niveau"]], "noSnd": "", "thCols": 16};
+const K=Q.k+'-';
 const $=i=>document.getElementById(i);
-const app=$('app');
+const app=$('app'),dlg=$('dlg');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 const lev=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const byName=n=>B.find(b=>b.n===n);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const HAS_SND=Object.keys(SND).length>0;
+// Albumplaatjes staan samen in één afbeelding (th.jpg), in de volgorde van B
+const TC=Q.thCols,TR=Math.ceil(B.length/TC);
+const thPos=n=>{const i=B.findIndex(b=>b.n===n);return `background-position:${(i%TC/(TC-1)*100).toFixed(3)}% ${(TR>1?Math.floor(i/TC)/(TR-1)*100:0).toFixed(3)}%`};
 
 const IDX=[];const seenK=new Set();
 B.forEach(b=>[b.n,b.l,b.e,...(b.a||[])].forEach(x=>{const k=norm(x);IDX.push({k,n:b.n});seenK.add(k)}));
 B.forEach(b=>b.d.forEach(x=>{const k=norm(x);if(!seenK.has(k)){seenK.add(k);IDX.push({k,n:x})}}));
 
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const N=10;
+let S=null,V='start',D=null;
+// Instellingen voor het volgende spel
+const C={mode:'mc',hard:false,nl:Q.nlDef,photo:true,sound:true};
+{const c=store.get(K+'cfg',null);if(c&&typeof c==='object'){if(c.mode==='type')C.mode='type';for(const k of['hard','nl','photo','sound'])if(typeof c[k]==='boolean')C[k]=c[k]}}
+const saveC=()=>store.set(K+'cfg',C);
+const playing=()=>!!S&&S.phase!=='done';
+
+// Album: per soort [aantal goed, aantal fout, laatste keer goed?]
+let P={};
+{const p=store.get(K+'prog',{});if(p&&typeof p==='object')for(const n in p)if(byName(n)&&Array.isArray(p[n]))P[n]=[+p[n][0]||0,+p[n][1]||0,p[n][2]?1:0]}
+const foundN=()=>B.filter(b=>P[b.n]&&P[b.n][0]>0).length;
+const progRows=()=>Object.keys(P).sort().map(n=>[n,...P[n]]);
+let PREF=null,pReady=false,pBusy=false,pDirty=false,pT=0;
+function syncProg(){pDirty=true;clearTimeout(pT);pT=setTimeout(pushProg,1200)}
+async function pushProg(){
+ if(!PREF||!pReady||pBusy||!pDirty)return;
+ pBusy=true;pDirty=false;
+ try{await PREF.set({v:1,s:progRows()})}catch(e){}
+ pBusy=false;if(pDirty)syncProg();
+}
+function mark(n,ok){
+ const p=P[n]||[0,0,0],first=ok&&!p[0];
+ p[ok?0:1]++;p[2]=ok?1:0;P[n]=p;store.set(K+'prog',P);syncProg();
+ return first;
+}
+// Van een ander apparaat: neem per soort het hoogste aantal over
+function mergeProg(rows){
+ let changed=false,behind=false;const seen=new Set();
+ for(const r of Array.isArray(rows)?rows:[]){
+  if(!Array.isArray(r)||!byName(r[0]))continue;
+  const n=r[0],a=+r[1]||0,b=+r[2]||0,l=r[3]?1:0,p=P[n];seen.add(n);
+  if(!p){P[n]=[a,b,l];changed=true;continue}
+  if(a>p[0]||b>p[1]){P[n]=[Math.max(a,p[0]),Math.max(b,p[1]),p[2]];changed=true}
+  if(p[0]>a||p[1]>b)behind=true;
+ }
+ for(const n in P)if(!seen.has(n))behind=true;
+ if(changed){store.set(K+'prog',P);if(V==='start')renderStart();if(D&&D.type==='album')renderDlg()}
+ return behind;
+}
+
 // Rustig natuurgeluid op de achtergrond; start bij de eerste tik (autoplay mag niet eerder)
-const AMB={on:store.get('fq-amb',true),started:false,el:null};
+const AMB={on:store.get(K+'amb',true),started:false,el:null};
+let A=null,raf=0,FA=null;
 function ambSync(){
- const busy=A&&!A.el.paused,want=AMB.on&&AMB.started&&!busy&&!document.hidden;
+ const busy=(A&&!A.el.paused)||(FA&&!FA.paused),want=AMB.on&&AMB.started&&!busy&&!document.hidden;
  if(want){if(!AMB.el){AMB.el=new Audio('amb/natuur.mp3');AMB.el.loop=true;AMB.el.preload='auto'}if(AMB.el.paused)AMB.el.play().catch(()=>{})}
  else if(AMB.el&&!AMB.el.paused)AMB.el.pause();
  const c=$('amb');if(c)c.checked=AMB.on;
@@ -950,23 +348,40 @@ function ambSync(){
 const ambStart=()=>{if(!AMB.started){AMB.started=true;ambSync()}};
 document.addEventListener('pointerdown',ambStart,true);document.addEventListener('keydown',ambStart,true);
 document.addEventListener('visibilitychange',()=>ambSync());
+// Kort geluidje bij goed of fout; volgt de schakelaar Natuurgeluid
+let AC=null;
+function chime(ok){
+ if(!AMB.on)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const t=AC.currentTime+.02;
+  (ok?[[660,0],[990,.12]]:[[196,0]]).forEach(([f,d])=>{
+   const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'triangle';o.frequency.value=f;
+   g.gain.setValueAtTime(.0001,t+d);g.gain.linearRampToValueAtTime(ok?.06:.08,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+(ok?.4:.3));
+   o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.45);
+  });
+ }catch(e){}
+}
+
 // Highscores: gedeeld via de db van het artifact, anders alleen op dit apparaat
-const catOf=()=>[S.mode==='type'?'type':'mc',S.hard?'h':'n',S.nl===true?'nl':'eu'].join('-');
-const catLabel=c=>{const[m,h,p]=String(c).split('-');return[m==='type'?'Zelf typen':'Meerkeuze',h==='h'?'Onmogelijk':'',p==='eu'?'Alle soorten':'Alleen zoet water'].filter(Boolean).join(' · ')};
-const HS={rows:store.get('fq-hs',[]),src:'local',state:'local',all:false,mine:null,html:''};
+const catOf=o=>[o.mode==='type'?'type':'mc',o.hard?'h':'n',o.nl?'nl':'eu'].join('-');
+const curCat=()=>catOf(V==='start'||!S?C:S);
+const bestKey=o=>o.mode+(o.hard?'-h':'')+(o.nl===Q.nlDef?'':(Q.nlDef?'-eu':'-nl'));
+const catLabel=c=>{const[m,h,p]=String(c).split('-');return[m==='type'?'Zelf typen':'Meerkeuze',h==='h'?'Onmogelijk':'',p==='eu'?Q.catOff:Q.catOn].filter(Boolean).join(' · ')};
+const HS={rows:store.get(K+'hs',[]),src:'local',state:'local',all:false,mine:null};
 let DB=null;
 const cleanRow=r=>({id:String(r.id||''),name:String(r.name||'?').slice(0,20),score:Math.max(0,Math.round(+r.score||0)),cat:typeof r.cat==='string'?r.cat:'',t:String(r.t||'')});
 const fmtDate=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'})};
 function hsTop(cat,all){return HS.rows.map(cleanRow).filter(r=>all||r.cat===cat).sort((a,b)=>b.score-a.score||a.t.localeCompare(b.t))}
-function renderHS(){
- const el=$('hs');if(!el||!S)return;
- const cat=catOf(),rows=hsTop(cat,HS.all).slice(0,10);
+function hsHTML(){
+ const cat=curCat(),rows=hsTop(cat,HS.all).slice(0,10);
  const src=HS.src==='db'?(HS.state==='slow'?'De gedeelde lijst reageert nog niet, dus dit kan verouderd zijn.':'Gedeeld met iedereen die deze quiz opent.'):(HS.state==='loading'?'De gedeelde lijst wordt geladen…':'Deze lijst staat alleen op dit apparaat.');
- const html=`<div class="hs-head"><h2 id="hs-h">Highscores</h2><div class="hs-tabs"><button class="mini" data-act="hsview" data-v="cat" aria-pressed="${!HS.all}">Deze spelvorm</button><button class="mini" data-act="hsview" data-v="all" aria-pressed="${HS.all}">Alles</button></div></div>
+ return `<div class="hs-tabs"><button class="mini" data-act="hsview" data-v="cat" aria-pressed="${!HS.all}">Deze spelvorm</button><button class="mini" data-act="hsview" data-v="all" aria-pressed="${HS.all}">Alles</button></div>
  <p class="note">${HS.all?'Alle spelvormen door elkaar.':'Top 10 voor '+esc(catLabel(cat))+'.'} ${esc(src)}</p>
- ${rows.length?`<ol>${rows.map((r,i)=>`<li class="${HS.mine&&r.id===HS.mine?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}<i>${esc([HS.all?catLabel(r.cat):'',fmtDate(r.t)].filter(Boolean).join(' · '))}</i></span><b>${r.score}</b></li>`).join('')}</ol>`:`<p class="note">Nog geen scores${HS.all?'':' voor deze spelvorm'}. Speel een ronde en zet je naam erin.</p>`}`;
- if(html!==HS.html){HS.html=html;el.innerHTML=html}
+ ${rows.length?`<ol class="hs-list">${rows.map((r,i)=>`<li class="${HS.mine&&r.id===HS.mine?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}<i>${esc([HS.all?catLabel(r.cat):'',fmtDate(r.t)].filter(Boolean).join(' · '))}</i></span><b>${r.score}</b></li>`).join('')}</ol>`:`<p class="note">Nog geen scores${HS.all?'':' voor deze spelvorm'}. Speel een ronde en zet je naam erin.</p>`}`;
 }
+let hsLast='';
+function renderHS(){if(D&&D.type==='hs'){const el=$('hs-box'),h=hsHTML();if(el&&h!==hsLast){hsLast=h;el.innerHTML=h}}}
 (async()=>{
  try{
   const db=await window.claude?.use?.('db');if(!db)return;
@@ -977,18 +392,26 @@ function renderHS(){
    HS.rows=snap.docs.map(d=>({...d.data(),id:d.id}));HS.src='db';
    if(!snap.metadata.fromCache)HS.state='ok';
    renderHS();
-  },()=>{clearTimeout(timer);DB=null;HS.src='local';HS.state='local';HS.rows=store.get('fq-hs',[]);renderHS()});
+  },()=>{clearTimeout(timer);DB=null;HS.src='local';HS.state='local';HS.rows=store.get(K+'hs',[]);renderHS()});
+  // Het album hoort bij de speler zelf: een eigen, afgeschermd document
+  const user=await window.claude?.use?.('user');const id=user&&await user.id();
+  if(!id)return;
+  PREF=db.doc('data/users/'+id+'/album');
+  PREF.onSnapshot(snap=>{
+   const behind=mergeProg(snap.exists?snap.data()?.s:null);
+   if(!snap.metadata.fromCache){pReady=true;if(behind||pDirty)syncProg()}
+  },()=>{});
  }catch(e){}
 })();
 function saveLocal(row){
- const rows=store.get('fq-hs',[]).concat([row]).sort((a,b)=>b.score-a.score).slice(0,300);
- store.set('fq-hs',rows);if(HS.src==='local')HS.rows=rows;
+ const rows=store.get(K+'hs',[]).concat([row]).sort((a,b)=>b.score-a.score).slice(0,300);
+ store.set(K+'hs',rows);if(HS.src==='local')HS.rows=rows;
 }
 async function saveScore(name){
  name=String(name||'').trim().slice(0,20);
- if(!name||S.saved||S.saving||S.phase!=='done')return;
- store.set('fq-name',name);
- const row={name,score:S.score,cat:catOf(),t:new Date().toISOString()};
+ if(!name||!S||S.saved||S.saving||S.phase!=='done')return;
+ store.set(K+'name',name);
+ const row={name,score:S.score,cat:catOf(S),t:new Date().toISOString()};
  S.saving=true;renderDone();
  let id=null,note='';
  if(DB&&HS.src==='db'){
@@ -1003,51 +426,51 @@ async function saveScore(name){
  const rank=hsTop(row.cat,false).findIndex(r=>r.id===id)+1;
  S.saving=false;S.saved=true;HS.mine=id;HS.all=false;
  S.savedMsg=(rank?`Opgeslagen: plek ${rank} bij ${catLabel(row.cat)}.`:'Opgeslagen.')+note;
- renderDone();renderHS();
+ if(V==='done')renderDone();renderHS();
 }
-const N=10;
-let S;
 
-const ptsNow=()=>Math.max(0,7-S.shown-(S.heard?1:0))*mult();
 const mult=()=>(S.mode==='type'?2:1)*(S.hard?2:1);
+const ptsNow=()=>Math.max(0,7-S.shown-(S.heard?1:0))*mult();
 const maxC=()=>S.hard?3:6;
 const cur=()=>byName(S.q[S.i]);
-const ranks=[[0,"Dobberstaarder"],[15,"Slootjesvisser"],[30,"Schepnetkampioen"],[50,"Pierenvisser op de kade"],[70,"Visstandbemonsteraar"],[85,"Feije-niveau"]];
-
 const poolAll=nl=>B.filter(b=>!nl||NL.has(b.n));
-function newGame(mode,hard,nl){
- nl=nl??S?.nl??false;
- const all=poolAll(nl);
- let seen=store.get('fq-seen',[]).filter(byName);
+function newGame(){
+ const all=poolAll(C.nl);
+ let seen=store.get(K+'seen',[]).filter(byName);
  let pool=all.filter(b=>!seen.includes(b.n));
  if(pool.length<N){seen=seen.filter(n=>!all.some(b=>b.n===n));pool=all}
- const q=shuf(pool).slice(0,N).map(b=>b.n);
- store.set('fq-seen',seen.concat(q));
- S={mode:mode||S?.mode||'mc',hard:hard??S?.hard??false,nl,photo:S?.photo??true,sound:false,q,i:0,score:0,log:[],phase:'play'};
- q.forEach(n=>{const im=new Image();im.src=PH[n][0];prep(n)});
+ // Herkansing: hooguit drie soorten die je de laatste keer fout had
+ const again=shuf(all.filter(b=>P[b.n]&&P[b.n][1]>0&&!P[b.n][2])).slice(0,3).map(b=>b.n);
+ const rest=shuf(pool.filter(b=>!again.includes(b.n))).slice(0,N-again.length).map(b=>b.n);
+ const q=shuf([...again,...rest]);
+ store.set(K+'seen',[...new Set(seen.concat(q))]);
+ stopAudio();
+ S={mode:C.mode,hard:C.hard,nl:C.nl,q,i:0,score:0,log:[],phase:'play',fresh:0};
+ q.forEach(n=>{if(PH[n]){const im=new Image();im.src=PH[n][0]}prep(n)});
  setupQ();
 }
 function setupQ(){
  const b=cur();
  stopAudio();
  prep(S.q[S.i]);
- S.shown=1;S.heard=false;S.wrong=[];S.msg='';S.draft='';S.pick=null;S.phase='play';
+ S.shown=1;S.heard=false;S.wrong=[];S.msg='';S.draft='';S.pick=null;S.isNew=false;S.phase='play';
  S.opts=shuf([b.n,...shuf(b.d).slice(0,3)]);
 }
 function finish(ok){
- const pts=ok?ptsNow():0;
- S.score+=pts;S.log.push({n:cur().n,pts,ok});S.phase='answered';
+ const pts=ok?ptsNow():0,n=cur().n;
+ S.score+=pts;S.log.push({n,pts,ok});S.phase='answered';
+ S.isNew=mark(n,ok);if(S.isNew)S.fresh=(S.fresh||0)+1;
  if(!S.hard)S.shown=Math.max(S.shown,6);
+ chime(ok);
 }
-const fitMQ=matchMedia('(min-width:900px) and (orientation:landscape)');
 function next(){
- if(S.i<N-1){S.i++;setupQ();if(fitMQ.matches)requestAnimationFrame(()=>app.scrollIntoView({block:'start'}))}else{
-  S.phase='done';
-  const key=S.mode+(S.hard?'-h':'')+(S.nl===true?'-nl':'');const best=store.get('fq-best',{});
+ if(S.i<N-1){S.i++;setupQ()}else{
+  S.phase='done';V='done';stopAudio();
+  const key=bestKey(S),best=store.get(K+'best',{});
   S.prevBest=best[key]||0;
-  if(S.score>(best[key]||0)){best[key]=S.score;store.set('fq-best',best)}
+  if(S.score>S.prevBest){best[key]=S.score;store.set(K+'best',best)}
  }
- render(true);
+ render('top');
 }
 function hint(){if(S.shown<maxC()){S.shown++;S.msg='';render()}}
 function guessTyped(txt){
@@ -1064,11 +487,12 @@ function guessTyped(txt){
  render();
 }
 function pickOpt(n){
- if(S.phase!=='play')return;
+ if(!S||V!=='game'||S.phase!=='play')return;
  S.pick=n;finish(n===cur().n);render();
 }
 
-const SC={};let A=null,raf=0;
+// Opnames en sonogram
+const SC={};
 function prep(n){
  if(!SND[n])return null;
  if(SC[n])return SC[n];
@@ -1079,7 +503,7 @@ function prep(n){
    e.url=URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'}));
    try{e.sono=await makeSono(ab.slice(0))}catch(x){}
   }catch(x){e.err=true}
-  if(S&&S.phase!=='done'&&cur()?.n===n)updBtn();
+  if(playing()&&V==='game'&&cur()?.n===n)updBtn();
  })();
  return e;
 }
@@ -1112,7 +536,7 @@ function playLbl(n){
  if(e&&!e.url)return 'Laden…';
  return 'Luister'+(free?'':' (−1 pt)');
 }
-function updBtn(){const c=$('playbtn');if(c&&S.phase!=='done'){c.textContent=playLbl(cur().n);c.classList.toggle('paid',!!S.heard)}drawSono()}
+function updBtn(){const c=$('playbtn');if(c&&playing()){c.textContent=playLbl(cur().n);c.classList.toggle('paid',!!S.heard)}drawSono()}
 function stopAudio(){if(A){A.el.pause();A=null}cancelAnimationFrame(raf);ambSync()}
 function loop(){drawSono();if(A&&!A.el.paused)raf=requestAnimationFrame(loop)}
 function togglePlay(){
@@ -1130,7 +554,7 @@ function togglePlay(){
  const s2=document.querySelector('.side .sub');if(s2&&S.phase==='play'){const now=ptsNow();s2.textContent=`Nu goed raden levert ${now} punt${now===1?'':'en'} op.`}
 }
 function drawSono(){
- const cv=$('sono');if(!cv)return;
+ const cv=$('sono');if(!cv||!playing())return;
  const b=cur(),e=SC[b.n],w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;
  if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
  const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
@@ -1143,21 +567,40 @@ function drawSono(){
 }
 function cluesOf(b){return [...b.c.map(esc),'Wetenschappelijke naam: <i>'+esc(b.l)+'</i>']}
 
-function render(scrollTop){
- $('m-mc').setAttribute('aria-pressed',S.mode==='mc');
- $('m-type').setAttribute('aria-pressed',S.mode==='type');
- $('hard').checked=S.hard;
- $('nl').checked=S.nl===true;
- $('pool').textContent=S.nl===true?poolAll(true).length+' soorten uit zoet water':B.length+' Nederlandse soorten';
- $('foto').checked=S.photo!==false;
- renderHS();
- if(S.phase==='done'){renderDone();return}
+// Schermen
+function render(opt){
+ $('scr-start').hidden=V!=='start';$('scr-game').hidden=V!=='game';$('scr-done').hidden=V!=='done';
+ if(V==='start')renderStart();else if(V==='game')renderGame(opt);else renderDone();
+ if(opt==='top')window.scrollTo(0,0);
+}
+function renderStart(){
+ $('m-mc').setAttribute('aria-pressed',C.mode==='mc');
+ $('m-type').setAttribute('aria-pressed',C.mode==='type');
+ $('hard').checked=C.hard;$('nl').checked=C.nl;$('foto').checked=C.photo;$('geluid').checked=C.sound;
+ $('geluid-l').hidden=!HAS_SND;
+ $('pool').textContent=C.nl?poolAll(true).length+Q.poolOn:B.length+Q.poolOff;
+ const go=playing()
+  ?`<button class="btn big" data-act="resume">Verder spelen</button><button class="btn ghost" data-act="start">Nieuw spel</button><span class="where">${cap(Q.noun)} ${S.i+1} van ${N}, score ${S.score}</span>`
+  :`<button class="btn big" data-act="start">Start het spel</button>`;
+ if($('go').dataset.h!==go){$('go').dataset.h=go;$('go').innerHTML=go}
+ const best=store.get(K+'best',{})[bestKey(C)]||0;
+ $('mine').textContent=`Album: ${foundN()} van ${B.length} soorten gevonden`+(best?` · Jouw record in deze spelvorm: ${best}`:'');
+ const lock=playing()&&S.phase==='play';
+ $('albumbtn').disabled=lock;$('albumbtn').title=lock?'Het album gaat weer open als je deze '+Q.noun+' hebt geraden':'';
+ ambSync();
+}
+function renderGame(opt){
  const b=cur(),cl=cluesOf(b),mx=maxC(),m=mult();
  const dots=S.q.map((_,k)=>{const l=S.log[k];return `<i class="${l?(l.ok?'ok':'no'):''}${k===S.i?' cur':''}"></i>`}).join('');
  const open=S.phase==='answered'?mx:S.shown;
  let pic='';
- if(S.photo!==false&&PH[b.n]){
-  pic=`<div class="photo full"><img src="${esc(PH[b.n][0])}" alt="Foto van de gezochte vis"></div><p class="credit">Foto: ${esc(PH[b.n][1])}, via iNaturalist</p>`;
+ if(C.photo&&PH[b.n]){
+  pic=`<button class="photo" data-act="zoom" aria-label="Vergroot de foto"><img src="${esc(PH[b.n][0])}" alt="Foto van de gezochte ${Q.noun}"><span class="zoom" aria-hidden="true">Vergroot</span></button><p class="credit">Foto: ${esc(PH[b.n][1])}, via iNaturalist</p>`;
+ }
+ if(C.sound&&HAS_SND){
+  const sd=SND[b.n];
+  pic+=sd?`<div class="sound"><button class="play ${S.heard?'paid':''}" data-act="play" id="playbtn">${playLbl(b.n)}</button><canvas id="sono" aria-label="Sonogram van de opname"></canvas></div><p class="credit">Geluid: ${esc(sd[1])}, via iNaturalist, ingekort</p>`
+   :`<p class="credit">${esc(Q.noSnd)}</p>`;
  }
  const lis=cl.slice(0,mx).map((c,k)=>k<open
   ?`<li class="${k===S.shown-1&&S.phase==='play'&&k>0?'new':''}"><span class="pt">${(6-k)*m}<small>pt</small></span>${c}</li>`
@@ -1165,11 +608,11 @@ function render(scrollTop){
  let side='';
  const now=ptsNow();
  if(S.phase==='play'){
-  side+=`<h2>Welke vis?</h2><p class="sub">Nu goed raden levert ${now} punt${now===1?'':'en'} op.</p>`;
+  side+=`<h2>Welke ${Q.noun}?</h2><p class="sub">Nu goed raden levert ${now} punt${now===1?'':'en'} op.</p>`;
   if(S.mode==='mc'){
    side+=`<div class="opts">${S.opts.map((o,k)=>`<button class="opt" data-act="opt" data-v="${esc(o)}"><kbd>${k+1}</kbd>${esc(o)}</button>`).join('')}</div>`;
   }else{
-   side+=`<form class="guess" id="gform"><input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Naam van de vis" aria-label="Naam van de vis" value="${esc(S.draft||'')}"><button class="btn">Raad</button></form>`;
+   side+=`<form class="guess" id="gform"><input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Naam van de ${Q.noun}" aria-label="Naam van de ${Q.noun}" value="${esc(S.draft||'')}"><button class="btn">Raad</button></form>`;
    side+=`<p class="msg no" aria-live="polite">${esc(S.msg||'')}</p>`;
    if(S.wrong.length)side+=`<div class="tried">${S.wrong.map(w=>`<s>${esc(w)}</s>`).join('')}</div>`;
   }
@@ -1178,59 +621,110 @@ function render(scrollTop){
   const l=S.log[S.log.length-1];
   if(S.mode==='mc')side+=`<div class="opts">${S.opts.map((o,k)=>`<button class="opt ${o===b.n?'right':o===S.pick?'wrong':''}" disabled><kbd>${k+1}</kbd>${esc(o)}</button>`).join('')}</div>`;
   else if(S.wrong.length)side+=`<div class="tried">${S.wrong.map(w=>`<s>${esc(w)}</s>`).join('')}</div>`;
-  side+=`<div class="reveal" aria-live="polite"><div class="big ${l.ok?'ok':''}">${l.ok?'+'+l.pts:'0'}</div><h3>${esc(b.n)}</h3><p class="lat">${esc(b.l)}</p><p class="sub">${esc(b.e)}</p>
-  <button class="btn" data-act="next" id="nextbtn">${S.i<N-1?'Volgende vis':'Bekijk de uitslag'}</button></div>`;
+  side+=`<div class="reveal" aria-live="polite"><div class="big ${l.ok?'ok':''}">${l.ok?'+'+l.pts:'0'}${S.isNew?'<span class="badge">Nieuw in je album</span>':''}</div><h3>${esc(b.n)}</h3><p class="lat">${esc(b.l)}</p><p class="sub">${esc(b.e)}</p>
+  <button class="btn" data-act="next" id="nextbtn">${S.i<N-1?'Volgende '+Q.noun:'Bekijk de uitslag'}</button></div>`;
  }
- app.classList.add('fit');
- app.innerHTML=`<div class="stat"><span>Vis <b>${S.i+1}</b> van ${N}</span><span>Score <b>${S.score}</b></span><div class="dots" aria-hidden="true">${dots}</div><button class="mini amb" id="ambbtn" data-act="amb" aria-pressed="${AMB.on}">Natuurgeluid: ${AMB.on?'aan':'uit'}</button></div>
+ app.innerHTML=`<div class="stat"><button class="mini" data-act="menu">‹ Menu</button><span>${cap(Q.noun)} <b>${S.i+1}</b> van ${N}</span><span>Score <b>${S.score}</b></span><div class="dots" aria-hidden="true">${dots}</div><button class="mini amb" id="ambbtn" data-act="amb" aria-pressed="${AMB.on}">Natuurgeluid: ${AMB.on?'aan':'uit'}</button></div>
  <div class="game"><div>${pic}<ol class="clues" aria-label="Aanwijzingen">${lis}</ol></div><aside class="side">${side}</aside></div>`;
  drawSono();
  const ol=app.querySelector('ol.clues'),nw=ol&&(ol.querySelector('li.new')||[...ol.querySelectorAll('li:not(.hid)')].pop());
  if(ol&&nw&&ol.scrollHeight>ol.clientHeight){const d=nw.getBoundingClientRect().bottom-ol.getBoundingClientRect().bottom;if(d>0)ol.scrollTop+=d+2}
- const g=$('guess');if(g&&scrollTop!=='noFocus'&&S.mode==='type')g.focus({preventScroll:true});
+ const g=$('guess');if(g&&opt!=='noFocus'&&S.mode==='type')g.focus({preventScroll:true});
  if(S.phase==='answered')$('nextbtn')?.focus({preventScroll:true});
 }
 function renderDone(){
- app.classList.remove('fit');
  const max=N*6*mult(),pct=Math.round(S.score/max*100);
- const r=ranks.filter(x=>pct>=x[0]).pop()[1];
+ const r=Q.ranks.filter(x=>pct>=x[0]).pop()[1];
  const rec=S.score>S.prevBest&&S.score>0;
- app.innerHTML=`<div class="res"><h2>${esc(r)}</h2>
+ $('done').innerHTML=`<div class="res"><div><h2>${esc(r)}</h2>
  <div class="score">${S.score}</div><p class="sub">van de ${max} punten (${pct}%)${rec?', een nieuw record voor deze spelvorm':S.prevBest?', record voor deze spelvorm: '+S.prevBest:''}.</p>
- <ul>${S.log.map(l=>{const b=byName(l.n);return `<li class="th">${PH[b.n]?`<img src="${esc(PH[b.n][0])}" alt="">`:'<span></span>'}<span>${esc(b.n)}<i>${esc(b.l)} · ${esc(b.e)}</i></span><b class="${l.pts?'':'z'}">${l.pts}</b></li>`}).join('')}</ul>
- ${S.score>0?(S.saved?`<p class="hs-ok" role="status">${esc(S.savedMsg||'')}</p>`:`<form class="hsave" id="hsform"><label for="hsname">Naam voor de highscorelijst</label><input id="hsname" maxlength="20" autocomplete="nickname" required value="${esc(store.get('fq-name',''))}"><button class="btn" ${S.saving?'disabled':''}>Zet in de lijst</button></form>`):''}
- <button class="btn ghost" data-act="new">Nog een ronde</button></div>`;
+ ${S.fresh?`<p class="fresh">${S.fresh} nieuwe ${S.fresh===1?'soort':'soorten'} in je album.</p>`:''}
+ ${S.score>0?(S.saved?`<p class="hs-ok" role="status">${esc(S.savedMsg||'')}</p>`:`<form class="hsave" id="hsform"><label for="hsname">Naam voor de highscorelijst</label><input id="hsname" maxlength="20" autocomplete="nickname" required value="${esc(store.get(K+'name',''))}"><button class="btn" ${S.saving?'disabled':''}>Zet in de lijst</button></form>`):''}
+ <div class="row"><button class="btn" data-act="start">Nog een ronde</button><button class="btn ghost" data-act="hs">Highscores</button><button class="btn ghost" data-act="album">Album</button><button class="btn ghost" data-act="menu">Menu</button></div></div>
+ <div><ul>${S.log.map(l=>{const b=byName(l.n);return `<li><button class="rowbtn" data-act="fiche" data-v="${esc(b.n)}">${PH[b.n]?`<img src="${esc(PH[b.n][0])}" alt="">`:'<span></span>'}<span>${esc(b.n)}<i>${esc(b.l)} · ${esc(b.e)}</i></span><b class="${l.pts?'':'z'}">${l.pts}</b></button></li>`}).join('')}</ul></div></div>`;
+}
+
+// Vensters: album, fiche, highscores, spelregels en de vergrote foto
+function openDlg(type,arg,back){
+ if(FA){FA.pause();FA=null}
+ D={type,arg,back};hsLast='';renderDlg();
+ if(!dlg.open)dlg.showModal();
+ dlg.scrollTop=0;
+}
+dlg.addEventListener('close',()=>{D=null;if(FA){FA.pause();FA=null}$('dlg-body').innerHTML='';ambSync()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function renderDlg(){
+ if(!D)return;
+ dlg.className='d-'+D.type;
+ const head=t=>`<div class="dl-head">${D.back?`<button class="mini" data-act="${D.back}">‹ Album</button>`:''}<h2 id="dlg-h">${t}</h2><button class="mini" data-act="close">Sluiten</button></div>`;
+ let h='';
+ if(D.type==='photo'){
+  h=`<h2 id="dlg-h" hidden>Vergrote foto</h2><button class="zoomed" data-act="close" aria-label="Sluit de vergrote foto"><img src="${esc(D.arg)}" alt="Vergrote foto"></button>`;
+ }else if(D.type==='hs'){
+  h=head('Highscores')+`<div class="dl-body" id="hs-box">${hsLast=hsHTML()}</div>`;
+ }else if(D.type==='rules'){
+  h=head('Spelregels')+`<div class="dl-body"><p class="rules">${$('rules-t').innerHTML}</p></div>`;
+ }else if(D.type==='album'){
+  h=head('Album')+`<div class="dl-body"><p class="note">${foundN()} van ${B.length} soorten gevonden. Elke soort die je goed raadt komt erbij; tik op een foto voor het fiche. Bij Gemist heb je de soort al wel gezien, maar nog niet goed geraden.</p>
+  <div class="album" style="--tc:${TC};--tr:${TR}">${[...B.filter(b=>P[b.n]&&P[b.n][0]>0),...B.filter(b=>P[b.n]&&!P[b.n][0]),...B.filter(b=>!P[b.n])].map(b=>{const p=P[b.n];return p&&p[0]>0
+   ?`<button class="tile" data-act="fiche" data-v="${esc(b.n)}" data-back="album"><span class="ph" style="${thPos(b.n)}"></span><span class="nm">${esc(b.n)}</span></button>`
+   :`<div class="tile lock"><span class="q">?</span><span class="nm">${p&&p[1]?'Gemist':'<span hidden>Nog niet gevonden</span>'}</span></div>`}).join('')}</div></div>`;
+ }else if(D.type==='fiche'){
+  const b=byName(D.arg),p=P[b.n]||[0,0,0],sd=SND[b.n];
+  h=head(esc(b.n))+`<div class="dl-body fiche"><div>${PH[b.n]?`<div class="photo"><img src="${esc(PH[b.n][0])}" alt="Foto van ${esc(b.n)}"></div><p class="credit">Foto: ${esc(PH[b.n][1])}, via iNaturalist</p>`:''}</div>
+  <div><p class="lat">${esc(b.l)}</p><p class="sub">${esc(b.e)} · jij: ${p[0]}× goed, ${p[1]}× fout</p>
+  ${sd?`<audio id="fa" controls preload="none" src="${esc(sd[0])}"></audio><p class="credit">Geluid: ${esc(sd[1])}, via iNaturalist, ingekort</p>`:''}
+  <ul>${b.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div></div>`;
+ }
+ $('dlg-body').innerHTML=h;
+ const fa=$('fa');if(fa){FA=fa;for(const ev of['play','pause','ended'])fa.addEventListener(ev,()=>ambSync())}
 }
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-act]');if(!t)return;
  const a=t.dataset.act;
- if(a==='hsview'){HS.all=t.dataset.v==='all';renderHS();return}
- if(a==='mode'){newGame(t.dataset.v,S.hard);render()}
- else if(a==='hard'){newGame(S.mode,t.checked);render()}
- else if(a==='nl'){newGame(S.mode,S.hard,t.checked);render()}
- else if(a==='foto'){S.photo=t.checked;render('noFocus')}
+ if(a==='hsview'){HS.all=t.dataset.v==='all';renderHS()}
+ else if(a==='mode'||a==='hard'||a==='nl'){
+  if(a==='mode')C.mode=t.dataset.v==='type'?'type':'mc';else C[a]=t.checked;
+  saveC();if(playing()){stopAudio();S=null}renderStart();
+ }
+ else if(a==='foto'){C.photo=t.checked;saveC()}
+ else if(a==='geluid'){C.sound=t.checked;saveC();if(!t.checked)stopAudio()}
  else if(a==='play')togglePlay();
- else if(a==='amb'){AMB.on=t.type==='checkbox'?t.checked:!AMB.on;store.set('fq-amb',AMB.on);AMB.started=true;ambSync()}
- else if(a==='new'){newGame(S.mode,S.hard);render();app.scrollIntoView({block:'start'})}
+ else if(a==='amb'){AMB.on=t.type==='checkbox'?t.checked:!AMB.on;store.set(K+'amb',AMB.on);AMB.started=true;ambSync()}
+ else if(a==='start'){if(dlg.open)dlg.close();newGame();V='game';render('top')}
+ else if(a==='resume'){if(playing()){V='game';render('top')}}
+ else if(a==='menu'){stopAudio();V='start';render('top')}
  else if(a==='opt')pickOpt(t.dataset.v);
  else if(a==='hint')hint();
  else if(a==='give'){S.msg='';finish(false);render()}
  else if(a==='next')next();
+ else if(a==='zoom'){if(playing()&&PH[cur().n])openDlg('photo',PH[cur().n][0])}
+ else if(a==='album'){if(!(playing()&&S.phase==='play'))openDlg('album')}
+ else if(a==='fiche'){if(byName(t.dataset.v))openDlg('fiche',t.dataset.v,t.dataset.back)}
+ else if(a==='hs')openDlg('hs');
+ else if(a==='rules')openDlg('rules');
+ else if(a==='close')dlg.close();
 });
 document.addEventListener('submit',e=>{if(e.target.id==='gform'){e.preventDefault();guessTyped($('guess').value)}else if(e.target.id==='hsform'){e.preventDefault();saveScore($('hsname').value)}});
-document.addEventListener('input',e=>{if(e.target.id==='guess')S.draft=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='guess'&&S)S.draft=e.target.value});
 document.addEventListener('keydown',e=>{
- if(!S||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(!S||V!=='game'||dlg.open||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
  if(S.phase==='play'&&S.mode==='mc'&&/^[1-4]$/.test(e.key))pickOpt(S.opts[+e.key-1]);
 });
 
 function start(d){
- if(d&&Array.isArray(d.q)&&d.q.every(byName))S=d;
- else newGame('mc',false);
+ const ok=s=>s&&Array.isArray(s.q)&&s.q.length===N&&s.q.every(byName)&&Array.isArray(s.log);
+ if(d&&ok(d.S)){S=d.S;V=d.V}
+ else if(ok(d)){S=d;V=S.phase==='done'?'done':'game'}   // staat van vóór de schermen
+ if(S){S.nl=!!S.nl;S.hard=!!S.hard;if(S.mode!=='type')S.mode='mc'}
+ if(V==='game'&&!playing())V=S?'done':'start';
+ if(V==='done'&&!(S&&S.phase==='done'))V='start';
+ if(V!=='game'&&V!=='done')V='start';
+ if(playing())prep(cur().n);
  render('noFocus');
 }
-window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.snapshot?.(()=>({S,V}));
 const h=window.claude?.hot;
 if(h?.ready)h.ready(start);else start(h?.data??{});
 }

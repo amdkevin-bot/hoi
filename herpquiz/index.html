@@ -4,54 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reptielen- en amfibieënquiz</title>
+<meta name="claude:search" content="Een moeilijke determinatiequiz over Europese reptielen en amfibieën: kikkers, padden, salamanders, hagedissen, slangen en schildpadden, met optioneel alleen de soorten uit Nederland. Je krijgt per soort een foto, bij kikkers en padden vaak een roepopname met sonogram, en steeds makkelijkere aanwijzingen, en raadt via meerkeuze of door de naam te typen. Goed geraden soorten verzamel je in een album, en er is een gedeelde highscorelijst. Mosgroene veldgidsstijl met een fotocollage op het startscherm; elk scherm past precies op een liggende iPad. Lijkt op een raadspel of herpetologiequiz.">
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="Een moeilijke determinatiequiz over Europese reptielen en amfibieën: kikkers, padden, salamanders, hagedissen, slangen en schildpadden, met optioneel alleen de soorten uit Nederland. Je krijgt per soort een foto, bij kikkers en padden vaak een roepopname met meelopend sonogram, en steeds makkelijkere aanwijzingen, en raadt de soort via meerkeuze met lastige look-alikes of door de naam zelf te typen. Mosgroene veldgidsstijl met bovenaan een fotocollage van een vuursalamander, smaragdhagedis en boomkikker. Lijkt op een raadspel of herpetologiequiz voor kenners.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f2ee,#15191e);--ink:light-dark(#1b1f24,#ece8e1);--soft:light-dark(#5b636c,#a9b0b8);
 --card:light-dark(#ffffff,#20262d);--line:light-dark(#dcd8d0,#323a43);
---rock:#22332a;--rock2:#2f4537;--red:#c2410c;--redsoft:light-dark(#fde8dc,#3d2216);--ok:light-dark(#1f7a4d,#5fcf94);--okbg:light-dark(#e2f4ea,#173226)}
+--rock:#22332a;--rock2:#2f4537;--red:#c2410c;--redsoft:light-dark(#fde8dc,#3d2216);--deep:#17241d;--cap:rgba(14,22,17,.85);--sono:#18221c;--ok:light-dark(#1f7a4d,#5fcf94);--okbg:light-dark(#e2f4ea,#173226)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
-.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+[hidden]{display:none!important}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header{background:var(--rock);color:#eef0f2;padding-block:clamp(20px,3vw,40px) 0}
-header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:end}
-header h1{font-size:clamp(34px,5vw,52px)}
-header p{color:#c6ccd2;max-width:34em;margin:12px 0 18px}
-.setup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:clamp(20px,3vw,40px)}
-.seg{display:inline-flex;background:#17241d;border-radius:12px;padding:4px}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible,audio:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+
+/* Startscherm */
+.start{background:var(--rock);color:#eef0f2;min-height:100vh;min-height:100dvh;display:flex;padding-top:clamp(18px,3vw,40px);padding-bottom:clamp(18px,3vw,40px)}
+.start .wrap{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,44px);align-items:center}
+.start h1{font-size:clamp(30px,min(5vw,8.5vh),54px)}
+.start .intro{color:#c6ccd2;max-width:34em;margin:12px 0 16px}
+.setup{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.seg{display:inline-flex;background:var(--deep);border-radius:12px;padding:4px}
 .seg button{background:none;color:#c6ccd2;border:0;border-radius:9px;padding:0 14px;min-height:40px;font:600 15px Figtree,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:#eef0f2;color:var(--rock)}
 .tog{display:inline-flex;align-items:center;gap:8px;color:#eef0f2;font-weight:600;cursor:pointer;min-height:44px;padding:0 4px}
 .tog input{width:20px;height:20px;accent-color:var(--red)}
 .btn{font:700 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--red);color:#fff}
+.btn.big{min-height:54px;font-size:18px;padding:0 28px}
 .btn.ghost{background:transparent;color:inherit;border:2px solid var(--line)}
-.btn:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
-.hero{align-self:stretch;display:flex;flex-direction:column;justify-content:end}
-.collage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;height:330px;border-radius:14px;overflow:hidden}
-.collage figure{position:relative;margin:0;overflow:hidden;background:#17241d;outline:none}
+.start .btn.ghost,.chip{border:2px solid rgba(255,255,255,.28);color:#eef0f2;background:transparent}
+.btn:disabled,.chip:disabled{opacity:.45;cursor:default}
+.go{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:16px}
+.go .where{color:#c6ccd2;font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;cursor:pointer}
+.mine{color:#c6ccd2;font-size:14px;margin:12px 0 0}
+.hero{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.collage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;height:min(56vh,400px);border-radius:14px;overflow:hidden}
+.collage figure{position:relative;margin:0;overflow:hidden;background:var(--deep);outline:none}
 .collage figure:first-child{grid-column:span 2;grid-row:span 2}
 .collage img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
-.collage figcaption{position:absolute;inset:auto 0 0 0;padding:18px 8px 6px;font-size:12px;line-height:1.3;color:#eef0f2;background:linear-gradient(transparent,rgba(14,22,17,.85));opacity:0;transition:opacity .2s}
+.collage figcaption{position:absolute;inset:auto 0 0 0;padding:18px 8px 6px;font-size:12px;line-height:1.3;color:#eef0f2;background:linear-gradient(transparent,var(--cap));opacity:0;transition:opacity .2s}
 .collage figcaption b{display:block;font-size:13px}
 .collage figure:hover figcaption,.collage figure:focus figcaption{opacity:1}
 .collage figure:focus-visible{box-shadow:inset 0 0 0 3px #f2b705}
 @media(hover:hover){.collage figure:hover img{transform:scale(1.04)}}
-header p.cnote{font-size:12px;color:#9aa3ab;margin:6px 0 14px;max-width:none}
-main{padding-block:clamp(20px,3vw,36px) 48px}
-.stat{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:18px;color:var(--soft)}
+.cnote{font-size:12px;color:#9aa3ab;margin:6px 0 0}
+
+/* Spelscherm */
+.play-s{padding-top:14px;padding-bottom:32px}
+.stat{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-bottom:14px;color:var(--soft)}
 .stat b{color:var(--ink);font-size:22px;font-family:Fraunces,Georgia,serif}
+.stat .amb{margin-left:auto}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .dots i.ok{background:var(--ok)}.dots i.no{background:var(--red)}.dots i.cur{outline:2px solid var(--ink);outline-offset:2px}
+.mini{font:600 14px Figtree,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.mini[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.photo{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:14px;background:var(--rock);margin-bottom:6px;display:block;width:100%;border:0;padding:0}
+button.photo{cursor:zoom-in}
+.photo img{width:100%;height:100%;object-fit:contain;display:block}
+.photo .zoom{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:3px 9px;font:600 12px Figtree,sans-serif}
+.credit{font-size:13px;color:var(--soft);margin:0 0 12px}
+.sound{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:4px 0 6px}
+.sound canvas{width:100%;height:72px;border-radius:10px;background:var(--sono);display:block}
+.play{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--rock);color:#fff;font:700 15px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.play.paid{background:var(--red)}
 ol.clues{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .clues li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 64px;position:relative;font-size:17px}
 .clues li .pt{position:absolute;left:14px;top:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;align-content:center;line-height:1;background:var(--rock);color:#fff;font:700 15px Figtree,sans-serif}
@@ -59,19 +84,19 @@ ol.clues{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .clues li.hid{color:var(--soft);background:transparent;border-style:dashed;font-size:15px}
 .clues li.hid .pt{background:var(--line);color:var(--soft)}
 .clues li.new{border-color:var(--red)}
-.side{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;position:sticky;top:16px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .side h2{font-size:24px;margin-bottom:4px}
-.side .sub{color:var(--soft);margin:0 0 14px;font-size:15px}
+.sub{color:var(--soft);margin:0 0 14px;font-size:15px}
 .opts{display:grid;gap:10px}
 .opt{text-align:left;font:600 17px Figtree,sans-serif;min-height:52px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center}
 .opt:hover:not(:disabled){border-color:var(--ink)}
 .opt kbd{font:600 13px Figtree,sans-serif;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
 .opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redsoft)}
 form.guess{display:flex;gap:8px}
-form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+form.guess input,form.hsave input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .msg{min-height:1.5em;margin:10px 0 0;font-weight:600}
-.msg.no{color:var(--red)}.msg.ok{color:var(--ok)}
+.msg.no{color:var(--red)}
 .tried{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tried s{background:var(--redsoft);border-radius:8px;padding:2px 8px;font-size:14px}
 .reveal{border-top:2px solid var(--line);margin-top:16px;padding-top:14px}
@@ -79,978 +104,242 @@ form.guess input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 1
 .reveal .lat{font-style:italic;color:var(--soft);margin:4px 0 2px}
 .reveal .big{font:700 40px Fraunces,Georgia,serif;color:var(--red)}
 .reveal .big.ok{color:var(--ok)}
-.res{max-width:820px}
-.res h2{font-size:clamp(32px,4.5vw,48px)}
-.res .score{font:700 clamp(56px,9vw,96px)/1 Fraunces,Georgia,serif;color:var(--red);margin:14px 0 4px}
+.badge{display:inline-block;background:var(--okbg);color:var(--ok);border-radius:8px;padding:2px 10px;font:700 13px Figtree,sans-serif;margin-left:10px;vertical-align:middle}
+
+/* Uitslag */
+.done-s{padding-top:24px;padding-bottom:40px}
+.res h2{font-size:clamp(28px,min(4.5vw,7vh),46px)}
+.res .score{font:700 clamp(52px,min(9vw,13vh),96px)/1 Fraunces,Georgia,serif;color:var(--red);margin:10px 0 4px}
+.res .fresh{font-weight:700;color:var(--ok);margin:0 0 10px}
 .res ul{list-style:none;padding:0;margin:18px 0;display:grid;gap:6px}
-.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.res li i{color:var(--soft);display:block;font-size:14px}
-.res li b{font-size:20px;font-family:Fraunces,Georgia,serif;align-self:center}
-.res li b.z{color:var(--red)}
-.hs{margin-top:40px}
-.hs>*{max-width:820px}
-.hs-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
-.hs h2{font-size:clamp(26px,3.5vw,34px)}
-.hs-tabs{display:inline-flex;gap:6px}
-.mini{font:600 14px Figtree,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.mini[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.hs .note{color:var(--soft);font-size:14px;margin:8px 0 0}
-.hs ol{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
-.hs li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.hs li .rk{font:700 18px Fraunces,Georgia,serif;color:var(--soft);text-align:center}
-.hs li:nth-child(-n+3) .rk{color:var(--red)}
-.hs li .nm{font-weight:700;overflow-wrap:anywhere}
-.hs li i{display:block;color:var(--soft);font-size:13px;font-style:normal;font-weight:400}
-.hs li b{font:700 22px Fraunces,Georgia,serif}
-.hs li.me{border:2px solid var(--red)}
-form.hsave{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;max-width:520px}
+.rowbtn{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px;color:var(--ink);font:16px/1.35 Figtree,sans-serif;cursor:pointer}
+.rowbtn:hover{border-color:var(--ink)}
+.rowbtn img{width:72px;height:52px;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+.rowbtn i{color:var(--soft);display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowbtn b{font-size:20px;font-family:Fraunces,Georgia,serif}
+.rowbtn b.z{color:var(--red)}
+form.hsave{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;max-width:520px}
 form.hsave label{flex-basis:100%;font-weight:700}
-form.hsave input{flex:1;min-width:0;font:16px Figtree,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
-.hs-ok{font-weight:700;margin:18px 0 6px}
-.photo{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:14px;background:var(--rock);margin-bottom:6px}
-.photo img{width:100%;height:100%;object-fit:cover;display:block}
-.photo.full img{object-fit:contain}
-.credit{font-size:13px;color:var(--soft);margin:0 0 12px}
-.res li.th{grid-template-columns:72px minmax(0,1fr) auto;align-items:center}.res li img{width:72px;height:52px;object-fit:cover;border-radius:8px;display:block}
-.sound{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:4px 0 6px}
-.sound canvas{width:100%;height:72px;border-radius:10px;background:#18221c;display:block}
-.play{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--rock);color:#fff;font:700 15px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
-.play.paid{background:var(--red)}
-.rules{color:var(--soft);font-size:15px;margin-top:28px;max-width:70ch}
-@media(max-width:820px){header .wrap{grid-template-columns:minmax(0,1fr)}.collage{height:250px}.collage figcaption{font-size:10px;padding:12px 5px 3px}.collage figcaption b{font-size:11px}.game{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
-.stat .amb{margin-left:auto}
-@media(min-width:900px) and (orientation:landscape){
- html{scroll-snap-type:y proximity}
- header,#app{scroll-snap-align:start}
- main.band{padding-top:0}
- #app.fit{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:12px 0 14px}
- #app.fit .stat{flex:none;margin-bottom:10px}
- #app.fit .game{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
- #app.fit .game>div:first-child{display:flex;flex-direction:column;min-height:0}
- #app.fit .photo{flex:1 1 0;min-height:150px;aspect-ratio:auto;margin-bottom:4px}
- #app.fit .photo img{position:absolute;inset:0}
- #app.fit .credit{margin:0 0 6px;font-size:12px}
- #app.fit .sound{margin:2px 0}
- #app.fit .sound canvas{height:52px}
- #app.fit ol.clues{flex:0 1 auto;min-height:0;overflow:auto;gap:6px;overscroll-behavior:contain;padding-bottom:1px}
- #app.fit .clues li{padding:8px 12px 8px 54px;font-size:15.5px;line-height:1.4;min-height:48px}
- #app.fit .clues li .pt{width:34px;height:34px;left:10px;top:7px;font-size:13px}
- #app.fit .clues li.hid{padding-block:5px;min-height:0;font-size:14px}
- #app.fit .clues li.hid .pt{width:26px;height:26px;top:3px;left:14px;font-size:12px}
- #app.fit .clues li.hid .pt small{display:none}
- #app.fit .side{position:static;align-self:start;max-height:100%;overflow:auto;padding:16px}
- #app.fit .opt{min-height:46px;padding:6px 12px}
- #app.fit .reveal{margin-top:12px;padding-top:10px}
- #app.fit .reveal h3{font-size:26px}
- #app.fit .reveal .big{font-size:32px}
- .res ul{grid-template-columns:1fr 1fr}
+.hs-ok{font-weight:700;margin:14px 0 6px}
+
+/* Vensters */
+dialog{border:0;border-radius:18px;padding:0;background:var(--bg);color:var(--ink);width:min(940px,94vw);max-height:92vh;max-height:92dvh;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(10,14,18,.62)}
+.dl-head{position:sticky;top:0;z-index:1;display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dl-head h2{font-size:clamp(22px,3vw,28px);flex:1}
+.dl-body{padding:14px 16px 20px}
+.note{color:var(--soft);font-size:14px;margin:0 0 12px}
+.hs-tabs{display:inline-flex;gap:6px;margin-bottom:10px}
+.hs-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.hs-list li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.hs-list .rk{font:700 18px Fraunces,Georgia,serif;color:var(--soft);text-align:center}
+.hs-list li:nth-child(-n+3) .rk{color:var(--red)}
+.hs-list .nm{font-weight:700;overflow-wrap:anywhere}
+.hs-list i{display:block;color:var(--soft);font-size:13px;font-style:normal;font-weight:400}
+.hs-list b{font:700 22px Fraunces,Georgia,serif}
+.hs-list li.me{border:2px solid var(--red)}
+.rules{color:var(--ink);font-size:15.5px;margin:0;max-width:72ch}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;color:var(--ink);font:600 13px/1.25 Figtree,sans-serif;text-align:left}
+button.tile{cursor:pointer}
+button.tile:hover{border-color:var(--ink)}
+.tile .ph,.tile .q{display:grid;place-items:center;width:100%;aspect-ratio:4/3;background-color:var(--line)}
+.tile .ph{background-image:url(th.jpg);background-size:calc(var(--tc)*100%) calc(var(--tr)*100%);background-repeat:no-repeat}
+.tile .q{font:700 30px Fraunces,Georgia,serif;color:var(--soft);opacity:.7}
+.tile .nm{display:block;padding:6px 8px 8px;min-height:2.9em;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.tile.lock .nm{min-height:2em}
+.tile.lock{border-style:dashed;background:transparent}
+.tile.lock .nm{color:var(--soft);font-weight:400}
+.fiche{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.fiche .lat{font-style:italic;color:var(--soft);margin:0}
+.fiche audio{width:100%;margin:10px 0 4px}
+.fiche ul{margin:12px 0 0;padding-left:1.2em;display:grid;gap:6px}
+dialog.d-photo{width:auto;max-width:96vw;background:#000;border-radius:12px;overflow:hidden}
+.zoomed{display:block;border:0;padding:0;background:#000;cursor:zoom-out}
+.zoomed img{display:block;max-width:96vw;max-height:92vh;max-height:92dvh}
+
+@media(max-width:820px){
+ .start .wrap{grid-template-columns:minmax(0,1fr)}
+ .collage{height:250px}.collage figcaption{font-size:10px;padding:12px 5px 3px}.collage figcaption b{font-size:11px}
+ .game{grid-template-columns:minmax(0,1fr)}.side{order:-1}
+ .fiche{grid-template-columns:minmax(0,1fr)}
+}
+/* Liggend scherm (iPad): elk scherm past precies, zonder scrollen */
+@media(orientation:landscape) and (min-width:700px) and (min-height:440px){
+ html,body{height:100%;overflow:hidden}
+ .screen{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+ .start{padding-top:clamp(10px,3vh,36px);padding-bottom:clamp(10px,3vh,36px)}
+ .start .wrap{height:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:stretch}
+ .start .wrap>div:first-child{display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:auto}
+ .start .intro{margin:clamp(6px,1.6vh,12px) 0 clamp(8px,2vh,16px)}
+ .go{margin-top:clamp(8px,2vh,16px)}.links{margin-top:clamp(8px,1.8vh,14px)}.mine{margin-top:clamp(6px,1.4vh,12px)}
+ .hero .collage{flex:1 1 0;height:auto;min-height:120px;max-height:540px}
+ .play-s{padding-top:0;padding-bottom:0}
+ .play-s .wrap{height:100%;display:flex;flex-direction:column;padding:10px 0 12px}
+ .stat{flex:none;margin-bottom:10px}
+ .game{flex:1;min-height:0;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .game>div:first-child{display:flex;flex-direction:column;min-height:0}
+ .game .photo{flex:1 1 0;min-height:140px;aspect-ratio:auto;margin-bottom:4px}
+ .game .photo img{position:absolute;inset:0}
+ .game .credit{margin:0 0 6px;font-size:12px}
+ .game .sound{margin:2px 0}
+ .game .sound canvas{height:52px}
+ .game ol.clues{flex:0 1 auto;min-height:0;overflow:auto;gap:6px;overscroll-behavior:contain;padding-bottom:1px}
+ .game .clues li{padding:8px 12px 8px 54px;font-size:15.5px;line-height:1.4;min-height:48px}
+ .game .clues li .pt{width:34px;height:34px;left:10px;top:7px;font-size:13px}
+ .game .clues li.hid{padding-top:5px;padding-bottom:5px;min-height:0;font-size:14px}
+ .game .clues li.hid .pt{width:26px;height:26px;top:3px;left:14px;font-size:12px}
+ .game .clues li.hid .pt small{display:none}
+ .side{order:0;align-self:start;max-height:100%;overflow:auto;padding:16px}
+ .opt{min-height:46px;padding:6px 12px}
+ .reveal{margin-top:12px;padding-top:10px}
+ .reveal h3{font-size:26px}
+ .reveal .big{font-size:32px}
+ .done-s{padding-top:0;padding-bottom:0}
+ .done-s .wrap{height:100%;padding:14px 0}
+ .res{height:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(18px,3vw,36px);align-items:center}
+ .res>div{max-height:100%;overflow:auto;padding:2px}
+ .res ul{grid-template-columns:1fr 1fr;margin:0}
+ .rowbtn{grid-template-columns:60px minmax(0,1fr) auto;gap:10px;padding:6px 12px 6px 6px;font-size:15px}
+ .rowbtn img{width:60px;height:44px}
+}
+/* Laag liggend scherm: alles iets compacter */
+@media(orientation:landscape) and (min-width:700px) and (min-height:440px) and (max-height:660px){
+ .start h1{font-size:clamp(26px,7vh,40px)}
+ .start .intro{font-size:14.5px;line-height:1.45}
+ .tog{min-height:38px}.seg button{min-height:36px}
+ .btn.big{min-height:48px}.chip{min-height:40px}
+ .stat{margin-bottom:6px}.stat b{font-size:19px}
+ .play-s .wrap{padding:6px 0 8px}
+ .game{gap:18px}
+ .game .photo{min-height:110px}
+ .game .sound canvas{height:40px}.play{min-height:40px}
+ .game .credit{font-size:11.5px;margin-bottom:4px}
+ .game ol.clues{gap:5px}
+ .game .clues li{padding:6px 10px 6px 48px;font-size:14.5px;min-height:42px}
+ .game .clues li .pt{width:30px;height:30px;top:6px;left:9px;font-size:12px}
+ .side{padding:12px}.side h2{font-size:21px}
+ .opt{min-height:42px;font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){.clues li.new{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(-6px);opacity:0}}}
 </style>
 </head>
 <body>
-<header class="band">
+<section class="screen start band" id="scr-start">
  <div class="wrap">
   <div>
    <h1>Reptielen &amp; amfibieën voor kenners</h1>
-   <p>Tien soorten, gekozen uit <span id="pool">116 Europese soorten</span>: kikkers, padden, salamanders, hagedissen, slangen en schildpadden. Veel ervan leven op één eiland of in één gebergte, of lijken sprekend op een tweelingsoort. Elke aanwijzing maakt het makkelijker, maar kost punten. Raad zo vroeg mogelijk.</p>
+   <p class="intro">Tien soorten, gekozen uit <span id="pool">116 Europese soorten</span>: kikkers, padden, salamanders, hagedissen, slangen en schildpadden. Veel ervan leven op één eiland of in één gebergte, of lijken sprekend op een tweelingsoort. Elke aanwijzing maakt het makkelijker, maar kost punten. Raad zo vroeg mogelijk.</p>
    <div class="setup">
     <div class="seg" role="group" aria-label="Spelvorm">
      <button id="m-mc" data-act="mode" data-v="mc">Meerkeuze</button>
      <button id="m-type" data-act="mode" data-v="type">Zelf typen ×2</button>
     </div>
     <label class="tog"><input type="checkbox" id="foto" data-act="foto" checked> Met foto</label>
-    <label class="tog"><input type="checkbox" id="geluid" data-act="geluid" checked> Met geluid</label>
+    <label class="tog" id="geluid-l"><input type="checkbox" id="geluid" data-act="geluid" checked> Met geluid</label>
     <label class="tog"><input type="checkbox" id="nl" data-act="nl"> Alleen Nederland</label>
     <label class="tog"><input type="checkbox" id="hard" data-act="hard"> Onmogelijk ×2</label>
     <label class="tog"><input type="checkbox" id="amb" data-act="amb" checked> Natuurgeluid</label>
-    <button class="btn" data-act="new">Nieuw spel</button>
    </div>
+   <div class="go" id="go"></div>
+   <div class="links">
+    <button class="chip" id="albumbtn" data-act="album">Album</button>
+    <button class="chip" data-act="hs">Highscores</button>
+    <button class="chip" data-act="rules">Spelregels</button>
+   </div>
+   <p class="mine" id="mine"></p>
   </div>
   <div class="hero">
   <div class="collage" role="group" aria-label="Fotocollage van Europese reptielen en amfibieën">
-   <figure tabindex="0"><img src="img/vuursalamander.jpg" alt="Vuursalamander" style="object-position:50% 50%"><figcaption><b>Vuursalamander</b> © Frank Vassen · CC BY</figcaption></figure>
-   <figure tabindex="0"><img src="img/westelijke-smaragdhagedis.jpg" alt="Westelijke smaragdhagedis" style="object-position:45% 50%"><figcaption><b>Westelijke smaragdhagedis</b> © frankielee91 · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/boomkikker.jpg" alt="Boomkikker" style="object-position:50% 50%"><figcaption><b>Boomkikker</b> © Manuel Raab · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/marmersalamander.jpg" alt="Marmersalamander" style="object-position:50% 50%"><figcaption><b>Marmersalamander</b> © Paolo Mazzei · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/hoornadder.jpg" alt="Hoornadder" style="object-position:50% 50%" loading="lazy"><figcaption><b>Hoornadder</b> © Vojtěch Víta · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/pityusenhagedis.jpg" alt="Pityusenhagedis" style="object-position:50% 50%" loading="lazy"><figcaption><b>Pityusenhagedis</b> © Jacobo Krauel · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/alpenwatersalamander.jpg" alt="Alpenwatersalamander" style="object-position:50% 50%" loading="lazy"><figcaption><b>Alpenwatersalamander</b> © BemmelPhotography Herpetofauna · CC BY-NC</figcaption></figure>
-   <figure tabindex="0"><img src="img/parelhagedis.jpg" alt="Parelhagedis" style="object-position:50% 50%" loading="lazy"><figcaption><b>Parelhagedis</b> © franciscodocampo · CC BY</figcaption></figure>
-   <figure tabindex="0"><img src="img/griekse-landschildpad.jpg" alt="Griekse landschildpad" style="object-position:50% 50%" loading="lazy"><figcaption><b>Griekse landschildpad</b> © wp-polzin · CC BY-NC</figcaption></figure>
-  </div>
-  <p class="cnote">Foto's van waarnemers op iNaturalist. Tik op een foto voor de naam en de maker.</p>
+    <figure tabindex="0"><img src="img/vuursalamander.jpg" alt="Vuursalamander" style="object-position:50% 50%"><figcaption><b>Vuursalamander</b> © Frank Vassen · CC BY</figcaption></figure>
+    <figure tabindex="0"><img src="img/westelijke-smaragdhagedis.jpg" alt="Westelijke smaragdhagedis" style="object-position:45% 50%"><figcaption><b>Westelijke smaragdhagedis</b> © frankielee91 · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/boomkikker.jpg" alt="Boomkikker" style="object-position:50% 50%"><figcaption><b>Boomkikker</b> © Manuel Raab · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/marmersalamander.jpg" alt="Marmersalamander" style="object-position:50% 50%"><figcaption><b>Marmersalamander</b> © Paolo Mazzei · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/hoornadder.jpg" alt="Hoornadder" style="object-position:50% 50%" loading="lazy"><figcaption><b>Hoornadder</b> © Vojtěch Víta · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/pityusenhagedis.jpg" alt="Pityusenhagedis" style="object-position:50% 50%" loading="lazy"><figcaption><b>Pityusenhagedis</b> © Jacobo Krauel · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/alpenwatersalamander.jpg" alt="Alpenwatersalamander" style="object-position:50% 50%" loading="lazy"><figcaption><b>Alpenwatersalamander</b> © BemmelPhotography Herpetofauna · CC BY-NC</figcaption></figure>
+    <figure tabindex="0"><img src="img/parelhagedis.jpg" alt="Parelhagedis" style="object-position:50% 50%" loading="lazy"><figcaption><b>Parelhagedis</b> © franciscodocampo · CC BY</figcaption></figure>
+    <figure tabindex="0"><img src="img/griekse-landschildpad.jpg" alt="Griekse landschildpad" style="object-position:50% 50%" loading="lazy"><figcaption><b>Griekse landschildpad</b> © wp-polzin · CC BY-NC</figcaption></figure>
+   </div>
+   <p class="cnote">Foto's van waarnemers op iNaturalist. Tik op een foto voor de naam en de maker.</p>
   </div>
  </div>
-</header>
+</section>
+<main class="screen play-s band" id="scr-game" hidden><div class="wrap" id="app"></div></main>
+<section class="screen done-s band" id="scr-done" hidden><div class="wrap" id="done"></div></section>
+<dialog id="dlg" aria-labelledby="dlg-h"><div id="dlg-body"></div></dialog>
+<template id="rules-t">Punten per soort: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, ook oudere namen en kleine tikfouten. De foto is gratis. Een roep beluisteren kost één punt; daarna mag je hem zo vaak afspelen als je wilt. Alleen van een deel van de kikkers en padden en van de muurgekko is een opname: salamanders, hagedissen, slangen en schildpadden laten zich nauwelijks horen. Zet op het startscherm foto of geluid uit voor een moeilijkere versie; terwijl het speelt tekent het sonogram mee, met hoge tonen bovenaan. Met Alleen Nederland krijg je de 27 soorten die hier in het wild voorkomen, inclusief een paar uitgezette exoten en de lederschildpad die soms voor de kust opduikt. Namen volgen waar mogelijk de Nederlandse namen op iNaturalist; waar die afwijken van wat in veldgidsen staat, rekent de quiz beide goed. Foto's en geluiden: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder; de geluiden zijn ingekort tot het luidste stuk van hooguit 15 seconden. Het rustige natuurgeluid op de achtergrond (bos met een beekje) begint bij je eerste tik, valt stil zolang een roep speelt en is uit te zetten met Natuurgeluid. Er zitten geen kikkers in, alleen vogels: opnames van merel, roodborst, zwartkop, vink en koolmees van M S, wolfshaar, wasdadan en romkeh via iNaturalist (CC BY-NC), met nagebootst beekgekabbel en bladerruisen. Elke soort die je goed raadt, komt in je album; daar kun je de foto en de aanwijzingen nog eens rustig bekijken. Soorten die je de laatste keer fout had, komen sneller terug. Je album wordt bij je Claude-account bewaard als dat lukt, en anders alleen op dit apparaat. Tik in het spel op de foto om hem groot te zien. Het korte geluidje bij goed of fout luistert ook naar de schakelaar Natuurgeluid.</template>
 
-<main class="band">
- <div class="wrap" id="app"></div>
- <section class="wrap hs" id="hs" aria-labelledby="hs-h"></section>
- <div class="wrap">
-  <p class="rules" id="rules">Punten per soort: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, ook oudere namen en kleine tikfouten. De foto is gratis. Een roep beluisteren kost één punt; daarna mag je hem zo vaak afspelen als je wilt. Alleen van een deel van de kikkers en padden en van de muurgekko is een opname: salamanders, hagedissen, slangen en schildpadden laten zich nauwelijks horen. Zet foto of geluid uit voor een moeilijkere versie; terwijl het speelt tekent het sonogram mee, met hoge tonen bovenaan. Met Alleen Nederland krijg je de 27 soorten die hier in het wild voorkomen, inclusief een paar uitgezette exoten en de lederschildpad die soms voor de kust opduikt. Namen volgen waar mogelijk de Nederlandse namen op iNaturalist; waar die afwijken van wat in veldgidsen staat, rekent de quiz beide goed. Foto's en geluiden: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder; de geluiden zijn ingekort tot het luidste stuk van hooguit 15 seconden. Het rustige natuurgeluid op de achtergrond (bos met een beekje) begint bij je eerste tik, valt stil zolang een roep speelt en is uit te zetten met Natuurgeluid. Er zitten geen kikkers in, alleen vogels: opnames van merel, roodborst, zwartkop, vink en koolmees van M S, wolfshaar, wasdadan en romkeh via iNaturalist (CC BY-NC), met nagebootst beekgekabbel en bladerruisen.</p>
- </div>
-</main>
-
+<script src="data.js"></script>
 <script>
 {
-const B=[
-{n:"Gewone pad",g:"A",l:"Bufo bufo",e:"Common Toad",d:["Doornpad","Rugstreeppad","Groene pad","Knoflookpad"],c:[
-"Trekt in het vroege voorjaar massaal naar de geboorteplas, waarvoor in Nederland op veel plekken paddenoverzetacties zijn.",
-"Mannetjes klemmen zich soms al op weg naar het water vast op de rug van een vrouwtje.",
-"Legt lange, dubbele eisnoeren die rond waterplanten worden gewikkeld.",
-"Grote, giftige oorklieren achter het oog, die schuin naar achteren uiteenlopen.",
-"Bruin en wratterig, met een koperkleurig tot oranje oog en een horizontale pupil."]},
-{n:"Doornpad",g:"A",l:"Bufo spinosus",e:"Spiny Toad",a:["Iberische gewone pad","Zuidelijke gewone pad"],d:["Gewone pad","Groene pad","Rugstreeppad","Spaanse knoflookpad"],c:[
-"Werd in 2012 op grond van genetisch onderzoek afgesplitst van zijn noordelijke verwant.",
-"Komt voor in Iberië, het grootste deel van Frankrijk en Noord-Afrika.",
-"Vrouwtjes kunnen veel groter worden dan bij de noordelijke verwant, tot meer dan vijftien centimeter.",
-"Oorklieren lopen evenwijdiger dan bij de noordelijke verwant.",
-"Grote bruine pad met opvallend puntige, stekelige wratten op de rug."]},
-{n:"Rugstreeppad",g:"A",l:"Epidalea calamita",e:"Natterjack Toad",d:["Gewone pad","Groene pad","Knoflookpad","Doornpad"],c:[
-"Paait in ondiepe, snel opwarmende plassen die in de zomer vaak droogvallen.",
-"Loopt muisachtig snel in plaats van te springen.",
-"Mannetjes kwaken 's avonds in koor met een luid, ratelend 'errr-errr', tot op een kilometer afstand te horen.",
-"In Nederland vooral in duinen, uiterwaarden en op bouwterreinen met kale grond.",
-"Korte poten en meestal een dunne gele streep over het midden van de rug."]},
-{n:"Groene pad",g:"A",l:"Bufotes viridis",e:"Green Toad",a:["Europese groene pad"],d:["Rugstreeppad","Gewone pad","Knoflookpad","Geelbuikvuurpad"],c:[
-"Verdraagt brak water beter dan de meeste Europese amfibieën.",
-"Wordt soms in steden en havens gevonden, waar hij onder lantaarns op insecten jaagt.",
-"Roep: een langgerekte, melodieuze triller, die aan een Veenmol of Krekelzanger doet denken.",
-"Komt vooral voor in Midden- en Oost-Europa.",
-"Lichtgrijs tot crèmekleurig met scherp begrensde groene vlekken op de rug."]},
-{n:"Knoflookpad",g:"A",l:"Pelobates fuscus",e:"Common Spadefoot",d:["Gewone pad","Rugstreeppad","Spaanse knoflookpad","Heikikker"],c:[
-"Roept onder water, met een zacht, dof 'klok-klok' dat je boven water nauwelijks hoort.",
-"Larven kunnen meer dan tien centimeter lang worden, groter dan de volwassen dieren.",
-"Geeft bij verstoring een geur af die aan knoflook doet denken.",
-"Graaft zich achterwaarts in met een hoornachtige graafknobbel aan de achterpoot.",
-"Verticale, spleetvormige pupil in een groot oog, en een gladde, gevlekte huid."]},
-{n:"Spaanse knoflookpad",g:"A",l:"Pelobates cultripes",e:"Iberian Spadefoot",d:["Knoflookpad","Groengestipte kikker","Doornpad","Rugstreeppad"],c:[
-"Leeft op zandige bodems in Iberië en Zuidwest-Frankrijk.",
-"Heeft een zwarte, scherpe graafschop aan de achterpoot, groter dan bij zijn noordelijke verwant.",
-"Kan maandenlang ingegraven doorbrengen in droge perioden.",
-"Grote, gedrongen pad met een gladde huid en donkere vlekken op een lichte ondergrond.",
-"Verticale pupil en een bolle kop zonder knobbel tussen de ogen."]},
-{n:"Groengestipte kikker",g:"A",l:"Pelodytes punctatus",e:"Common Parsley Frog",d:["Rugstreeppad","Groene pad","Boomkikker","Schijftongkikker"],c:[
-"Paait vaak in de herfst én in het voorjaar.",
-"Komt voor in Frankrijk, Noordwest-Italië en het oosten van Spanje, en heel lokaal in België.",
-"Roept onder water met een zacht, krakend geluid.",
-"Kan met zijn buik tegen gladde oppervlakken klimmen.",
-"Klein en slank, met fijne groene vlekjes op een lichte rug, waaraan hij zijn Engelse naam dankt."]},
-{n:"Vroedmeesterpad",g:"A",l:"Alytes obstetricans",e:"Common Midwife Toad",d:["Gewone pad","Geelbuikvuurpad","Iberische vroedmeesterpad","Knoflookpad"],c:[
-"Paart op het land in plaats van in het water.",
-"Roep: een helder, fluitend 'oeh', als een klokje, vaak vanuit muren of steenhopen.",
-"In Nederland vrijwel beperkt tot Zuid-Limburg, vaak in groeves.",
-"Het mannetje draagt de eisnoeren om zijn achterpoten tot ze bijna uitkomen.",
-"Klein, gedrongen en grijsbruin, met een verticale pupil."]},
-{n:"Iberische vroedmeesterpad",g:"A",l:"Alytes cisternasii",e:"Iberian Midwife Toad",d:["Vroedmeesterpad","Balearenpad","Spaanse knoflookpad","Iberische schijftongkikker"],c:[
-"Leeft in het zuidwesten van het Iberisch schiereiland, vaak op zandige grond onder steeneiken.",
-"Paait vooral in de herfst.",
-"Roep: een kort, hoog fluittoontje, hoger dan dat van zijn noordelijke verwant.",
-"Graaft zich met de voorpoten in, wat ongewoon is voor een pad.",
-"Klein, gedrongen en grijs, met fijne oranje of rode wratjes."]},
-{n:"Balearenpad",g:"A",l:"Alytes muletensis",e:"Mallorcan Midwife Toad",a:["Majorcaanse vroedmeesterpad"],d:["Vroedmeesterpad","Iberische vroedmeesterpad","Schijftongkikker","Groene pad"],c:[
-"Werd eerst als fossiel beschreven en pas in 1980 levend ontdekt.",
-"Komt alleen voor in diepe kloven in de Serra de Tramuntana.",
-"Is met kweek en herintroductie gered van uitsterven.",
-"Het mannetje draagt de eieren tussen zijn achterpoten.",
-"Klein en slank, met relatief grote ogen en een geelbruine huid met donkere vlekken."]},
-{n:"Geelbuikvuurpad",g:"A",l:"Bombina variegata",e:"Yellow-bellied Toad",d:["Roodbuikvuurpad","Vroedmeesterpad","Gewone pad","Knoflookpad"],c:[
-"Plant zich voort in kleine, tijdelijke plassen zoals karrensporen.",
-"In Nederland alleen nog in Zuid-Limburg, met hulp van herintroductie.",
-"Roep: een zacht, melancholiek 'oe-oe-oe'.",
-"Toont bij gevaar de onderkant door de poten omhoog te buigen, de zogenaamde unkenreflex.",
-"Grijsbruin en wratterig van boven, met een felgele buik met zwarte vlekken en hartvormige pupillen."]},
-{n:"Roodbuikvuurpad",g:"A",l:"Bombina bombina",e:"European Fire-bellied Toad",d:["Geelbuikvuurpad","Groene pad","Knoflookpad","Gewone pad"],c:[
-"Leeft in Oost-Europa in permanente, plantenrijke vijvers en overstromingsvlaktes.",
-"Vormt op de grens met zijn gele verwant een smalle zone met bastaarden.",
-"Roep: een zacht, klokachtig 'oek', vaak in koor.",
-"Toont bij gevaar zijn onderkant in een holle houding.",
-"Donkergrijs van boven met een oranjerode buik met zwarte vlekken en witte stipjes."]},
-{n:"Schijftongkikker",g:"A",l:"Discoglossus pictus",e:"Mediterranean Painted Frog",a:["Beschilderde kikker"],d:["Sardijnse schijftongkikker","Iberische schijftongkikker","Groengestipte kikker","Meerkikker"],c:[
-"Komt voor op Sicilië, Malta en in Noord-Afrika, en is in Zuid-Frankrijk geïntroduceerd.",
-"Kan zijn tong niet uitsteken; die zit als een schijf in de mond vast.",
-"Roept zacht en snel, vaak onder water.",
-"Heeft een ronde of driehoekige pupil.",
-"Gladde huid met grote, licht omrande donkere vlekken of brede lengtestrepen."]},
-{n:"Sardijnse schijftongkikker",g:"A",l:"Discoglossus sardus",e:"Tyrrhenian Painted Frog",a:["Tyrreense schijftongkikker"],d:["Schijftongkikker","Iberische schijftongkikker","Sardijnse boomkikker","Meerkikker"],c:[
-"Komt alleen voor op Sardinië, Corsica en een paar kleine eilanden ertussen.",
-"Leeft in beken en bronnen, vaak in bergen.",
-"Heeft een vaste tong, zoals alle schijftongkikkers.",
-"Rug zonder duidelijke lengtestrepen.",
-"Bruine tot grijze kikker met ronde, onregelmatige vlekken en een gladde huid."]},
-{n:"Iberische schijftongkikker",g:"A",l:"Discoglossus galganoi",e:"Iberian Painted Frog",d:["Schijftongkikker","Sardijnse schijftongkikker","Groengestipte kikker","Iberische vroedmeesterpad"],c:[
-"Endemisch op het Iberisch schiereiland, vooral in het westen.",
-"Leeft in ondiepe plassen en vochtige weiden.",
-"Werd lange tijd als ondersoort van een Noord-Afrikaanse verwant beschouwd.",
-"Kan zijn tong niet uitsteken.",
-"Gevlekt of met lichte lengtestrepen, met een spitse snuit."]},
-{n:"Boomkikker",g:"A",l:"Hyla arborea",e:"European Tree Frog",d:["Streeploze boomkikker","Italiaanse boomkikker","Poelkikker","Sardijnse boomkikker"],c:[
-"In Nederland vooral in Zuid-Limburg, de Achterhoek, Twente en Zeeuws-Vlaanderen, met hulp van poelenaanleg.",
-"Roep: een luid, snel 'kè-kè-kè-kè', tot ver in de omtrek te horen.",
-"Zit overdag in braam- en wilgenstruwelen te zonnen.",
-"Heeft zuignapjes aan de tenen.",
-"Felgroen, met een donkere zijstreep die bij de heup een lusje omhoog maakt."]},
-{n:"Streeploze boomkikker",g:"A",l:"Hyla meridionalis",e:"Mediterranean Tree Frog",a:["Mediterrane boomkikker"],d:["Boomkikker","Italiaanse boomkikker","Sardijnse boomkikker","Poelkikker"],c:[
-"Komt voor in Iberië, Zuid-Frankrijk, Noordwest-Italië en Noord-Afrika, en op de Canarische Eilanden.",
-"Roep: een trage, diepe 'kraaa', veel langzamer dan bij zijn noordelijke verwant.",
-"Heeft een ronde keelzak die bij het roepen opzwelt.",
-"Heeft zuignapjes aan de tenen.",
-"Groen, met een donkere streep die alleen van snuit tot schouder loopt, zonder lus bij de heup."]},
-{n:"Italiaanse boomkikker",g:"A",l:"Hyla intermedia",e:"Italian Tree Frog",d:["Boomkikker","Streeploze boomkikker","Sardijnse boomkikker","Poelkikker"],c:[
-"Komt voor in Italië, Sicilië en het zuiden van Zwitserland.",
-"Is uiterlijk bijna niet van zijn Midden-Europese verwant te onderscheiden.",
-"Werd pas door DNA-onderzoek als aparte soort erkend.",
-"Roep: een snel, schel gekwaak in de schemering.",
-"Felgroen met een donkere zijstreep en een lusje bij de heup."]},
-{n:"Sardijnse boomkikker",g:"A",l:"Hyla sarda",e:"Tyrrhenian Tree Frog",a:["Tyrreense boomkikker"],d:["Boomkikker","Streeploze boomkikker","Italiaanse boomkikker","Sardijnse schijftongkikker"],c:[
-"Komt voor op Sardinië, Corsica, Elba en een paar kleine eilanden.",
-"Zit vaak in rietkragen langs beken en plassen.",
-"Kleiner dan de andere Europese boomkikkers.",
-"Heeft zuignapjes aan de tenen.",
-"Groen of bruinig met kleine donkere vlekjes op de rug en een korte zijstreep."]},
-{n:"Bruine kikker",g:"A",l:"Rana temporaria",e:"European Common Frog",a:["Gewone kikker"],d:["Heikikker","Springkikker","Spaanse beekkikker","Pyreneeënbeekkikker"],c:[
-"Komt van alle Europese kikkers het verst naar het noorden voor, tot in Lapland.",
-"Legt vaak al in februari grote, drijvende klompen eieren.",
-"Roep: een zacht, knorrend 'grrr' in koor, zonder kwaakblazen.",
-"Mannetjes kunnen in de paaitijd een blauwgrijze keel krijgen.",
-"Bruin met een donkere slaapvlek achter het oog en een stompe snuit."]},
-{n:"Heikikker",g:"A",l:"Rana arvalis",e:"Moor Frog",d:["Bruine kikker","Springkikker","Poelkikker","Knoflookpad"],c:[
-"Mannetjes kleuren in de paaitijd een paar dagen lang hemelsblauw.",
-"Roep: een zacht, blubberend 'woeb-woeb', als lucht die uit een fles onder water ontsnapt.",
-"Leeft in Nederland vooral op heide, in venen en natte graslanden.",
-"Spitsere snuit dan zijn algemene verwant, en een harde, hoge graafknobbel aan de achterpoot.",
-"Bruin met een donkere slaapvlek en vaak een lichte rugstreep."]},
-{n:"Springkikker",g:"A",l:"Rana dalmatina",e:"Agile Frog",d:["Bruine kikker","Heikikker","Italiaanse springkikker","Griekse beekkikker"],c:[
-"Kan sprongen maken van meer dan twee meter.",
-"Roept zacht en vaak onder water, met een snel 'kwok-kwok-kwok'.",
-"Komt voor in loofbossen van Frankrijk tot de Balkan, en noordelijk tot Denemarken en Zuid-Zweden.",
-"Zeer lange achterpoten: het hielgewricht reikt voorbij de snuitpunt als je de poot langs het lijf legt.",
-"Lichtbruin met een donkere slaapvlek, een spitse snuit en een groot trommelvlies vlak achter het oog."]},
-{n:"Italiaanse springkikker",g:"A",l:"Rana latastei",e:"Italian Agile Frog",d:["Springkikker","Bruine kikker","Griekse beekkikker","Heikikker"],c:[
-"Komt alleen voor in de Po-vlakte en het aangrenzende gebied in Noord-Italië, Zwitserland, Slovenië en Kroatië.",
-"Leeft in vochtige loofbossen met tijdelijk water.",
-"Wordt sterk bedreigd door het verdwijnen van laaglandbossen.",
-"Lange achterpoten, zoals zijn naaste verwant.",
-"Roodbruin, met een donkere, gevlekte keel met een lichte middenstreep."]},
-{n:"Spaanse beekkikker",g:"A",l:"Rana iberica",e:"Iberian Frog",a:["Iberische kikker"],d:["Bruine kikker","Pyreneeënbeekkikker","Iberische schijftongkikker","Griekse beekkikker"],c:[
-"Endemisch in het noordwesten en midden van het Iberisch schiereiland.",
-"Leeft in koele, snelstromende bergbeken.",
-"Vlucht bij gevaar het water in en verstopt zich onder stenen.",
-"Kleinere bruine kikker met relatief korte achterpoten.",
-"Roodbruin of grijsbruin, met een gevlekte keel en vaak zonder duidelijke slaapvlek."]},
-{n:"Griekse beekkikker",g:"A",l:"Rana graeca",e:"Greek Frog",a:["Griekse kikker"],d:["Springkikker","Bruine kikker","Spaanse beekkikker","Meerkikker"],c:[
-"Komt voor op de Balkan, van Bosnië tot Griekenland.",
-"Leeft bij koele, schaduwrijke bergbeken en bronnen.",
-"Is vooral 's nachts actief.",
-"Lange achterpoten en een korte, stompe kop.",
-"Bruin tot grijs met een donkere, gemarmerde keel met een lichte middenstreep."]},
-{n:"Pyreneeënbeekkikker",g:"A",l:"Rana pyrenaica",e:"Pyrenean Frog",a:["Pyreneeënkikker"],d:["Bruine kikker","Spaanse beekkikker","Pyreneeënbeeksalamander","Springkikker"],c:[
-"Werd pas in 1993 beschreven.",
-"Komt alleen voor in een klein gebied in de westelijke en centrale Pyreneeën.",
-"Leeft in snelstromende bergbeken boven de duizend meter.",
-"Een van de kleinste bruine kikkers van Europa.",
-"Lichtbruin met weinig tekening en een kleine slaapvlek."]},
-{n:"Poelkikker",g:"A",l:"Pelophylax lessonae",e:"Pool Frog",a:["Kleine groene kikker"],d:["Bastaardkikker","Meerkikker","Boomkikker","Heikikker"],c:[
-"Vormt met een grotere verwant een bastaard die zich zelf niet goed kan voortplanten zonder een van de oudersoorten.",
-"Leeft vooral in voedselarme vennen en poelen, en is daardoor schaarser dan zijn bastaard.",
-"Roept met twee witte kwaakblazen naast de mondhoeken.",
-"De kleinste van de groene kikkers, met een grote, halvemaanvormige graafknobbel.",
-"Felgroen met een lichte rugstreep en geel-zwart gemarmerde dijen."]},
-{n:"Bastaardkikker",g:"A",l:"Pelophylax esculentus",e:"Edible Frog",a:["Middelste groene kikker"],d:["Poelkikker","Meerkikker","Boomkikker","Bruine kikker"],c:[
-"Is een kruising die zich in stand houdt door met een van zijn oudersoorten te paren.",
-"De meest algemene groene kikker in Nederland.",
-"Roep: luid kwaken in koor op zomeravonden, met witte kwaakblazen.",
-"Was de klassieke soort voor kikkerbilletjes in de Franse keuken.",
-"Groen of bruingroen met donkere vlekken, en dijen met wat geel."]},
-{n:"Meerkikker",g:"A",l:"Pelophylax ridibundus",e:"Marsh Frog",d:["Bastaardkikker","Poelkikker","Amerikaanse brulkikker","Iberische meerkikker"],c:[
-"De grootste inheemse kikker van Europa, tot vijftien centimeter.",
-"Overwintert vaak op de bodem van diep water in plaats van op het land.",
-"Roep: een luid, lachend 'kekekeke', met grijze kwaakblazen.",
-"In Nederland vooral in grote wateren en het rivierengebied.",
-"Olijfgroen tot bruin met donkere vlekken en grijsgroene of bruinige dijen zonder geel."]},
-{n:"Iberische meerkikker",g:"A",l:"Pelophylax perezi",e:"Perez's Frog",d:["Meerkikker","Bastaardkikker","Spaanse beekkikker","Streeploze boomkikker"],c:[
-"Komt voor in Iberië en Zuid-Frankrijk, en is ingevoerd op de Canarische Eilanden en de Balearen.",
-"Verdraagt licht brak water.",
-"Kwaakt luid en lachend in koor, vaak overdag.",
-"De meest algemene kikker in Spaanse irrigatiekanalen en vijvers.",
-"Groen of bruin met donkere vlekken en vaak een lichte rugstreep."]},
-{n:"Amerikaanse brulkikker",g:"A",l:"Lithobates catesbeianus",e:"American Bullfrog",a:["Amerikaanse stierkikker","Stierkikker","Brulkikker","Rana catesbeiana"],d:["Meerkikker","Bastaardkikker","Poelkikker","Iberische meerkikker"],c:[
-"Een invasieve exoot uit Noord-Amerika die in Europa wordt bestreden, ook in Nederland en België.",
-"Larven doen er soms twee à drie jaar over om kikker te worden en worden zo groot als een duim.",
-"Roep: een diep, loeiend 'brrrum', als van een koe.",
-"Kan twintig centimeter lang worden en eet ook andere kikkers en jonge eenden.",
-"Groen tot bruin, met een zeer groot trommelvlies en een huidplooi die om het trommelvlies buigt."]},
-{n:"Kamsalamander",g:"S",l:"Triturus cristatus",e:"Great Crested Newt",a:["Noordelijke kamsalamander"],d:["Italiaanse kamsalamander","Donaukamsalamander","Marmersalamander","Alpenwatersalamander"],c:[
-"Is in de Europese Habitatrichtlijn streng beschermd; bouwprojecten worden er geregeld voor aangepast.",
-"Larven zwemmen vrij in het open water en hebben lange, draadvormige vingers.",
-"Mannetjes hebben in het voorjaar een hoge, sterk gekartelde rugkam, los van de staartkam.",
-"De grootste watersalamander van Nederland, tot zo'n vijftien centimeter.",
-"Donker en wrattig van boven, met een oranjegele buik met zwarte vlekken en witte stipjes op de flanken."]},
-{n:"Italiaanse kamsalamander",g:"S",l:"Triturus carnifex",e:"Italian Crested Newt",d:["Kamsalamander","Donaukamsalamander","Marmersalamander","Italiaanse watersalamander"],c:[
-"Komt voor in Italië, de westelijke Balkan en een deel van Oostenrijk, en is geïntroduceerd in Zwitserland en Nederland.",
-"Vormt bastaarden met zijn noordelijke verwant waar ze elkaar ontmoeten.",
-"Heeft minder witte stipjes op de flanken dan zijn noordelijke verwant.",
-"Vrouwtjes hebben vaak een gele rugstreep.",
-"Grote, donkerbruine kamsalamander met grote, ronde zwarte vlekken op een oranje buik."]},
-{n:"Donaukamsalamander",g:"S",l:"Triturus dobrogicus",e:"Danube Crested Newt",d:["Kamsalamander","Italiaanse kamsalamander","Kleine watersalamander","Marmersalamander"],c:[
-"Leeft in de laagvlaktes langs de Donau en zijn zijrivieren.",
-"De slankste en meest waterminnende van de kamsalamanders.",
-"Brengt een groot deel van het jaar in het water door.",
-"Heeft relatief korte poten en een lang lijf.",
-"Donker, met een roodoranje buik met kleine zwarte vlekken."]},
-{n:"Marmersalamander",g:"S",l:"Triturus marmoratus",e:"Marbled Newt",d:["Dwergmarmersalamander","Kamsalamander","Italiaanse kamsalamander","Ribbensalamander"],c:[
-"Komt voor in Noord-Iberië en West-Frankrijk.",
-"Vormt in Frankrijk een zeldzame bastaard met de kamsalamander.",
-"Vrouwtjes en jongen hebben een oranje streep over het midden van de rug.",
-"Mannetjes krijgen in het voorjaar een hoge, zwart-wit gestreepte rugkam.",
-"Felgroen met zwarte marmering."]},
-{n:"Dwergmarmersalamander",g:"S",l:"Triturus pygmaeus",e:"Pygmy Marbled Newt",d:["Marmersalamander","Ribbensalamander","Spaanse watersalamander","Kamsalamander"],c:[
-"Werd pas in 2001 als aparte soort erkend.",
-"Komt alleen voor in het zuiden van het Iberisch schiereiland.",
-"Plant zich voort in tijdelijke plassen die in de zomer droogvallen.",
-"Vrouwtjes hebben een oranje rugstreep.",
-"Kleiner dan zijn noordelijke verwant, groen met zwarte marmering en een gespikkelde buik."]},
-{n:"Alpenwatersalamander",g:"S",l:"Ichthyosaura alpestris",e:"Alpine Newt",a:["Mesotriton alpestris","Triturus alpestris"],d:["Kleine watersalamander","Vinpootsalamander","Kamsalamander","Karpatensalamander"],c:[
-"Komt in de Alpen tot boven de 2500 meter voor, maar leeft in Nederland vooral in bosrijke gebieden.",
-"Sommige populaties in de Balkan worden nooit volwassen en houden hun kieuwen (neotenie).",
-"Mannetjes hebben in het voorjaar een lage, ongevlekte rugkam en blauwe flanken.",
-"Onderkant geheel oranje, zonder vlekken.",
-"Donker blauwgrijs tot bruin van boven, met witte en zwarte stipjes op de flanken."]},
-{n:"Kleine watersalamander",g:"S",l:"Lissotriton vulgaris",e:"Smooth Newt",a:["Triturus vulgaris"],d:["Vinpootsalamander","Alpenwatersalamander","Kamsalamander","Italiaanse watersalamander"],c:[
-"De meest algemene salamander van Nederland, ook in tuinvijvers.",
-"Vrouwtjes vouwen elk ei apart in een blaadje van een waterplant.",
-"Mannetjes hebben in het voorjaar een hoge, golvende rugkam die doorloopt in de staart.",
-"Keel gevlekt, anders dan bij zijn naaste verwant.",
-"Buik oranje in het midden met ronde zwarte vlekken; vrouwtjes bruin met fijne stippen."]},
-{n:"Vinpootsalamander",g:"S",l:"Lissotriton helveticus",e:"Palmate Newt",a:["Triturus helveticus"],d:["Kleine watersalamander","Alpenwatersalamander","Spaanse watersalamander","Kamsalamander"],c:[
-"Verdraagt zuurder water dan de meeste andere salamanders, zoals vennen.",
-"In Nederland vooral in het zuiden en oosten, en op de Veluwe.",
-"Mannetjes hebben in het voorjaar een draadje aan het einde van de staart.",
-"Keel ongevlekt en roze of geelachtig.",
-"Mannetjes met donkere zwemvliezen aan de achterpoten en een lage, rechte rugkam."]},
-{n:"Karpatensalamander",g:"S",l:"Lissotriton montandoni",e:"Carpathian Newt",a:["Karpatenwatersalamander"],d:["Kleine watersalamander","Vinpootsalamander","Alpenwatersalamander","Italiaanse watersalamander"],c:[
-"Komt alleen voor in de Karpaten en de Tatra.",
-"Leeft in bergbossen en plast in koele poelen en wagensporen.",
-"Vormt bastaarden met zijn algemenere verwant in het laagland.",
-"Mannetjes krijgen een lage rugkam en een draadje aan de staartpunt.",
-"Bruin of olijf van boven, met een ongevlekte oranje buik en ongevlekte keel."]},
-{n:"Italiaanse watersalamander",g:"S",l:"Lissotriton italicus",e:"Italian Newt",d:["Kleine watersalamander","Vinpootsalamander","Noordelijke brilsalamander","Italiaanse kamsalamander"],c:[
-"Komt alleen voor in het zuiden en midden van Italië.",
-"Een van de kleinste salamanders van Europa, zelden langer dan acht centimeter.",
-"Mannetjes hebben geen echte rugkam, alleen een staartzoom.",
-"Buik geel tot oranje met een paar zwarte stipjes.",
-"Bruinig met twee lichte vlekjes achter de ogen."]},
-{n:"Spaanse watersalamander",g:"S",l:"Lissotriton boscai",e:"Bosca's Newt",a:["Boscawatersalamander"],d:["Vinpootsalamander","Kleine watersalamander","Goudstreepsalamander","Dwergmarmersalamander"],c:[
-"Endemisch in het westen van het Iberisch schiereiland.",
-"Mannetjes hebben geen rugkam, ook niet in het voorjaar.",
-"Leeft in beken, bronnen en poelen, van zeeniveau tot hoog in de bergen.",
-"Klein en slank, met een staart die ongeveer even lang is als het lijf.",
-"Bruin of olijf van boven, met een oranje buik met ronde zwarte vlekken."]},
-{n:"Vuursalamander",g:"S",l:"Salamandra salamandra",e:"Fire Salamander",d:["Corsicaanse vuursalamander","Alpenlandsalamander","Kamsalamander","Goudstreepsalamander"],c:[
-"Zet geen eieren maar larven af in koele bosbeken; sommige vormen baren zelfs volgroeide jongen.",
-"Wordt in Nederland bijna uitgeroeid door de schimmel Batrachochytrium salamandrivorans.",
-"Komt in Nederland alleen voor in Zuid-Limburg, in hellingbossen.",
-"Kan uit klieren op de rug een giftige stof spuiten.",
-"Glanzend zwart met grote gele, soms oranje of rode vlekken."]},
-{n:"Corsicaanse vuursalamander",g:"S",l:"Salamandra corsica",e:"Corsican Fire Salamander",d:["Vuursalamander","Corsicaanse beeksalamander","Alpenlandsalamander","Sardijnse beeksalamander"],c:[
-"Komt alleen voor op één groot Frans eiland.",
-"Leeft in bergbossen met beuken, kastanjes en dennen.",
-"Werd lang als ondersoort van zijn vastelandsverwant beschouwd.",
-"Heeft een brede kop met grote oorklieren.",
-"Zwart met gele vlekken, en vaak ook een paar rode stipjes."]},
-{n:"Alpenlandsalamander",g:"S",l:"Salamandra atra",e:"Alpine Salamander",a:["Alpensalamander"],d:["Vuursalamander","Alpenwatersalamander","Corsicaanse vuursalamander","Pyreneeënbeeksalamander"],c:[
-"Is na een draagtijd van twee tot vier jaar van alle gewervelde dieren een van de langst drachtige.",
-"Baart één of twee volledig ontwikkelde jongen, zonder waterfase.",
-"Leeft hoog in de Alpen en de Dinarische Alpen, vaak boven de boomgrens.",
-"Komt vooral tevoorschijn na regen.",
-"Geheel glanzend zwart, zonder vlekken."]},
-{n:"Goudstreepsalamander",g:"S",l:"Chioglossa lusitanica",e:"Gold-striped Salamander",d:["Spaanse watersalamander","Vuursalamander","Ribbensalamander","Pyreneeënbeeksalamander"],c:[
-"Endemisch in het noordwesten van het Iberisch schiereiland.",
-"Kan zijn staart afwerpen, net als een hagedis.",
-"Vangt prooi met een uitschietbare tong.",
-"Zeer slank, met een staart die tweemaal zo lang is als het lijf.",
-"Donker met twee koperkleurige of goudkleurige strepen over de rug."]},
-{n:"Ribbensalamander",g:"S",l:"Pleurodeles waltl",e:"Iberian Ribbed Newt",a:["Spaanse ribbensalamander"],d:["Marmersalamander","Dwergmarmersalamander","Vuursalamander","Kamsalamander"],c:[
-"De grootste salamander van Europa, tot dertig centimeter lang.",
-"Is meermaals mee de ruimte in genomen voor onderzoek.",
-"Leeft in Iberië en Marokko in poelen, vijvers en waterputten.",
-"Bij gevaar prikken de ribpunten door de huid, met gif als verdediging.",
-"Grijs tot olijfkleurig, met een rij oranje wratjes op de flanken waar de ribben zitten."]},
-{n:"Noordelijke brilsalamander",g:"S",l:"Salamandrina perspicillata",e:"Northern Spectacled Salamander",a:["Brilsalamander"],d:["Italiaanse watersalamander","Italiaanse grottensalamander","Vuursalamander","Italiaanse kamsalamander"],c:[
-"Komt alleen voor in de Apennijnen van Noord- en Midden-Italië.",
-"Alleen de vrouwtjes gaan het water in, om eitjes af te zetten.",
-"Krult bij gevaar de staart op en toont de felrode onderkant.",
-"Heeft vier tenen aan de achterpoten in plaats van vijf.",
-"Donker van boven, met een lichte, brilvormige vlek tussen de ogen."]},
-{n:"Pyreneeënbeeksalamander",g:"S",l:"Calotriton asper",e:"Pyrenean Brook Salamander",d:["Corsicaanse beeksalamander","Alpenwatersalamander","Pyreneeënbeekkikker","Vuursalamander"],c:[
-"Komt alleen voor in de Pyreneeën en aangrenzende gebergten.",
-"Leeft in koude, zuurstofrijke bergbeken en meren.",
-"Mannetjes houden vrouwtjes tijdens de paring met hun staart vast.",
-"Heeft een ruwe, korrelige huid en een platte kop.",
-"Bruin tot grijs, vaak met een gele rugstreep en een oranje tot gele buik."]},
-{n:"Corsicaanse beeksalamander",g:"S",l:"Euproctus montanus",e:"Corsican Brook Salamander",d:["Sardijnse beeksalamander","Pyreneeënbeeksalamander","Corsicaanse vuursalamander","Alpenwatersalamander"],c:[
-"Komt alleen voor op één Frans eiland in de Middellandse Zee.",
-"Leeft in koele bergbeken tussen 600 en 2100 meter.",
-"Het mannetje houdt het vrouwtje bij de paring met zijn kaken en staart vast.",
-"Heeft sterk verkleinde longen en neemt veel zuurstof op via de huid.",
-"Bruin tot olijfkleurig met lichte vlekjes, en een gladde huid."]},
-{n:"Sardijnse beeksalamander",g:"S",l:"Euproctus platycephalus",e:"Sardinian Brook Salamander",d:["Corsicaanse beeksalamander","Pyreneeënbeeksalamander","Corsicaanse vuursalamander","Italiaanse grottensalamander"],c:[
-"Komt alleen voor in de bergen van één Italiaans eiland.",
-"Wordt ernstig bedreigd door droogte en ingevoerde forellen.",
-"Leeft in heldere bergbeken en meertjes.",
-"Heeft een platte kop, wat ook in zijn wetenschappelijke naam staat.",
-"Bruin of olijf met donkere vlekken en vaak een gele rugstreep."]},
-{n:"Olm",g:"S",l:"Proteus anguinus",e:"Olm",a:["Grottenolm","Proteus"],d:["Italiaanse grottensalamander","Alpenlandsalamander","Goudstreepsalamander","Ribbensalamander"],c:[
-"Kan meer dan honderd jaar oud worden en jaren zonder voedsel overleven.",
-"Leeft in ondergrondse wateren in de Dinarische Alpen, van Italië tot Herzegovina.",
-"Werd vroeger gezien als het jong van een draak dat na regen uit grotten spoelde.",
-"Blijft levenslang in het water en houdt zijn rode, pluimvormige kieuwen.",
-"Lang, wit tot roze en palingachtig, met nauwelijks zichtbare ogen."]},
-{n:"Italiaanse grottensalamander",g:"S",l:"Speleomantes italicus",e:"Italian Cave Salamander",a:["Italiaanse holensalamander"],d:["Olm","Noordelijke brilsalamander","Italiaanse watersalamander","Sardijnse beeksalamander"],c:[
-"Behoort tot een familie die verder bijna alleen in Amerika voorkomt.",
-"Heeft geen longen en ademt via de huid en de mond.",
-"Vangt prooi met een razendsnel uitschietende tong.",
-"Leeft in grotten, rotsspleten en vochtige bossen in de noordelijke Apennijnen.",
-"Bruin of grijs gemarmerd, met zwemvliesachtige tenen die helpen bij het klimmen."]},
-{n:"Zandhagedis",g:"L",l:"Lacerta agilis",e:"Sand Lizard",d:["Levendbarende hagedis","Muurhagedis","Oostelijke smaragdhagedis","Westelijke smaragdhagedis"],c:[
-"Legt zijn eieren in zand op zonnige plekken, waar de zon ze uitbroedt.",
-"In Nederland vooral op heide, in duinen en langs spoorwegbermen.",
-"Is in Nederland streng beschermd en hangt af van open, zandige plekken.",
-"Gedrongen, met een korte kop en een brede rugband met witte stippen in donkere vlekken.",
-"Mannetjes kleuren in het voorjaar felgroen op de flanken."]},
-{n:"Levendbarende hagedis",g:"L",l:"Zootoca vivipara",e:"Viviparous Lizard",a:["Lacerta vivipara"],d:["Zandhagedis","Muurhagedis","Iberische berghagedis","Hazelworm"],c:[
-"Komt van alle reptielen ter wereld het verst naar het noorden voor, tot boven de poolcirkel.",
-"Baart in het grootste deel van zijn gebied levende jongen, maar legt in Zuidwest-Europa eieren.",
-"In Nederland de meest verspreide hagedis, in venen, heide en bermen.",
-"Klein en slank, met een korte kop en een dikke staart.",
-"Bruin met een donkere middenstreep en lichte zijstrepen; mannetjes oranje van onder met zwarte stipjes."]},
-{n:"Muurhagedis",g:"L",l:"Podarcis muralis",e:"Common Wall Lizard",d:["Ruïnehagedis","Iberische muurhagedis","Zandhagedis","Levendbarende hagedis"],c:[
-"In Nederland van oudsher alleen op de vestingmuren van Maastricht.",
-"Wordt in Engeland en Duitsland op veel plaatsen geïntroduceerd gevonden, ook rond spoorlijnen.",
-"Klimt behendig op loodrechte muren en rotsen.",
-"Slank, met een lange staart en een spitse, platte kop.",
-"Bruin of grijs met een netachtige tekening; mannetjes met blauwe vlekjes langs de buik."]},
-{n:"Westelijke smaragdhagedis",g:"L",l:"Lacerta bilineata",e:"Western Green Lizard",d:["Oostelijke smaragdhagedis","Reuzensmaragdhagedis","Spaanse smaragdhagedis","Zandhagedis"],c:[
-"Werd pas in 1990 afgesplitst van een oostelijke tweelingsoort.",
-"Is ingevoerd op Jersey en in Zuid-Engeland.",
-"Vrouwtjes hebben vaak twee of vier lichte lengtestrepen.",
-"Mannetjes krijgen in het voorjaar een felblauwe keel.",
-"Grote, felgroene hagedis met fijne zwarte stippels."]},
-{n:"Oostelijke smaragdhagedis",g:"L",l:"Lacerta viridis",e:"Green Lizard",d:["Westelijke smaragdhagedis","Reuzensmaragdhagedis","Zandhagedis","Parelhagedis"],c:[
-"Bereikt in Duitsland, langs Oder en Elbe, zijn noordgrens.",
-"Komt voor van Oostenrijk en Tsjechië tot de Balkan en Turkije.",
-"Is uiterlijk nauwelijks te onderscheiden van zijn westelijke tweelingsoort.",
-"Mannetjes krijgen in het voorjaar een blauwe keel.",
-"Grote, felgroene hagedis met fijne zwarte stippels en een lange staart."]},
-{n:"Reuzensmaragdhagedis",g:"L",l:"Lacerta trilineata",e:"Balkan Green Lizard",a:["Grote smaragdhagedis"],d:["Oostelijke smaragdhagedis","Westelijke smaragdhagedis","Parelhagedis","Hardoen"],c:[
-"Komt voor op de Balkan, veel Griekse eilanden en in Turkije.",
-"Kan meer dan veertig centimeter lang worden.",
-"Jongen zijn bruin met drie tot vijf lichte lengtestrepen, waar de wetenschappelijke naam naar verwijst.",
-"Volwassen dieren hebben een gele of groene keel, nooit fel blauw.",
-"Grote, felgroene hagedis met fijne zwarte stipjes en grote schubben."]},
-{n:"Spaanse smaragdhagedis",g:"L",l:"Lacerta schreiberi",e:"Iberian Emerald Lizard",a:["Iberische smaragdhagedis","Schreibers smaragdhagedis"],d:["Westelijke smaragdhagedis","Parelhagedis","Iberische berghagedis","Oostelijke smaragdhagedis"],c:[
-"Endemisch in het noordwesten en midden van het Iberisch schiereiland.",
-"Leeft vaak in vochtige dalen langs beken met struiken.",
-"Jongen zijn bruin met lichte, zwart omrande oogvlekken.",
-"Mannetjes krijgen in de paartijd een felblauwe kop.",
-"Groen met grote, ronde zwarte vlekken over de hele rug."]},
-{n:"Parelhagedis",g:"L",l:"Timon lepidus",e:"Ocellated Lizard",a:["Lacerta lepida"],d:["Westelijke smaragdhagedis","Spaanse smaragdhagedis","Reuzensmaragdhagedis","Algerijnse zandloper"],c:[
-"De grootste hagedis van West-Europa, tot zeventig centimeter.",
-"Eet naast insecten ook kleine slangen, muizen en vruchten.",
-"Komt voor in Iberië, Zuid-Frankrijk en het uiterste noordwesten van Italië.",
-"Zware kop, vooral bij oude mannetjes.",
-"Groen met een zwart netwerk en rijen blauwe 'parels' op de flanken."]},
-{n:"Ruïnehagedis",g:"L",l:"Podarcis siculus",e:"Italian Wall Lizard",d:["Muurhagedis","Tyrreense muurhagedis","Iberische muurhagedis","Dalmatische kielhagedis"],c:[
-"Is als verstekeling met transporten in Spanje, Turkije en zelfs de Verenigde Staten terechtgekomen.",
-"Verdringt elders inheemse muurhagedissen.",
-"Leeft in Italië overal, van tuinen en ruïnes tot bermen.",
-"Robuuster dan de gewone muurhagedis, met een bredere kop.",
-"Groen of bruin van boven met een netwerk of strepen, en een witte, ongevlekte buik."]},
-{n:"Iberische muurhagedis",g:"L",l:"Podarcis hispanicus",e:"Iberian Wall Lizard",d:["Muurhagedis","Ruïnehagedis","Algerijnse zandloper","Spaanse zandloper"],c:[
-"Is door DNA-onderzoek in een hele reeks moeilijk te onderscheiden soorten opgesplitst.",
-"Komt voor in Iberië en Zuid-Frankrijk.",
-"Klimt behendig op muren en rotsen.",
-"Klein en plat, met een spitse kop.",
-"Bruin of grijs met donkere lengtestrepen en een lichte buik."]},
-{n:"Tyrreense muurhagedis",g:"L",l:"Podarcis tiliguerta",e:"Tyrrhenian Wall Lizard",d:["Ruïnehagedis","Muurhagedis","Europese bladvingergekko","Balearenhagedis"],c:[
-"Komt alleen voor op Corsica, Sardinië en de eilandjes eromheen.",
-"De Corsicaanse en Sardijnse vormen zijn genetisch zo verschillend dat ze soms als aparte soorten worden gezien.",
-"Leeft van zeeniveau tot hoog in de bergen.",
-"Mannetjes hebben vaak blauwe vlekken langs de buikrand.",
-"Groen of bruin met een donker, vlekkerig netwerk en een gele tot oranje buik."]},
-{n:"Balearenhagedis",g:"L",l:"Podarcis lilfordi",e:"Lilford's Wall Lizard",a:["Lilfords muurhagedis"],d:["Pityusenhagedis","Ruïnehagedis","Muurhagedis","Tyrreense muurhagedis"],c:[
-"Verdween van Mallorca en Menorca zelf na de komst van roofdieren, en leeft nu op kleine eilandjes eromheen.",
-"Bestuift bloemen en eet nectar en vruchten.",
-"Bijna elk eilandje heeft een eigen ondersoort.",
-"Sommige populaties zijn helemaal zwart.",
-"Robuust, groenig of bruin met strepen, of geheel donker met een blauwige glans."]},
-{n:"Pityusenhagedis",g:"L",l:"Podarcis pityusensis",e:"Ibiza Wall Lizard",d:["Balearenhagedis","Ruïnehagedis","Muurhagedis","Iberische muurhagedis"],c:[
-"Komt van nature alleen voor op Ibiza, Formentera en eilandjes in de buurt.",
-"Is met olijfbomen voor tuinen meegekomen naar Mallorca en Barcelona.",
-"Elk eilandje heeft een eigen kleurvorm, van groen tot blauwzwart.",
-"Klimt op stenen muurtjes rond de akkers.",
-"Robuust, vaak felgroen of blauw met donkere vlekken, en blauwe zijkanten."]},
-{n:"Egeïsche muurhagedis",g:"L",l:"Podarcis erhardii",e:"Erhard's Wall Lizard",a:["Erhards muurhagedis"],d:["Taurische hagedis","Ruïnehagedis","Muurhagedis","Dalmatische kielhagedis"],c:[
-"Komt voor op het zuiden van de Balkan en tientallen Griekse eilanden.",
-"Is een van de best onderzochte hagedissen voor eilandevolutie.",
-"Leeft op stenige hellingen met lage begroeiing.",
-"Mannetjes hebben in de paartijd een oranje of gele buik.",
-"Bruin of groenig met donkere lengtestrepen en een lichte zijstreep."]},
-{n:"Taurische hagedis",g:"L",l:"Podarcis tauricus",e:"Balkan Wall Lizard",a:["Krimhagedis"],d:["Egeïsche muurhagedis","Zandhagedis","Muurhagedis","Ruïnehagedis"],c:[
-"Komt voor van Hongarije en Roemenië via de Balkan tot de Krim.",
-"Leeft in open graslanden en steppes, minder op muren dan zijn verwanten.",
-"Legt een of twee legsels per jaar in losse grond.",
-"Mannetjes hebben in het voorjaar een felgroene rug en een oranje buik.",
-"Bruin met een groene rug en een lichte zijstreep."]},
-{n:"Franjeteenhagedis",g:"L",l:"Acanthodactylus erythrurus",e:"Spiny-footed Lizard",d:["Spaanse zandloper","Algerijnse zandloper","Iberische muurhagedis","Parelhagedis"],c:[
-"Komt in Europa alleen voor op het Iberisch schiereiland.",
-"Heeft kamachtige schubben aan de tenen die helpen op los zand.",
-"Rent snel tussen struikjes en blijft in de zon.",
-"Jongen hebben een felrode staart, waar de wetenschappelijke naam naar verwijst.",
-"Zwart-wit gestreept als jong, volwassen bruin met lichte vlekjes in rijen."]},
-{n:"Algerijnse zandloper",g:"L",l:"Psammodromus algirus",e:"Large Psammodromus",d:["Spaanse zandloper","Franjeteenhagedis","Iberische muurhagedis","Parelhagedis"],c:[
-"Komt voor in Iberië, Zuid-Frankrijk en Noord-Afrika.",
-"Kan piepen als hij wordt opgepakt.",
-"Heeft een zeer lange staart, tot driemaal de lichaamslengte.",
-"Gekielde, overlappende schubben op de rug.",
-"Bruin met twee lichte strepen langs de flanken en vaak een blauwe vlek achter de voorpoot."]},
-{n:"Spaanse zandloper",g:"L",l:"Psammodromus hispanicus",e:"Spanish Psammodromus",d:["Algerijnse zandloper","Franjeteenhagedis","Iberische muurhagedis","Levendbarende hagedis"],c:[
-"Komt voor op het Iberisch schiereiland en in Zuid-Frankrijk.",
-"Is opgesplitst in meerdere soorten na DNA-onderzoek.",
-"Leeft in open, zandig terrein met lage begroeiing.",
-"Klein, zelden langer dan vijftien centimeter inclusief staart.",
-"Grijsbruin met rijen lichte, donker omrande vlekjes en gekielde schubben."]},
-{n:"Iberische berghagedis",g:"L",l:"Iberolacerta monticola",e:"Iberian Rock Lizard",a:["Berghagedis"],d:["Muurhagedis","Levendbarende hagedis","Spaanse smaragdhagedis","Iberische muurhagedis"],c:[
-"Endemisch in de bergen van Noordwest-Spanje en Portugal.",
-"Leeft op rotsen en tussen granietblokken, tot boven de 2000 meter.",
-"Is vaak het hele jaar door alleen in een korte zomer actief.",
-"Platte kop en een lichaam dat goed in rotsspleten past.",
-"Groen of bruin met een netwerk van donkere vlekken en een geelgroene of blauwige buik."]},
-{n:"Dalmatische kielhagedis",g:"L",l:"Algyroides nigropunctatus",e:"Blue-throated Keeled Lizard",d:["Ruïnehagedis","Muurhagedis","Egeïsche muurhagedis","Taurische hagedis"],c:[
-"Komt voor langs de Adriatische kust en in het westen van Griekenland.",
-"Leeft in schaduwrijke, stenige plekken met struiken en muren.",
-"Heeft grote, sterk gekielde rugschubben.",
-"Mannetjes hebben een oranjerode buik en een felblauwe keel.",
-"Donkerbruin met kleine zwarte stippels."]},
-{n:"Hazelworm",g:"L",l:"Anguis fragilis",e:"Common Slowworm",d:["Scheltopusik","Gladde slang","Gestreepte hazelskink","Iberische wormhagedis"],c:[
-"Een in het wild gevonden exemplaar werd meer dan vijftig jaar oud in gevangenschap.",
-"Kan de staart afwerpen en kan, anders dan een slang, met de ogen knipperen.",
-"Eet vooral naaktslakken en regenwormen.",
-"Leeft verborgen onder stenen, boomstronken en in composthopen, ook in tuinen.",
-"Pootloos en glanzend koperbruin, met een gladde huid; vrouwtjes met een donkere rugstreep."]},
-{n:"Scheltopusik",g:"L",l:"Pseudopus apodus",e:"European Glass Lizard",a:["Glasslang"],d:["Hazelworm","Esculaapslang","Kaspische pijlslang","Gestreepte hazelskink"],c:[
-"Kan meer dan een meter lang worden.",
-"Kraakt slakkenhuizen en eet ook muizen.",
-"Komt voor op de Balkan, in de Kaukasus en Centraal-Azië.",
-"Heeft een duidelijke groef langs de flanken en twee piepkleine stompjes van achterpoten.",
-"Pootloos en bruin, met grote, harde schubben en een dikke kop."]},
-{n:"Johannisskink",g:"L",l:"Ablepharus kitaibelii",e:"European Copper Skink",a:["Slangenoogskink"],d:["Parelskink","Gestreepte hazelskink","Hazelworm","Levendbarende hagedis"],c:[
-"Een van de kleinste hagedissen van Europa, zelden boven twaalf centimeter.",
-"Heeft geen beweegbare oogleden: het oog is bedekt met een doorzichtige schub, zoals bij slangen.",
-"Leeft verborgen in strooisel op droge, grazige hellingen in Hongarije en de Balkan.",
-"Heel korte pootjes op een lang lijf.",
-"Glanzend koperbruin, met donkere flanken en gladde schubben."]},
-{n:"Parelskink",g:"L",l:"Chalcides ocellatus",e:"Ocellated Skink",a:["Gevlekte skink"],d:["Gestreepte hazelskink","Johannisskink","Hazelworm","Muurgekko"],c:[
-"Komt in Europa voor op Sardinië, Sicilië, Malta, Kreta en een paar andere eilanden.",
-"Baart levende jongen.",
-"Graaft zich snel in los zand in.",
-"Dik, glanzend lijf met korte poten en een korte, kegelvormige kop.",
-"Bruin met talrijke zwarte vlekjes met elk een witte stip in het midden."]},
-{n:"Gestreepte hazelskink",g:"L",l:"Chalcides striatus",e:"Western Three-toed Skink",a:["Hazelwormskink","Driestreepskink"],d:["Hazelworm","Parelskink","Johannisskink","Scheltopusik"],c:[
-"Komt voor in Iberië, Zuid-Frankrijk en het uiterste noordwesten van Italië.",
-"Baart levende jongen.",
-"Glijdt slangachtig door hoog gras en lijkt zonder poten te bewegen.",
-"Heeft minuscule pootjes met elk drie tenen.",
-"Lang, glanzend en bronskleurig, met donkere lengtestrepen."]},
-{n:"Gewone kameleon",g:"L",l:"Chamaeleo chamaeleon",e:"Common Chameleon",a:["Kameleon","Europese kameleon"],d:["Hardoen","Parelhagedis","Muurgekko","Westelijke smaragdhagedis"],c:[
-"Komt in Europa voor in Zuid-Spanje, Portugal, Malta, Kreta en op Cyprus.",
-"Kan zijn ogen onafhankelijk van elkaar bewegen.",
-"Vangt insecten met een tong die langer is dan zijn lijf.",
-"Grijpstaart en tenen die als tangen om takken grijpen.",
-"Zijdelings platgedrukt, en kan van kleur veranderen van groen tot bruin."]},
-{n:"Muurgekko",g:"L",l:"Tarentola mauritanica",e:"Moorish Gecko",d:["Europese tjitjak","Europese bladvingergekko","Muurhagedis","Hardoen"],c:[
-"Is met transport en scheepvaart tot ver buiten het Middellandse Zeegebied verspreid.",
-"Jaagt 's avonds op insecten rond buitenlampen.",
-"Roep: een reeks droge klikjes.",
-"Hechtlamellen over de hele breedte van de tenen, en alleen klauwtjes aan de derde en vierde teen.",
-"Grijs tot bruin, met rijen grote, gekielde knobbels over de rug."]},
-{n:"Europese tjitjak",g:"L",l:"Hemidactylus turcicus",e:"Mediterranean House Gecko",a:["Turkse gekko"],d:["Muurgekko","Europese bladvingergekko","Muurhagedis","Hardoen"],c:[
-"Is als verstekeling op de Amerikaanse continenten beland en daar algemeen geworden.",
-"Mannetjes maken klikkende en piepende geluiden.",
-"Heeft hechtlamellen in twee rijen onder elke teen en klauwtjes aan alle tenen.",
-"Lijkt in het lamplicht bijna doorschijnend.",
-"Klein en lichtroze tot grijs, met donkere vlekjes en witte knobbeltjes."]},
-{n:"Europese bladvingergekko",g:"L",l:"Euleptes europaea",e:"European Leaf-toed Gecko",d:["Muurgekko","Europese tjitjak","Tyrreense muurhagedis","Parelskink"],c:[
-"De kleinste gekko van Europa, rond de zeven centimeter.",
-"Komt voor op Corsica, Sardinië, eilandjes bij de Provence en Toscane, en heel lokaal in Tunesië.",
-"Leeft onder losse boomschors en in rotsspleten.",
-"Heeft verbrede, bladvormige teenpunten.",
-"Grijs of bruinig, met een gemarmerd patroon en een vrij dikke staart."]},
-{n:"Hardoen",g:"L",l:"Stellagama stellio",e:"Roughtail Rock Agama",a:["Laudakia stellio","Agama stellio"],d:["Gewone kameleon","Parelhagedis","Muurgekko","Reuzensmaragdhagedis"],c:[
-"De enige agame die in Europa voorkomt.",
-"Komt voor op een paar Griekse eilanden, zoals Mykonos en Naxos, en in Turkije.",
-"Knikt met de kop als signaal naar andere hagedissen.",
-"Zit graag op stenen muurtjes en rotsen in de zon.",
-"Grijs tot bruin, plat, met stekelige schubben en een stevige, geringde staart."]},
-{n:"Iberische wormhagedis",g:"L",l:"Blanus cinereus",e:"Iberian Worm Lizard",a:["Moorse wormhagedis"],d:["Hazelworm","Wormslang","Gestreepte hazelskink","Johannisskink"],c:[
-"Hoort tot een groep reptielen die noch hagedis noch slang is.",
-"Leeft bijna altijd ondergronds in mierennesten en losse grond.",
-"Heeft geen poten en vrijwel geen zichtbare ogen.",
-"Schubben in ringen, waardoor hij op een regenworm lijkt.",
-"Roze tot grijsbruin, met een stompe kop en een korte, stompe staart."]},
-{n:"Ringslang",g:"R",l:"Natrix helvetica",e:"Barred Grass Snake",a:["Westelijke ringslang","Natrix natrix helvetica"],d:["Oostelijke ringslang","Adderringslang","Dobbelsteenslang","Gladde slang"],c:[
-"Werd in 2017 afgesplitst van zijn oostelijke verwant.",
-"Legt eieren in broeiende mest- en composthopen.",
-"Speelt bij gevaar dood, met open bek en uitgestoken tong.",
-"De meest algemene slang van Nederland, vaak bij water.",
-"Grijs of olijf met zwarte dwarsbalkjes, en een gele en zwarte halve maan achter de kop."]},
-{n:"Oostelijke ringslang",g:"R",l:"Natrix natrix",e:"Grass Snake",a:["Gewone ringslang"],d:["Ringslang","Dobbelsteenslang","Adderringslang","Esculaapslang"],c:[
-"Komt voor van Scandinavië en Duitsland tot ver in Rusland en Centraal-Azië.",
-"Raakt in Duitsland en Zwitserland met zijn westelijke verwant vermengd.",
-"Een goede zwemmer die vooral kikkers en vissen eet.",
-"Speelt bij gevaar dood en scheidt een stinkende stof af.",
-"Olijf tot donkergrijs met kleine zwarte vlekjes en een felgele kraag achter de kop."]},
-{n:"Adderringslang",g:"R",l:"Natrix maura",e:"Viperine Snake",d:["Dobbelsteenslang","Ringslang","Aspisadder","Wipneusadder"],c:[
-"Is ingevoerd op Mallorca, waar hij de Balearenpad bedreigde.",
-"Komt voor in Iberië, Frankrijk, Noordwest-Italië en Noord-Afrika.",
-"Speelt een adder na door de kop plat te maken en te sissen.",
-"Leeft vrijwel altijd bij water en eet vissen en kikkers.",
-"Bruin of grijs met een zigzagband over de rug en ronde, licht omrande vlekken op de flanken."]},
-{n:"Dobbelsteenslang",g:"R",l:"Natrix tessellata",e:"Dice Snake",d:["Adderringslang","Ringslang","Oostelijke ringslang","Vierstreepslang"],c:[
-"De meest aan water gebonden slang van Europa; eet bijna alleen vis.",
-"Komt voor van Duitsland en Italië tot Centraal-Azië en Egypte.",
-"Geeft bij gevaar een stinkende vloeistof af of speelt dood.",
-"Smalle kop met ogen die iets naar boven zijn gericht.",
-"Grijs of olijf met donkere, blokvormige vlekken, als op een dobbelsteen of schaakbord."]},
-{n:"Gladde slang",g:"R",l:"Coronella austriaca",e:"Smooth Snake",a:["Hazelslang"],d:["Adder","Girondische gladde slang","Ringslang","Hazelworm"],c:[
-"Eet vooral hagedissen, die hij vasthoudt in de windingen van zijn lijf.",
-"Baart levende jongen.",
-"In Nederland vooral op heide en in hoogveen; zeldzaam en moeilijk te vinden.",
-"Gladde schubben, ronde pupil en een donkere streep van neusgat tot mondhoek.",
-"Grijs of bruin met twee rijen kleine donkere vlekjes en een donkere, kroonvormige vlek op de kop."]},
-{n:"Girondische gladde slang",g:"R",l:"Coronella girondica",e:"Southern Smooth Snake",a:["Girondeslang"],d:["Gladde slang","Trapslang","Wipneusadder","Aspisadder"],c:[
-"Komt voor in Iberië, Zuid-Frankrijk, Noordwest-Italië en Noord-Afrika.",
-"Is vooral in de schemering en 's nachts actief.",
-"Eet vooral hagedissen.",
-"Zwarte streep van oog tot mondhoek en een zwarte band over de bovenkant van de kop.",
-"Grijs of bruin met donkere dwarsbalkjes, en een opvallend zwart-geel geblokte buik."]},
-{n:"Esculaapslang",g:"R",l:"Zamenis longissimus",e:"Aesculapian Snake",a:["Elaphe longissima"],d:["Luipaardslang","Trapslang","Vierstreepslang","Geelgroene toornslang"],c:[
-"Is vernoemd naar de Romeinse god van de geneeskunde en staat op de esculaapstaf.",
-"Kan uitstekend in bomen klimmen, ook langs kale stammen.",
-"Heeft geïsoleerde populaties in Duitsland die vermoedelijk relicten uit een warmere tijd zijn.",
-"Kan meer dan anderhalve meter lang worden.",
-"Effen olijfbruin met fijne witte spikkels en een geelachtige buik; jongen met een gele nekvlek."]},
-{n:"Trapslang",g:"R",l:"Zamenis scalaris",e:"Ladder Snake",a:["Rhinechis scalaris"],d:["Esculaapslang","Hagedisslang","Vierstreepslang","Girondische gladde slang"],c:[
-"Komt voor in Iberië en het uiterste zuiden van Frankrijk.",
-"Kan agressief bijten als hij in het nauw zit.",
-"Eet vooral kleine zoogdieren en vogels.",
-"Spitse snuit met een vooruitstekende neusschub.",
-"Jongen met een ladderpatroon van dwarsbalken; volwassenen bruin met twee donkere lengtestrepen."]},
-{n:"Luipaardslang",g:"R",l:"Zamenis situla",e:"European Ratsnake",d:["Esculaapslang","Vierstreepslang","Katslang","Kaspische pijlslang"],c:[
-"Komt voor in Zuid-Italië, op Sicilië, Malta, de Balkan en in Turkije.",
-"Geldt als een van de mooiste slangen van Europa.",
-"Eet vooral muizen en jonge ratten.",
-"Rustig van aard en vaak in stenen muurtjes te vinden.",
-"Lichtgrijs met roodbruine, zwart omrande vlekken of twee lengtebanden."]},
-{n:"Vierstreepslang",g:"R",l:"Elaphe quatuorlineata",e:"Four-lined Snake",d:["Esculaapslang","Luipaardslang","Trapslang","Dobbelsteenslang"],c:[
-"Een van de grootste slangen van Europa, tot meer dan twee meter.",
-"Komt voor in Midden- en Zuid-Italië, op Sicilië en de westelijke Balkan.",
-"Kan vogelnesten in bomen leegroven.",
-"Jongen zijn grijs met donkere vlekken en lijken totaal niet op volwassenen.",
-"Volwassen bruin of geel met vier donkere lengtestrepen."]},
-{n:"Geelgroene toornslang",g:"R",l:"Hierophis viridiflavus",e:"Green Whip Snake",a:["Coluber viridiflavus"],d:["Balkantoornslang","Esculaapslang","Hagedisslang","Kaspische pijlslang"],c:[
-"Komt voor in Frankrijk, Italië, Zwitserland, Corsica, Sardinië en Sicilië.",
-"Is erg snel en bijt fel als hij wordt vastgepakt.",
-"Op Sicilië en in Zuid-Italië is hij vaak bijna geheel zwart.",
-"Slank, met grote ogen en een lange staart.",
-"Zwart met gele vlekken op de voorkant en gele strepen naar achteren."]},
-{n:"Balkantoornslang",g:"R",l:"Hierophis gemonensis",e:"Balkan Whip Snake",a:["Balkanzweepslang"],d:["Geelgroene toornslang","Kaspische pijlslang","Esculaapslang","Hagedisslang"],c:[
-"Komt voor langs de Adriatische kust en in Griekenland.",
-"Leeft in droge, stenige en struikrijke gebieden.",
-"Eet vooral hagedissen en insecten.",
-"Slank en snel, kleiner dan zijn westelijke verwant.",
-"Olijfbruin met donkere vlekjes op het voorlijf, die naar achteren vervagen."]},
-{n:"Kaspische pijlslang",g:"R",l:"Dolichophis caspius",e:"Caspian Whipsnake",a:["Kaspische toornslang"],d:["Balkantoornslang","Esculaapslang","Geelgroene toornslang","Scheltopusik"],c:[
-"Kan meer dan twee meter lang worden en is een van de langste slangen van Europa.",
-"Komt voor in Hongarije, op de Balkan en rond de Zwarte Zee.",
-"Bijt fel en springt soms naar een aanvaller.",
-"Zeer snel, met grote ogen en een smalle kop.",
-"Olijf tot bruin, met een lichte streep in het midden van elke schub."]},
-{n:"Hagedisslang",g:"R",l:"Malpolon monspessulanus",e:"Montpellier Snake",d:["Trapslang","Geelgroene toornslang","Adderringslang","Esculaapslang"],c:[
-"Poetst zich in met een vloeistof uit zijn neusklieren.",
-"Is achtertandig giftig, maar zelden gevaarlijk voor mensen.",
-"Komt voor in Iberië, Zuid-Frankrijk en het uiterste noordwesten van Italië.",
-"Kan meer dan twee meter lang worden.",
-"Een uitstekende wenkbrauwrand die hem een fronsende blik geeft, en een groenige of bruine kleur."]},
-{n:"Katslang",g:"R",l:"Telescopus fallax",e:"European Cat Snake",a:["Kattenslang"],d:["Luipaardslang","Aspisadder","Hoornadder","Wormslang"],c:[
-"Komt voor op de Balkan, Malta, Griekse eilanden en in Turkije.",
-"Is vooral 's nachts actief en jaagt op slapende hagedissen en gekko's.",
-"Is licht giftig met achterste giftanden.",
-"Verticale, spleetvormige pupil, zoals bij een kat.",
-"Grijs of beige met donkere dwarsvlekken en een donkere nekband."]},
-{n:"Wormslang",g:"R",l:"Xerotyphlops vermicularis",e:"Eurasian Blind Snake",a:["Typhlops vermicularis"],d:["Iberische wormhagedis","Hazelworm","Johannisskink","Kleine zandboa"],c:[
-"De enige blindslang van Europa.",
-"Eet vooral larven en eieren van mieren.",
-"Komt voor op de Balkan, Griekse eilanden en in Turkije.",
-"Ogen zijn slechts kleine donkere puntjes onder de schubben.",
-"Klein, roze tot bruin en wormachtig, met glanzende schubben en een stompe kop."]},
-{n:"Adder",g:"R",l:"Vipera berus",e:"Common European Adder",a:["Gewone adder"],d:["Aspisadder","Cantabrische adder","Weideadder","Gladde slang"],c:[
-"De enige slang die tot boven de poolcirkel voorkomt.",
-"Baart levende jongen.",
-"De enige giftige slang van Nederland, vooral op heide en in hoogveen in Drenthe en op de Veluwe.",
-"Verticale pupil en een rode iris.",
-"Grijs of bruin met een donkere zigzagband over de rug en een X- of V-vlek op de kop."]},
-{n:"Aspisadder",g:"R",l:"Vipera aspis",e:"Asp Viper",a:["Aspis"],d:["Adder","Wipneusadder","Hoornadder","Adderringslang"],c:[
-"Komt voor in Frankrijk, Zwitserland, Italië en het noordoosten van Spanje.",
-"Heeft een licht opgewipte snuitpunt.",
-"Zijn beet is gevaarlijker dan die van zijn noordelijke verwant.",
-"Rugpatroon van dwarsbalken of een golvende band, zelden een echte zigzag.",
-"Grijs, bruin of roodachtig, met een driehoekige kop en verticale pupil."]},
-{n:"Hoornadder",g:"R",l:"Vipera ammodytes",e:"Nose-horned Viper",d:["Wipneusadder","Aspisadder","Adder","Weideadder"],c:[
-"Geldt als de gevaarlijkste slang van Europa.",
-"Komt voor van Noordoost-Italië en Oostenrijk via de Balkan tot Turkije.",
-"Leeft op zonnige, stenige hellingen.",
-"Heeft een opvallend geschubd hoorntje op de snuitpunt.",
-"Grijs of bruin met een donkere zigzagband over de rug."]},
-{n:"Wipneusadder",g:"R",l:"Vipera latastei",e:"Lataste's Viper",d:["Hoornadder","Aspisadder","Cantabrische adder","Adderringslang"],c:[
-"Komt voor op het Iberisch schiereiland en in Noord-Afrika.",
-"Leeft op droge, stenige plekken en in bergen.",
-"Is zeldzaam en vaak schuw.",
-"Een kleine opwip op de snuit, groter dan bij de aspisadder maar kleiner dan een echt hoorntje.",
-"Grijs of bruin met een golvende of zigzagband over de rug."]},
-{n:"Cantabrische adder",g:"R",l:"Vipera seoanei",e:"Seoane's Viper",a:["Seoanes adder"],d:["Adder","Aspisadder","Wipneusadder","Weideadder"],c:[
-"Komt alleen voor in Noord-Portugal, Noord-Spanje en het uiterste zuidwesten van Frankrijk.",
-"Leeft in vochtige weiden, heide en bosranden van de Atlantische kustzone.",
-"Is vernoemd naar een Spaanse natuuronderzoeker uit de negentiende eeuw.",
-"Kent een gestreepte vorm met een lichte band over de rug.",
-"Grijs of bruin met een zigzagband, sterk lijkend op zijn noordelijke verwant."]},
-{n:"Weideadder",g:"R",l:"Vipera ursinii",e:"Meadow Viper",a:["Orsini's adder"],d:["Adder","Aspisadder","Hoornadder","Cantabrische adder"],c:[
-"De kleinste adder van Europa, zelden langer dan vijftig centimeter.",
-"Eet vooral sprinkhanen.",
-"Komt voor in versnipperde populaties in Frankrijk, Italië, de Balkan en Hongarije.",
-"Leeft op droge bergweiden en in steppes.",
-"Licht bruingrijs met een donkere, golvende rugband die donker omzoomd is, en een smalle kop."]},
-{n:"Kleine zandboa",g:"R",l:"Eryx jaculus",e:"Javelin Sand Boa",a:["Zandboa"],d:["Wormslang","Katslang","Hoornadder","Dobbelsteenslang"],c:[
-"De enige boa die in Europa voorkomt.",
-"Wurgt zijn prooi, zoals hagedissen en muizen.",
-"Graaft zich in los zand en wacht daar op prooi.",
-"Kleine ogen en een korte, stompe staart.",
-"Gedrongen, zandkleurig met onregelmatige donkere vlekken."]},
-{n:"Europese moerasschildpad",g:"T",l:"Emys orbicularis",e:"European Pond Turtle",d:["Moorse beekschildpad","Balkanbeekschildpad","Lettersierschildpad","Griekse landschildpad"],c:[
-"Kwam tot in de vroege middeleeuwen ook in Nederland voor, en is daarna verdwenen.",
-"Het geslacht van de jongen hangt af van de broedtemperatuur in het nest.",
-"Leeft in vijvers en moerassen met veel planten en zonplekken.",
-"Is ver van de kust in de hele Middellandse Zee en Oost-Europa te vinden.",
-"Donker schild met kleine gele stipjes of streepjes, en een donkere kop met gele spikkels."]},
-{n:"Griekse landschildpad",g:"T",l:"Testudo hermanni",e:"Hermann's Tortoise",d:["Moorse landschildpad","Breedrandschildpad","Europese moerasschildpad","Balkanbeekschildpad"],c:[
-"Heeft een hoornachtige nagel aan het eind van de staart.",
-"Het bovenste schild boven de staart is meestal gedeeld.",
-"Komt voor in Oost-Spanje, Zuid-Frankrijk, Italië en de Balkan.",
-"Geen spoorschubben aan de dijen.",
-"Geel tot oranje schild met zwarte vlekken, hoog gewelfd."]},
-{n:"Moorse landschildpad",g:"T",l:"Testudo graeca",e:"Spur-thighed Tortoise",d:["Griekse landschildpad","Breedrandschildpad","Europese moerasschildpad","Moorse beekschildpad"],c:[
-"Komt voor in Zuidoost-Spanje, Noord-Afrika, de oostelijke Balkan en Turkije.",
-"Heeft geen nagel aan het eind van de staart.",
-"Het schild boven de staart is ongedeeld.",
-"Heeft een spoorvormige knobbel aan de achterkant van elke dij.",
-"Geelbruin schild met donkere vlekken."]},
-{n:"Breedrandschildpad",g:"T",l:"Testudo marginata",e:"Marginated Tortoise",a:["Klokschildpad"],d:["Griekse landschildpad","Moorse landschildpad","Europese moerasschildpad","Balkanbeekschildpad"],c:[
-"De grootste landschildpad van Europa, tot meer dan dertig centimeter.",
-"Komt vooral voor in Griekenland en is ingevoerd op Sardinië.",
-"Leeft op droge, struikrijke hellingen.",
-"Jongen hebben nog een gewone vorm; de rand groeit pas met de jaren uit.",
-"Achterrand van het schild sterk uitgebogen als een rok, en een groot deel donker met gele vlekken."]},
-{n:"Moorse beekschildpad",g:"T",l:"Mauremys leprosa",e:"Mediterranean Pond Turtle",d:["Balkanbeekschildpad","Europese moerasschildpad","Lettersierschildpad","Moorse landschildpad"],c:[
-"Komt voor in Iberië, Zuid-Frankrijk en Noord-Afrika.",
-"Leeft ook in vervuild en brak water.",
-"Kan in de zomer in de modder overleven als zijn water opdroogt.",
-"Plat, olijfbruin schild, vaak met algen begroeid.",
-"Hals met gele of oranje lengtestrepen en een oranje vlek achter het oog."]},
-{n:"Balkanbeekschildpad",g:"T",l:"Mauremys rivulata",e:"Western Caspian Turtle",d:["Moorse beekschildpad","Europese moerasschildpad","Griekse landschildpad","Lettersierschildpad"],c:[
-"Komt voor op de Balkan, Griekse eilanden en in Turkije.",
-"Leeft in rivieren, moerassen en irrigatiekanalen.",
-"Zit vaak in groepjes te zonnen op stenen en takken.",
-"Plat, effen donker schild.",
-"Hals met lichte, crèmekleurige lengtestrepen op een grijze ondergrond."]},
-{n:"Onechte karetschildpad",g:"T",l:"Caretta caretta",e:"Loggerhead Sea Turtle",d:["Lederschildpad","Europese moerasschildpad","Lettersierschildpad","Moorse beekschildpad"],c:[
-"Legt eieren op stranden in Griekenland, Turkije en Cyprus.",
-"Jongen leven jarenlang tussen drijvend wier in de open oceaan.",
-"Zwemt soms tienduizenden kilometers tussen voedsel- en nestgebied.",
-"De meest algemene zeeschildpad van de Middellandse Zee.",
-"Roodbruin, hartvormig schild en een grote, brede kop."]},
-{n:"Lederschildpad",g:"T",l:"Dermochelys coriacea",e:"Leatherback Sea Turtle",d:["Onechte karetschildpad","Europese moerasschildpad","Breedrandschildpad","Lettersierschildpad"],c:[
-"De grootste schildpad ter wereld, tot meer dan twee meter.",
-"Duikt meer dan duizend meter diep.",
-"Eet bijna alleen kwallen, en wordt in Europa soms gezien langs de Atlantische kust, ook bij Nederland.",
-"Kan zijn lichaamstemperatuur hoger houden dan die van het koude zeewater.",
-"Geen harde schubben maar een leerachtige huid met zeven lengteribbels."]},
-{n:"Lettersierschildpad",g:"T",l:"Trachemys scripta",e:"Pond Slider",a:["Roodwangschildpad","Geelwangschildpad"],d:["Europese moerasschildpad","Moorse beekschildpad","Balkanbeekschildpad","Onechte karetschildpad"],c:[
-"Kwam als goedkoop huisdier massaal naar Europa en werd daarna in vijvers en sloten losgelaten.",
-"Staat op de Europese lijst van invasieve exoten; handel is verboden.",
-"Zit in Nederland vaak te zonnen op takken in stadsvijvers.",
-"Komt oorspronkelijk uit het zuidoosten van de Verenigde Staten en Mexico.",
-"Groen tot bruin schild met gele lijnen, en een rode of gele vlek achter het oog."]}
-];
-const NL=new Set(["Gewone pad", "Rugstreeppad", "Knoflookpad", "Vroedmeesterpad", "Geelbuikvuurpad", "Boomkikker", "Bruine kikker", "Heikikker", "Poelkikker", "Bastaardkikker", "Meerkikker", "Amerikaanse brulkikker", "Kamsalamander", "Italiaanse kamsalamander", "Alpenwatersalamander", "Kleine watersalamander", "Vinpootsalamander", "Vuursalamander", "Zandhagedis", "Levendbarende hagedis", "Muurhagedis", "Hazelworm", "Ringslang", "Gladde slang", "Adder", "Lettersierschildpad", "Lederschildpad"]);
-const PH={"Gewone pad":["img/gewone-pad.jpg","© Jaroslav Gottfried (CC BY-NC)"],
-"Doornpad":["img/doornpad.jpg","© Gerard (CC BY-NC)"],
-"Rugstreeppad":["img/rugstreeppad.jpg","© Tânia Araújo (CC BY-NC)"],
-"Groene pad":["img/groene-pad.jpg","© Manuel Raab (CC BY-NC)"],
-"Knoflookpad":["img/knoflookpad.jpg","© Manuel Raab (CC BY-NC)"],
-"Spaanse knoflookpad":["img/spaanse-knoflookpad.jpg","© Fernando Mateos-González (CC BY-NC)"],
-"Groengestipte kikker":["img/groengestipte-kikker.jpg","© Mina Zaki (CC BY-NC)"],
-"Vroedmeesterpad":["img/vroedmeesterpad.jpg","© Matteo Bellucci (CC BY)"],
-"Iberische vroedmeesterpad":["img/iberische-vroedmeesterpad.jpg","© Goro Saber Animal (CC BY-NC)"],
-"Balearenpad":["img/balearenpad.jpg","© Wouter Beukema (CC BY)"],
-"Geelbuikvuurpad":["img/geelbuikvuurpad.jpg","© Cristina Florentina Alistar (CC BY-NC)"],
-"Roodbuikvuurpad":["img/roodbuikvuurpad.jpg","publiek domein (CC0)"],
-"Schijftongkikker":["img/schijftongkikker.jpg","© Bernat Espigulé (CC BY-NC)"],
-"Sardijnse schijftongkikker":["img/sardijnse-schijftongkikker.jpg","© Edouard Veuillet (CC BY-NC)"],
-"Iberische schijftongkikker":["img/iberische-schijftongkikker.jpg","© Goro Saber Animal (CC BY-NC)"],
-"Boomkikker":["img/boomkikker.jpg","© Manuel Raab (CC BY-NC)"],
-"Streeploze boomkikker":["img/streeploze-boomkikker.jpg","© Etienne Gaillard (CC BY-NC)"],
-"Italiaanse boomkikker":["img/italiaanse-boomkikker.jpg","© Paolo Mazzei (CC BY-NC)"],
-"Sardijnse boomkikker":["img/sardijnse-boomkikker.jpg","© Jakob Fahr (CC BY-NC)"],
-"Bruine kikker":["img/bruine-kikker.jpg","© Katrin Simon (CC BY)"],
-"Heikikker":["img/heikikker.jpg","© Nataliia Suriadna (CC BY-NC)"],
-"Springkikker":["img/springkikker.jpg","© Martin Grimm (CC BY-NC)"],
-"Italiaanse springkikker":["img/italiaanse-springkikker.jpg","© Paolo Mazzei (CC BY-NC)"],
-"Spaanse beekkikker":["img/spaanse-beekkikker.jpg","© Fernando Romão (CC BY-NC)"],
-"Griekse beekkikker":["img/griekse-beekkikker.jpg","© Jakob Fahr (CC BY-NC)"],
-"Pyreneeënbeekkikker":["img/pyreneeenbeekkikker.jpg","© Léo Souillard (CC BY)"],
-"Poelkikker":["img/poelkikker.jpg","© Dmitry Kulakov (CC BY)"],
-"Bastaardkikker":["img/bastaardkikker.jpg","© Luciano 95 (CC BY)"],
-"Meerkikker":["img/meerkikker.jpg","© Ioana Mita (CC BY-NC)"],
-"Iberische meerkikker":["img/iberische-meerkikker.jpg","© jonatan_antunez (CC BY-NC)"],
-"Amerikaanse brulkikker":["img/amerikaanse-brulkikker.jpg","© Jag Athwal (CC BY-NC)"],
-"Kamsalamander":["img/kamsalamander.jpg","© Babbling Birder (CC BY-NC)"],
-"Italiaanse kamsalamander":["img/italiaanse-kamsalamander.jpg","© RICCARDO MATTEA (CC BY-NC)"],
-"Donaukamsalamander":["img/donaukamsalamander.jpg","© Tomislav Mandir (CC BY-NC)"],
-"Marmersalamander":["img/marmersalamander.jpg","© Paolo Mazzei (CC BY-NC)"],
-"Dwergmarmersalamander":["img/dwergmarmersalamander.jpg","© Roberto Ghiglia (CC BY-NC)"],
-"Alpenwatersalamander":["img/alpenwatersalamander.jpg","© BemmelPhotography Herpetofauna (CC BY-NC)"],
-"Kleine watersalamander":["img/kleine-watersalamander.jpg","© Vit Lukas (CC BY-NC)"],
-"Vinpootsalamander":["img/vinpootsalamander.jpg","© Paul Cools (CC BY-NC)"],
-"Karpatensalamander":["img/karpatensalamander.jpg","© Piotr Lukasik (CC BY)"],
-"Italiaanse watersalamander":["img/italiaanse-watersalamander.jpg","© Paolo Mazzei (CC BY-NC)"],
-"Spaanse watersalamander":["img/spaanse-watersalamander.jpg","© jonatan_antunez (CC BY-NC)"],
-"Vuursalamander":["img/vuursalamander.jpg","© Frank Vassen (CC BY)"],
-"Corsicaanse vuursalamander":["img/corsicaanse-vuursalamander.jpg","© Q. Scouflaire (CC BY-NC)"],
-"Alpenlandsalamander":["img/alpenlandsalamander.jpg","© Joost . (CC BY-NC)"],
-"Goudstreepsalamander":["img/goudstreepsalamander.jpg","© Paolo Mazzei (CC BY-NC)"],
-"Ribbensalamander":["img/ribbensalamander.jpg","© franciscodocampo (CC BY)"],
-"Noordelijke brilsalamander":["img/noordelijke-brilsalamander.jpg","© Roberto Ghiglia (CC BY-NC)"],
-"Pyreneeënbeeksalamander":["img/pyreneeenbeeksalamander.jpg","© Robin Schmidt (CC BY)"],
-"Corsicaanse beeksalamander":["img/corsicaanse-beeksalamander.jpg","© Xavier Rufray (CC BY-NC)"],
-"Sardijnse beeksalamander":["img/sardijnse-beeksalamander.jpg","© Roberto Ghiglia (CC BY-NC)"],
-"Olm":["img/olm.jpg","© Wouter Beukema (CC BY)"],
-"Italiaanse grottensalamander":["img/italiaanse-grottensalamander.jpg","© Dr. Sven Gippner (CC BY)"],
-"Zandhagedis":["img/zandhagedis.jpg","© frankielee91 (CC BY-NC)"],
-"Levendbarende hagedis":["img/levendbarende-hagedis.jpg","© nearwildhelen (CC BY)"],
-"Muurhagedis":["img/muurhagedis.jpg","© gavinh (CC BY-NC)"],
-"Westelijke smaragdhagedis":["img/westelijke-smaragdhagedis.jpg","© frankielee91 (CC BY-NC)"],
-"Oostelijke smaragdhagedis":["img/oostelijke-smaragdhagedis.jpg","© Peter Stoeckl (CC BY-NC)"],
-"Reuzensmaragdhagedis":["img/reuzensmaragdhagedis.jpg","© Petr Kouba (CC BY)"],
-"Spaanse smaragdhagedis":["img/spaanse-smaragdhagedis.jpg","© Vasco Duarte (CC BY-NC)"],
-"Parelhagedis":["img/parelhagedis.jpg","© franciscodocampo (CC BY)"],
-"Ruïnehagedis":["img/ruinehagedis.jpg","© Jakob Fahr (CC BY-NC)"],
-"Iberische muurhagedis":["img/iberische-muurhagedis.jpg","© nbasargin (CC BY)"],
-"Tyrreense muurhagedis":["img/tyrreense-muurhagedis.jpg","© Manuel Ruedi (CC BY-NC)"],
-"Balearenhagedis":["img/balearenhagedis.jpg","© Daniel PAVON (CC BY-NC)"],
-"Pityusenhagedis":["img/pityusenhagedis.jpg","© Jacobo Krauel (CC BY-NC)"],
-"Egeïsche muurhagedis":["img/egeische-muurhagedis.jpg","© Siegfried Troidl (CC BY-NC)"],
-"Taurische hagedis":["img/taurische-hagedis.jpg","© Norbert Sauberer (CC BY-NC)"],
-"Franjeteenhagedis":["img/franjeteenhagedis.jpg","© jjulio2000 (CC BY-NC)"],
-"Algerijnse zandloper":["img/algerijnse-zandloper.jpg","© naturpel (CC BY-NC)"],
-"Spaanse zandloper":["img/spaanse-zandloper.jpg","© Benny Trapp (CC BY)"],
-"Iberische berghagedis":["img/iberische-berghagedis.jpg","© Carlos Figueiredo (CC BY-NC)"],
-"Dalmatische kielhagedis":["img/dalmatische-kielhagedis.jpg","© Tassos Sakoulis (CC BY-NC)"],
-"Hazelworm":["img/hazelworm.jpg","© Shreybae (CC BY-NC)"],
-"Scheltopusik":["img/scheltopusik.jpg","© Lennart Schmid (CC BY-NC)"],
-"Johannisskink":["img/johannisskink.jpg","© Paolo Mazzei (CC BY-NC)"],
-"Parelskink":["img/parelskink.jpg","© Mason Salem (CC BY-NC)"],
-"Gestreepte hazelskink":["img/gestreepte-hazelskink.jpg","© Philippe Geniez (CC BY-NC)"],
-"Gewone kameleon":["img/gewone-kameleon.jpg","© nielsbuuspedersen (CC BY-NC)"],
-"Muurgekko":["img/muurgekko.jpg","© Martin Galli (CC BY-NC)"],
-"Europese tjitjak":["img/europese-tjitjak.jpg","© Jakob Fahr (CC BY-NC)"],
-"Europese bladvingergekko":["img/europese-bladvingergekko.jpg","© David Renoult (CC BY-NC)"],
-"Hardoen":["img/hardoen.jpg","© joseproma (CC BY-NC)"],
-"Iberische wormhagedis":["img/iberische-wormhagedis.jpg","© Kids @ Nature (CC BY-NC)"],
-"Ringslang":["img/ringslang.jpg","© Shreybae (CC BY-NC)"],
-"Oostelijke ringslang":["img/oostelijke-ringslang.jpg","© rudynature (CC BY-NC)"],
-"Adderringslang":["img/adderringslang.jpg","© Laurent Barthe (CC BY-NC)"],
-"Dobbelsteenslang":["img/dobbelsteenslang.jpg","© Manuel Raab (CC BY-NC)"],
-"Gladde slang":["img/gladde-slang.jpg","© aalvite (CC BY-NC)"],
-"Girondische gladde slang":["img/girondische-gladde-slang.jpg","© Cesar Pollo (CC BY-NC)"],
-"Esculaapslang":["img/esculaapslang.jpg","© Giacomo Gola (CC BY-NC)"],
-"Trapslang":["img/trapslang.jpg","© Philippe Geniez (CC BY-NC)"],
-"Luipaardslang":["img/luipaardslang.jpg","© Beat Akeret (CC BY-NC)"],
-"Vierstreepslang":["img/vierstreepslang.jpg","© munnyto (CC BY-NC)"],
-"Geelgroene toornslang":["img/geelgroene-toornslang.jpg","© Paolo Mazzei (CC BY-NC)"],
-"Balkantoornslang":["img/balkantoornslang.jpg","© Valia Pavlou (CC BY-NC)"],
-"Kaspische pijlslang":["img/kaspische-pijlslang.jpg","© Mihailo Jovicevic (CC BY-NC)"],
-"Hagedisslang":["img/hagedisslang.jpg","© Robinp24 (CC BY-NC)"],
-"Katslang":["img/katslang.jpg","© Paolo Mazzei (CC BY-NC)"],
-"Wormslang":["img/wormslang.jpg","© Valentina Volkova (CC BY-NC)"],
-"Adder":["img/adder.jpg","© broncoblue (CC BY-NC)"],
-"Aspisadder":["img/aspisadder.jpg","© Yves Durivault (CC BY-NC)"],
-"Hoornadder":["img/hoornadder.jpg","© Vojtěch Víta (CC BY-NC)"],
-"Wipneusadder":["img/wipneusadder.jpg","© Alexandre Guerreiro (CC BY-NC)"],
-"Cantabrische adder":["img/cantabrische-adder.jpg","© Rodrigo Bustos Gil (CC BY-NC)"],
-"Weideadder":["img/weideadder.jpg","© Michael Wilms (CC BY-NC)"],
-"Kleine zandboa":["img/kleine-zandboa.jpg","© Paul Cools (CC BY-NC)"],
-"Europese moerasschildpad":["img/europese-moerasschildpad.jpg","© Евсеева Анна (CC BY-NC)"],
-"Griekse landschildpad":["img/griekse-landschildpad.jpg","© wp-polzin (CC BY-NC)"],
-"Moorse landschildpad":["img/moorse-landschildpad.jpg","© katunchik (CC BY)"],
-"Breedrandschildpad":["img/breedrandschildpad.jpg","publiek domein (CC0)"],
-"Moorse beekschildpad":["img/moorse-beekschildpad.jpg","© Mourad Harzallah (CC BY)"],
-"Balkanbeekschildpad":["img/balkanbeekschildpad.jpg","© Miroslav Marić (CC BY-NC)"],
-"Onechte karetschildpad":["img/onechte-karetschildpad.jpg","© Falk Viczian Solarboot-Projekte gGmbH (CC BY)"],
-"Lederschildpad":["img/lederschildpad.jpg","© azure27014 (CC BY-NC)"],
-"Lettersierschildpad":["img/lettersierschildpad.jpg","© Jack and Shirley Foreman (CC BY-NC)"]};
-const SND={"Gewone pad":["snd/gewone-pad.mp3","© chejnovi (CC BY-NC)"],
-"Doornpad":["snd/doornpad.mp3","© Nans (CC BY-NC)"],
-"Rugstreeppad":["snd/rugstreeppad.mp3","© Axel Gosseries (CC BY-NC)"],
-"Groene pad":["snd/groene-pad.mp3","© claude mauline (CC BY-NC)"],
-"Knoflookpad":["snd/knoflookpad.mp3","© Joshua Brockow (CC BY-NC)"],
-"Spaanse knoflookpad":["snd/spaanse-knoflookpad.mp3","© Yves Bas (CC BY)"],
-"Groengestipte kikker":["snd/groengestipte-kikker.mp3","© Sylvain G (CC BY-NC)"],
-"Vroedmeesterpad":["snd/vroedmeesterpad.mp3","© Benjamin Monod-Broca (CC BY-NC)"],
-"Iberische vroedmeesterpad":["snd/iberische-vroedmeesterpad.mp3","© Pasicam (CC BY-NC)"],
-"Balearenpad":["snd/balearenpad.mp3","© Kai Klawitter (CC BY-NC)"],
-"Roodbuikvuurpad":["snd/roodbuikvuurpad.mp3","© Norbert Sauberer (CC BY-NC)"],
-"Iberische schijftongkikker":["snd/iberische-schijftongkikker.mp3","© Pedro F Pereira (CC BY-NC)"],
-"Boomkikker":["snd/boomkikker.mp3","© Igor Balashov (CC BY)"],
-"Streeploze boomkikker":["snd/streeploze-boomkikker.mp3","© m_dejonghe (CC BY-NC)"],
-"Italiaanse boomkikker":["snd/italiaanse-boomkikker.mp3","publiek domein (CC0)"],
-"Sardijnse boomkikker":["snd/sardijnse-boomkikker.mp3","© José Antonio Ballesteros Figueroa (CC BY-NC)"],
-"Bruine kikker":["snd/bruine-kikker.mp3","© Pälvi Salo (CC BY-NC)"],
-"Heikikker":["snd/heikikker.mp3","© Julia Wittmann (CC BY)"],
-"Springkikker":["snd/springkikker.mp3","© Philip Schaffer (CC BY-NC)"],
-"Poelkikker":["snd/poelkikker.mp3","© Algis Kvaraciejus (CC BY-NC)"],
-"Bastaardkikker":["snd/bastaardkikker.mp3","© mortenbo (CC BY-NC)"],
-"Meerkikker":["snd/meerkikker.mp3","© wendigoandhuldra (CC BY-NC)"],
-"Iberische meerkikker":["snd/iberische-meerkikker.mp3","© catarina_sil (CC BY-NC)"],
-"Amerikaanse brulkikker":["snd/amerikaanse-brulkikker.mp3","© Sven Eisenbiegler (CC BY-NC)"],
-"Muurgekko":["snd/muurgekko.mp3","© Alexandra Galão (CC BY-NC)"]};
+// Per quiz verschilt alleen dit blokje en data.js; de rest komt uit quiz-src/template.html
+const Q={"k": "hq", "noun": "soort", "nlDef": false, "poolOn": " soorten die in Nederland voorkomen", "poolOff": " Europese soorten", "catOn": "Alleen Nederland", "catOff": "Heel Europa", "ranks": [[0, "Stenenomdraaier"], [15, "Paddenoverzetter"], [30, "Poelengraver"], [50, "Slootschepper met schepnet"], [70, "Herpetoloog in het veld"], [85, "Feije-niveau"]], "noSnd": "Geen opname van deze soort. Salamanders, hagedissen, slangen en schildpadden laten zich nauwelijks horen, en niet van elke kikker is een goede opname.", "thCols": 16};
+const K=Q.k+'-';
 const $=i=>document.getElementById(i);
-const app=$('app');
+const app=$('app'),dlg=$('dlg');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 const lev=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const byName=n=>B.find(b=>b.n===n);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const HAS_SND=Object.keys(SND).length>0;
+// Albumplaatjes staan samen in één afbeelding (th.jpg), in de volgorde van B
+const TC=Q.thCols,TR=Math.ceil(B.length/TC);
+const thPos=n=>{const i=B.findIndex(b=>b.n===n);return `background-position:${(i%TC/(TC-1)*100).toFixed(3)}% ${(TR>1?Math.floor(i/TC)/(TR-1)*100:0).toFixed(3)}%`};
 
 const IDX=[];const seenK=new Set();
 B.forEach(b=>[b.n,b.l,b.e,...(b.a||[])].forEach(x=>{const k=norm(x);IDX.push({k,n:b.n});seenK.add(k)}));
 B.forEach(b=>b.d.forEach(x=>{const k=norm(x);if(!seenK.has(k)){seenK.add(k);IDX.push({k,n:x})}}));
 
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const N=10;
+let S=null,V='start',D=null;
+// Instellingen voor het volgende spel
+const C={mode:'mc',hard:false,nl:Q.nlDef,photo:true,sound:true};
+{const c=store.get(K+'cfg',null);if(c&&typeof c==='object'){if(c.mode==='type')C.mode='type';for(const k of['hard','nl','photo','sound'])if(typeof c[k]==='boolean')C[k]=c[k]}}
+const saveC=()=>store.set(K+'cfg',C);
+const playing=()=>!!S&&S.phase!=='done';
+
+// Album: per soort [aantal goed, aantal fout, laatste keer goed?]
+let P={};
+{const p=store.get(K+'prog',{});if(p&&typeof p==='object')for(const n in p)if(byName(n)&&Array.isArray(p[n]))P[n]=[+p[n][0]||0,+p[n][1]||0,p[n][2]?1:0]}
+const foundN=()=>B.filter(b=>P[b.n]&&P[b.n][0]>0).length;
+const progRows=()=>Object.keys(P).sort().map(n=>[n,...P[n]]);
+let PREF=null,pReady=false,pBusy=false,pDirty=false,pT=0;
+function syncProg(){pDirty=true;clearTimeout(pT);pT=setTimeout(pushProg,1200)}
+async function pushProg(){
+ if(!PREF||!pReady||pBusy||!pDirty)return;
+ pBusy=true;pDirty=false;
+ try{await PREF.set({v:1,s:progRows()})}catch(e){}
+ pBusy=false;if(pDirty)syncProg();
+}
+function mark(n,ok){
+ const p=P[n]||[0,0,0],first=ok&&!p[0];
+ p[ok?0:1]++;p[2]=ok?1:0;P[n]=p;store.set(K+'prog',P);syncProg();
+ return first;
+}
+// Van een ander apparaat: neem per soort het hoogste aantal over
+function mergeProg(rows){
+ let changed=false,behind=false;const seen=new Set();
+ for(const r of Array.isArray(rows)?rows:[]){
+  if(!Array.isArray(r)||!byName(r[0]))continue;
+  const n=r[0],a=+r[1]||0,b=+r[2]||0,l=r[3]?1:0,p=P[n];seen.add(n);
+  if(!p){P[n]=[a,b,l];changed=true;continue}
+  if(a>p[0]||b>p[1]){P[n]=[Math.max(a,p[0]),Math.max(b,p[1]),p[2]];changed=true}
+  if(p[0]>a||p[1]>b)behind=true;
+ }
+ for(const n in P)if(!seen.has(n))behind=true;
+ if(changed){store.set(K+'prog',P);if(V==='start')renderStart();if(D&&D.type==='album')renderDlg()}
+ return behind;
+}
+
 // Rustig natuurgeluid op de achtergrond; start bij de eerste tik (autoplay mag niet eerder)
-const AMB={on:store.get('hq-amb',true),started:false,el:null};
+const AMB={on:store.get(K+'amb',true),started:false,el:null};
+let A=null,raf=0,FA=null;
 function ambSync(){
- const busy=A&&!A.el.paused,want=AMB.on&&AMB.started&&!busy&&!document.hidden;
+ const busy=(A&&!A.el.paused)||(FA&&!FA.paused),want=AMB.on&&AMB.started&&!busy&&!document.hidden;
  if(want){if(!AMB.el){AMB.el=new Audio('amb/natuur.mp3');AMB.el.loop=true;AMB.el.preload='auto'}if(AMB.el.paused)AMB.el.play().catch(()=>{})}
  else if(AMB.el&&!AMB.el.paused)AMB.el.pause();
  const c=$('amb');if(c)c.checked=AMB.on;
@@ -1059,23 +348,40 @@ function ambSync(){
 const ambStart=()=>{if(!AMB.started){AMB.started=true;ambSync()}};
 document.addEventListener('pointerdown',ambStart,true);document.addEventListener('keydown',ambStart,true);
 document.addEventListener('visibilitychange',()=>ambSync());
+// Kort geluidje bij goed of fout; volgt de schakelaar Natuurgeluid
+let AC=null;
+function chime(ok){
+ if(!AMB.on)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const t=AC.currentTime+.02;
+  (ok?[[660,0],[990,.12]]:[[196,0]]).forEach(([f,d])=>{
+   const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'triangle';o.frequency.value=f;
+   g.gain.setValueAtTime(.0001,t+d);g.gain.linearRampToValueAtTime(ok?.06:.08,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+(ok?.4:.3));
+   o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.45);
+  });
+ }catch(e){}
+}
+
 // Highscores: gedeeld via de db van het artifact, anders alleen op dit apparaat
-const catOf=()=>[S.mode==='type'?'type':'mc',S.hard?'h':'n',S.nl===true?'nl':'eu'].join('-');
-const catLabel=c=>{const[m,h,p]=String(c).split('-');return[m==='type'?'Zelf typen':'Meerkeuze',h==='h'?'Onmogelijk':'',p==='eu'?'Heel Europa':'Alleen Nederland'].filter(Boolean).join(' · ')};
-const HS={rows:store.get('hq-hs',[]),src:'local',state:'local',all:false,mine:null,html:''};
+const catOf=o=>[o.mode==='type'?'type':'mc',o.hard?'h':'n',o.nl?'nl':'eu'].join('-');
+const curCat=()=>catOf(V==='start'||!S?C:S);
+const bestKey=o=>o.mode+(o.hard?'-h':'')+(o.nl===Q.nlDef?'':(Q.nlDef?'-eu':'-nl'));
+const catLabel=c=>{const[m,h,p]=String(c).split('-');return[m==='type'?'Zelf typen':'Meerkeuze',h==='h'?'Onmogelijk':'',p==='eu'?Q.catOff:Q.catOn].filter(Boolean).join(' · ')};
+const HS={rows:store.get(K+'hs',[]),src:'local',state:'local',all:false,mine:null};
 let DB=null;
 const cleanRow=r=>({id:String(r.id||''),name:String(r.name||'?').slice(0,20),score:Math.max(0,Math.round(+r.score||0)),cat:typeof r.cat==='string'?r.cat:'',t:String(r.t||'')});
 const fmtDate=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'})};
 function hsTop(cat,all){return HS.rows.map(cleanRow).filter(r=>all||r.cat===cat).sort((a,b)=>b.score-a.score||a.t.localeCompare(b.t))}
-function renderHS(){
- const el=$('hs');if(!el||!S)return;
- const cat=catOf(),rows=hsTop(cat,HS.all).slice(0,10);
+function hsHTML(){
+ const cat=curCat(),rows=hsTop(cat,HS.all).slice(0,10);
  const src=HS.src==='db'?(HS.state==='slow'?'De gedeelde lijst reageert nog niet, dus dit kan verouderd zijn.':'Gedeeld met iedereen die deze quiz opent.'):(HS.state==='loading'?'De gedeelde lijst wordt geladen…':'Deze lijst staat alleen op dit apparaat.');
- const html=`<div class="hs-head"><h2 id="hs-h">Highscores</h2><div class="hs-tabs"><button class="mini" data-act="hsview" data-v="cat" aria-pressed="${!HS.all}">Deze spelvorm</button><button class="mini" data-act="hsview" data-v="all" aria-pressed="${HS.all}">Alles</button></div></div>
+ return `<div class="hs-tabs"><button class="mini" data-act="hsview" data-v="cat" aria-pressed="${!HS.all}">Deze spelvorm</button><button class="mini" data-act="hsview" data-v="all" aria-pressed="${HS.all}">Alles</button></div>
  <p class="note">${HS.all?'Alle spelvormen door elkaar.':'Top 10 voor '+esc(catLabel(cat))+'.'} ${esc(src)}</p>
- ${rows.length?`<ol>${rows.map((r,i)=>`<li class="${HS.mine&&r.id===HS.mine?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}<i>${esc([HS.all?catLabel(r.cat):'',fmtDate(r.t)].filter(Boolean).join(' · '))}</i></span><b>${r.score}</b></li>`).join('')}</ol>`:`<p class="note">Nog geen scores${HS.all?'':' voor deze spelvorm'}. Speel een ronde en zet je naam erin.</p>`}`;
- if(html!==HS.html){HS.html=html;el.innerHTML=html}
+ ${rows.length?`<ol class="hs-list">${rows.map((r,i)=>`<li class="${HS.mine&&r.id===HS.mine?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}<i>${esc([HS.all?catLabel(r.cat):'',fmtDate(r.t)].filter(Boolean).join(' · '))}</i></span><b>${r.score}</b></li>`).join('')}</ol>`:`<p class="note">Nog geen scores${HS.all?'':' voor deze spelvorm'}. Speel een ronde en zet je naam erin.</p>`}`;
 }
+let hsLast='';
+function renderHS(){if(D&&D.type==='hs'){const el=$('hs-box'),h=hsHTML();if(el&&h!==hsLast){hsLast=h;el.innerHTML=h}}}
 (async()=>{
  try{
   const db=await window.claude?.use?.('db');if(!db)return;
@@ -1086,18 +392,26 @@ function renderHS(){
    HS.rows=snap.docs.map(d=>({...d.data(),id:d.id}));HS.src='db';
    if(!snap.metadata.fromCache)HS.state='ok';
    renderHS();
-  },()=>{clearTimeout(timer);DB=null;HS.src='local';HS.state='local';HS.rows=store.get('hq-hs',[]);renderHS()});
+  },()=>{clearTimeout(timer);DB=null;HS.src='local';HS.state='local';HS.rows=store.get(K+'hs',[]);renderHS()});
+  // Het album hoort bij de speler zelf: een eigen, afgeschermd document
+  const user=await window.claude?.use?.('user');const id=user&&await user.id();
+  if(!id)return;
+  PREF=db.doc('data/users/'+id+'/album');
+  PREF.onSnapshot(snap=>{
+   const behind=mergeProg(snap.exists?snap.data()?.s:null);
+   if(!snap.metadata.fromCache){pReady=true;if(behind||pDirty)syncProg()}
+  },()=>{});
  }catch(e){}
 })();
 function saveLocal(row){
- const rows=store.get('hq-hs',[]).concat([row]).sort((a,b)=>b.score-a.score).slice(0,300);
- store.set('hq-hs',rows);if(HS.src==='local')HS.rows=rows;
+ const rows=store.get(K+'hs',[]).concat([row]).sort((a,b)=>b.score-a.score).slice(0,300);
+ store.set(K+'hs',rows);if(HS.src==='local')HS.rows=rows;
 }
 async function saveScore(name){
  name=String(name||'').trim().slice(0,20);
- if(!name||S.saved||S.saving||S.phase!=='done')return;
- store.set('hq-name',name);
- const row={name,score:S.score,cat:catOf(),t:new Date().toISOString()};
+ if(!name||!S||S.saved||S.saving||S.phase!=='done')return;
+ store.set(K+'name',name);
+ const row={name,score:S.score,cat:catOf(S),t:new Date().toISOString()};
  S.saving=true;renderDone();
  let id=null,note='';
  if(DB&&HS.src==='db'){
@@ -1112,51 +426,51 @@ async function saveScore(name){
  const rank=hsTop(row.cat,false).findIndex(r=>r.id===id)+1;
  S.saving=false;S.saved=true;HS.mine=id;HS.all=false;
  S.savedMsg=(rank?`Opgeslagen: plek ${rank} bij ${catLabel(row.cat)}.`:'Opgeslagen.')+note;
- renderDone();renderHS();
+ if(V==='done')renderDone();renderHS();
 }
-const N=10;
-let S;
 
-const ptsNow=()=>Math.max(0,7-S.shown-(S.heard?1:0))*mult();
 const mult=()=>(S.mode==='type'?2:1)*(S.hard?2:1);
+const ptsNow=()=>Math.max(0,7-S.shown-(S.heard?1:0))*mult();
 const maxC=()=>S.hard?3:6;
 const cur=()=>byName(S.q[S.i]);
-const ranks=[[0,"Stenenomdraaier"],[15,"Paddenoverzetter"],[30,"Poelengraver"],[50,"Slootschepper met schepnet"],[70,"Herpetoloog in het veld"],[85,"Feije-niveau"]];
-
 const poolAll=nl=>B.filter(b=>!nl||NL.has(b.n));
-function newGame(mode,hard,nl){
- nl=nl??S?.nl??false;
- const all=poolAll(nl);
- let seen=store.get('hq-seen',[]).filter(byName);
+function newGame(){
+ const all=poolAll(C.nl);
+ let seen=store.get(K+'seen',[]).filter(byName);
  let pool=all.filter(b=>!seen.includes(b.n));
  if(pool.length<N){seen=seen.filter(n=>!all.some(b=>b.n===n));pool=all}
- const q=shuf(pool).slice(0,N).map(b=>b.n);
- store.set('hq-seen',seen.concat(q));
- S={mode:mode||S?.mode||'mc',hard:hard??S?.hard??false,nl,photo:S?.photo??true,sound:S?.sound??true,q,i:0,score:0,log:[],phase:'play'};
- q.forEach(n=>{const im=new Image();im.src=PH[n][0];prep(n)});
+ // Herkansing: hooguit drie soorten die je de laatste keer fout had
+ const again=shuf(all.filter(b=>P[b.n]&&P[b.n][1]>0&&!P[b.n][2])).slice(0,3).map(b=>b.n);
+ const rest=shuf(pool.filter(b=>!again.includes(b.n))).slice(0,N-again.length).map(b=>b.n);
+ const q=shuf([...again,...rest]);
+ store.set(K+'seen',[...new Set(seen.concat(q))]);
+ stopAudio();
+ S={mode:C.mode,hard:C.hard,nl:C.nl,q,i:0,score:0,log:[],phase:'play',fresh:0};
+ q.forEach(n=>{if(PH[n]){const im=new Image();im.src=PH[n][0]}prep(n)});
  setupQ();
 }
 function setupQ(){
  const b=cur();
  stopAudio();
  prep(S.q[S.i]);
- S.shown=1;S.heard=false;S.wrong=[];S.msg='';S.draft='';S.pick=null;S.phase='play';
+ S.shown=1;S.heard=false;S.wrong=[];S.msg='';S.draft='';S.pick=null;S.isNew=false;S.phase='play';
  S.opts=shuf([b.n,...shuf(b.d).slice(0,3)]);
 }
 function finish(ok){
- const pts=ok?ptsNow():0;
- S.score+=pts;S.log.push({n:cur().n,pts,ok});S.phase='answered';
+ const pts=ok?ptsNow():0,n=cur().n;
+ S.score+=pts;S.log.push({n,pts,ok});S.phase='answered';
+ S.isNew=mark(n,ok);if(S.isNew)S.fresh=(S.fresh||0)+1;
  if(!S.hard)S.shown=Math.max(S.shown,6);
+ chime(ok);
 }
-const fitMQ=matchMedia('(min-width:900px) and (orientation:landscape)');
 function next(){
- if(S.i<N-1){S.i++;setupQ();if(fitMQ.matches)requestAnimationFrame(()=>app.scrollIntoView({block:'start'}))}else{
-  S.phase='done';
-  const key=S.mode+(S.hard?'-h':'')+(S.nl===true?'-nl':'');const best=store.get('hq-best',{});
+ if(S.i<N-1){S.i++;setupQ()}else{
+  S.phase='done';V='done';stopAudio();
+  const key=bestKey(S),best=store.get(K+'best',{});
   S.prevBest=best[key]||0;
-  if(S.score>(best[key]||0)){best[key]=S.score;store.set('hq-best',best)}
+  if(S.score>S.prevBest){best[key]=S.score;store.set(K+'best',best)}
  }
- render(true);
+ render('top');
 }
 function hint(){if(S.shown<maxC()){S.shown++;S.msg='';render()}}
 function guessTyped(txt){
@@ -1173,11 +487,12 @@ function guessTyped(txt){
  render();
 }
 function pickOpt(n){
- if(S.phase!=='play')return;
+ if(!S||V!=='game'||S.phase!=='play')return;
  S.pick=n;finish(n===cur().n);render();
 }
 
-const SC={};let A=null,raf=0;
+// Opnames en sonogram
+const SC={};
 function prep(n){
  if(!SND[n])return null;
  if(SC[n])return SC[n];
@@ -1188,7 +503,7 @@ function prep(n){
    e.url=URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'}));
    try{e.sono=await makeSono(ab.slice(0))}catch(x){}
   }catch(x){e.err=true}
-  if(S&&S.phase!=='done'&&cur()?.n===n)updBtn();
+  if(playing()&&V==='game'&&cur()?.n===n)updBtn();
  })();
  return e;
 }
@@ -1221,7 +536,7 @@ function playLbl(n){
  if(e&&!e.url)return 'Laden…';
  return 'Luister'+(free?'':' (−1 pt)');
 }
-function updBtn(){const c=$('playbtn');if(c&&S.phase!=='done'){c.textContent=playLbl(cur().n);c.classList.toggle('paid',!!S.heard)}drawSono()}
+function updBtn(){const c=$('playbtn');if(c&&playing()){c.textContent=playLbl(cur().n);c.classList.toggle('paid',!!S.heard)}drawSono()}
 function stopAudio(){if(A){A.el.pause();A=null}cancelAnimationFrame(raf);ambSync()}
 function loop(){drawSono();if(A&&!A.el.paused)raf=requestAnimationFrame(loop)}
 function togglePlay(){
@@ -1239,7 +554,7 @@ function togglePlay(){
  const s2=document.querySelector('.side .sub');if(s2&&S.phase==='play'){const now=ptsNow();s2.textContent=`Nu goed raden levert ${now} punt${now===1?'':'en'} op.`}
 }
 function drawSono(){
- const cv=$('sono');if(!cv)return;
+ const cv=$('sono');if(!cv||!playing())return;
  const b=cur(),e=SC[b.n],w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;
  if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
  const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
@@ -1252,27 +567,40 @@ function drawSono(){
 }
 function cluesOf(b){return [...b.c.map(esc),'Wetenschappelijke naam: <i>'+esc(b.l)+'</i>']}
 
-function render(scrollTop){
- $('m-mc').setAttribute('aria-pressed',S.mode==='mc');
- $('m-type').setAttribute('aria-pressed',S.mode==='type');
- $('hard').checked=S.hard;
- $('nl').checked=S.nl===true;
- $('pool').textContent=S.nl===true?poolAll(true).length+' soorten die in Nederland voorkomen':B.length+' Europese soorten';
- $('foto').checked=S.photo!==false;
- $('geluid').checked=S.sound!==false;
- renderHS();
- if(S.phase==='done'){renderDone();return}
+// Schermen
+function render(opt){
+ $('scr-start').hidden=V!=='start';$('scr-game').hidden=V!=='game';$('scr-done').hidden=V!=='done';
+ if(V==='start')renderStart();else if(V==='game')renderGame(opt);else renderDone();
+ if(opt==='top')window.scrollTo(0,0);
+}
+function renderStart(){
+ $('m-mc').setAttribute('aria-pressed',C.mode==='mc');
+ $('m-type').setAttribute('aria-pressed',C.mode==='type');
+ $('hard').checked=C.hard;$('nl').checked=C.nl;$('foto').checked=C.photo;$('geluid').checked=C.sound;
+ $('geluid-l').hidden=!HAS_SND;
+ $('pool').textContent=C.nl?poolAll(true).length+Q.poolOn:B.length+Q.poolOff;
+ const go=playing()
+  ?`<button class="btn big" data-act="resume">Verder spelen</button><button class="btn ghost" data-act="start">Nieuw spel</button><span class="where">${cap(Q.noun)} ${S.i+1} van ${N}, score ${S.score}</span>`
+  :`<button class="btn big" data-act="start">Start het spel</button>`;
+ if($('go').dataset.h!==go){$('go').dataset.h=go;$('go').innerHTML=go}
+ const best=store.get(K+'best',{})[bestKey(C)]||0;
+ $('mine').textContent=`Album: ${foundN()} van ${B.length} soorten gevonden`+(best?` · Jouw record in deze spelvorm: ${best}`:'');
+ const lock=playing()&&S.phase==='play';
+ $('albumbtn').disabled=lock;$('albumbtn').title=lock?'Het album gaat weer open als je deze '+Q.noun+' hebt geraden':'';
+ ambSync();
+}
+function renderGame(opt){
  const b=cur(),cl=cluesOf(b),mx=maxC(),m=mult();
  const dots=S.q.map((_,k)=>{const l=S.log[k];return `<i class="${l?(l.ok?'ok':'no'):''}${k===S.i?' cur':''}"></i>`}).join('');
  const open=S.phase==='answered'?mx:S.shown;
  let pic='';
- if(S.photo!==false&&PH[b.n]){
-  pic=`<div class="photo full"><img src="${esc(PH[b.n][0])}" alt="Foto van de gezochte soort"></div><p class="credit">Foto: ${esc(PH[b.n][1])}, via iNaturalist</p>`;
+ if(C.photo&&PH[b.n]){
+  pic=`<button class="photo" data-act="zoom" aria-label="Vergroot de foto"><img src="${esc(PH[b.n][0])}" alt="Foto van de gezochte ${Q.noun}"><span class="zoom" aria-hidden="true">Vergroot</span></button><p class="credit">Foto: ${esc(PH[b.n][1])}, via iNaturalist</p>`;
  }
- if(S.sound!==false){
-  const sd=SND[b.n],free=S.heard||S.phase!=='play';
+ if(C.sound&&HAS_SND){
+  const sd=SND[b.n];
   pic+=sd?`<div class="sound"><button class="play ${S.heard?'paid':''}" data-act="play" id="playbtn">${playLbl(b.n)}</button><canvas id="sono" aria-label="Sonogram van de opname"></canvas></div><p class="credit">Geluid: ${esc(sd[1])}, via iNaturalist, ingekort</p>`
-   :`<p class="credit">Geen opname van deze soort. Salamanders, hagedissen, slangen en schildpadden laten zich nauwelijks horen, en niet van elke kikker is een goede opname.</p>`;
+   :`<p class="credit">${esc(Q.noSnd)}</p>`;
  }
  const lis=cl.slice(0,mx).map((c,k)=>k<open
   ?`<li class="${k===S.shown-1&&S.phase==='play'&&k>0?'new':''}"><span class="pt">${(6-k)*m}<small>pt</small></span>${c}</li>`
@@ -1280,11 +608,11 @@ function render(scrollTop){
  let side='';
  const now=ptsNow();
  if(S.phase==='play'){
-  side+=`<h2>Welke soort?</h2><p class="sub">Nu goed raden levert ${now} punt${now===1?'':'en'} op.</p>`;
+  side+=`<h2>Welke ${Q.noun}?</h2><p class="sub">Nu goed raden levert ${now} punt${now===1?'':'en'} op.</p>`;
   if(S.mode==='mc'){
    side+=`<div class="opts">${S.opts.map((o,k)=>`<button class="opt" data-act="opt" data-v="${esc(o)}"><kbd>${k+1}</kbd>${esc(o)}</button>`).join('')}</div>`;
   }else{
-   side+=`<form class="guess" id="gform"><input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Naam van de soort" aria-label="Naam van de soort" value="${esc(S.draft||'')}"><button class="btn">Raad</button></form>`;
+   side+=`<form class="guess" id="gform"><input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Naam van de ${Q.noun}" aria-label="Naam van de ${Q.noun}" value="${esc(S.draft||'')}"><button class="btn">Raad</button></form>`;
    side+=`<p class="msg no" aria-live="polite">${esc(S.msg||'')}</p>`;
    if(S.wrong.length)side+=`<div class="tried">${S.wrong.map(w=>`<s>${esc(w)}</s>`).join('')}</div>`;
   }
@@ -1293,60 +621,110 @@ function render(scrollTop){
   const l=S.log[S.log.length-1];
   if(S.mode==='mc')side+=`<div class="opts">${S.opts.map((o,k)=>`<button class="opt ${o===b.n?'right':o===S.pick?'wrong':''}" disabled><kbd>${k+1}</kbd>${esc(o)}</button>`).join('')}</div>`;
   else if(S.wrong.length)side+=`<div class="tried">${S.wrong.map(w=>`<s>${esc(w)}</s>`).join('')}</div>`;
-  side+=`<div class="reveal" aria-live="polite"><div class="big ${l.ok?'ok':''}">${l.ok?'+'+l.pts:'0'}</div><h3>${esc(b.n)}</h3><p class="lat">${esc(b.l)}</p><p class="sub">${esc(b.e)}</p>
-  <button class="btn" data-act="next" id="nextbtn">${S.i<N-1?'Volgende soort':'Bekijk de uitslag'}</button></div>`;
+  side+=`<div class="reveal" aria-live="polite"><div class="big ${l.ok?'ok':''}">${l.ok?'+'+l.pts:'0'}${S.isNew?'<span class="badge">Nieuw in je album</span>':''}</div><h3>${esc(b.n)}</h3><p class="lat">${esc(b.l)}</p><p class="sub">${esc(b.e)}</p>
+  <button class="btn" data-act="next" id="nextbtn">${S.i<N-1?'Volgende '+Q.noun:'Bekijk de uitslag'}</button></div>`;
  }
- app.classList.add('fit');
- app.innerHTML=`<div class="stat"><span>Soort <b>${S.i+1}</b> van ${N}</span><span>Score <b>${S.score}</b></span><div class="dots" aria-hidden="true">${dots}</div><button class="mini amb" id="ambbtn" data-act="amb" aria-pressed="${AMB.on}">Natuurgeluid: ${AMB.on?'aan':'uit'}</button></div>
+ app.innerHTML=`<div class="stat"><button class="mini" data-act="menu">‹ Menu</button><span>${cap(Q.noun)} <b>${S.i+1}</b> van ${N}</span><span>Score <b>${S.score}</b></span><div class="dots" aria-hidden="true">${dots}</div><button class="mini amb" id="ambbtn" data-act="amb" aria-pressed="${AMB.on}">Natuurgeluid: ${AMB.on?'aan':'uit'}</button></div>
  <div class="game"><div>${pic}<ol class="clues" aria-label="Aanwijzingen">${lis}</ol></div><aside class="side">${side}</aside></div>`;
  drawSono();
  const ol=app.querySelector('ol.clues'),nw=ol&&(ol.querySelector('li.new')||[...ol.querySelectorAll('li:not(.hid)')].pop());
  if(ol&&nw&&ol.scrollHeight>ol.clientHeight){const d=nw.getBoundingClientRect().bottom-ol.getBoundingClientRect().bottom;if(d>0)ol.scrollTop+=d+2}
- const g=$('guess');if(g&&scrollTop!=='noFocus'&&S.mode==='type')g.focus({preventScroll:true});
+ const g=$('guess');if(g&&opt!=='noFocus'&&S.mode==='type')g.focus({preventScroll:true});
  if(S.phase==='answered')$('nextbtn')?.focus({preventScroll:true});
 }
 function renderDone(){
- app.classList.remove('fit');
  const max=N*6*mult(),pct=Math.round(S.score/max*100);
- const r=ranks.filter(x=>pct>=x[0]).pop()[1];
+ const r=Q.ranks.filter(x=>pct>=x[0]).pop()[1];
  const rec=S.score>S.prevBest&&S.score>0;
- app.innerHTML=`<div class="res"><h2>${esc(r)}</h2>
+ $('done').innerHTML=`<div class="res"><div><h2>${esc(r)}</h2>
  <div class="score">${S.score}</div><p class="sub">van de ${max} punten (${pct}%)${rec?', een nieuw record voor deze spelvorm':S.prevBest?', record voor deze spelvorm: '+S.prevBest:''}.</p>
- <ul>${S.log.map(l=>{const b=byName(l.n);return `<li class="th">${PH[b.n]?`<img src="${esc(PH[b.n][0])}" alt="">`:'<span></span>'}<span>${esc(b.n)}<i>${esc(b.l)} · ${esc(b.e)}</i></span><b class="${l.pts?'':'z'}">${l.pts}</b></li>`}).join('')}</ul>
- ${S.score>0?(S.saved?`<p class="hs-ok" role="status">${esc(S.savedMsg||'')}</p>`:`<form class="hsave" id="hsform"><label for="hsname">Naam voor de highscorelijst</label><input id="hsname" maxlength="20" autocomplete="nickname" required value="${esc(store.get('hq-name',''))}"><button class="btn" ${S.saving?'disabled':''}>Zet in de lijst</button></form>`):''}
- <button class="btn ghost" data-act="new">Nog een ronde</button></div>`;
+ ${S.fresh?`<p class="fresh">${S.fresh} nieuwe ${S.fresh===1?'soort':'soorten'} in je album.</p>`:''}
+ ${S.score>0?(S.saved?`<p class="hs-ok" role="status">${esc(S.savedMsg||'')}</p>`:`<form class="hsave" id="hsform"><label for="hsname">Naam voor de highscorelijst</label><input id="hsname" maxlength="20" autocomplete="nickname" required value="${esc(store.get(K+'name',''))}"><button class="btn" ${S.saving?'disabled':''}>Zet in de lijst</button></form>`):''}
+ <div class="row"><button class="btn" data-act="start">Nog een ronde</button><button class="btn ghost" data-act="hs">Highscores</button><button class="btn ghost" data-act="album">Album</button><button class="btn ghost" data-act="menu">Menu</button></div></div>
+ <div><ul>${S.log.map(l=>{const b=byName(l.n);return `<li><button class="rowbtn" data-act="fiche" data-v="${esc(b.n)}">${PH[b.n]?`<img src="${esc(PH[b.n][0])}" alt="">`:'<span></span>'}<span>${esc(b.n)}<i>${esc(b.l)} · ${esc(b.e)}</i></span><b class="${l.pts?'':'z'}">${l.pts}</b></button></li>`}).join('')}</ul></div></div>`;
+}
+
+// Vensters: album, fiche, highscores, spelregels en de vergrote foto
+function openDlg(type,arg,back){
+ if(FA){FA.pause();FA=null}
+ D={type,arg,back};hsLast='';renderDlg();
+ if(!dlg.open)dlg.showModal();
+ dlg.scrollTop=0;
+}
+dlg.addEventListener('close',()=>{D=null;if(FA){FA.pause();FA=null}$('dlg-body').innerHTML='';ambSync()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function renderDlg(){
+ if(!D)return;
+ dlg.className='d-'+D.type;
+ const head=t=>`<div class="dl-head">${D.back?`<button class="mini" data-act="${D.back}">‹ Album</button>`:''}<h2 id="dlg-h">${t}</h2><button class="mini" data-act="close">Sluiten</button></div>`;
+ let h='';
+ if(D.type==='photo'){
+  h=`<h2 id="dlg-h" hidden>Vergrote foto</h2><button class="zoomed" data-act="close" aria-label="Sluit de vergrote foto"><img src="${esc(D.arg)}" alt="Vergrote foto"></button>`;
+ }else if(D.type==='hs'){
+  h=head('Highscores')+`<div class="dl-body" id="hs-box">${hsLast=hsHTML()}</div>`;
+ }else if(D.type==='rules'){
+  h=head('Spelregels')+`<div class="dl-body"><p class="rules">${$('rules-t').innerHTML}</p></div>`;
+ }else if(D.type==='album'){
+  h=head('Album')+`<div class="dl-body"><p class="note">${foundN()} van ${B.length} soorten gevonden. Elke soort die je goed raadt komt erbij; tik op een foto voor het fiche. Bij Gemist heb je de soort al wel gezien, maar nog niet goed geraden.</p>
+  <div class="album" style="--tc:${TC};--tr:${TR}">${[...B.filter(b=>P[b.n]&&P[b.n][0]>0),...B.filter(b=>P[b.n]&&!P[b.n][0]),...B.filter(b=>!P[b.n])].map(b=>{const p=P[b.n];return p&&p[0]>0
+   ?`<button class="tile" data-act="fiche" data-v="${esc(b.n)}" data-back="album"><span class="ph" style="${thPos(b.n)}"></span><span class="nm">${esc(b.n)}</span></button>`
+   :`<div class="tile lock"><span class="q">?</span><span class="nm">${p&&p[1]?'Gemist':'<span hidden>Nog niet gevonden</span>'}</span></div>`}).join('')}</div></div>`;
+ }else if(D.type==='fiche'){
+  const b=byName(D.arg),p=P[b.n]||[0,0,0],sd=SND[b.n];
+  h=head(esc(b.n))+`<div class="dl-body fiche"><div>${PH[b.n]?`<div class="photo"><img src="${esc(PH[b.n][0])}" alt="Foto van ${esc(b.n)}"></div><p class="credit">Foto: ${esc(PH[b.n][1])}, via iNaturalist</p>`:''}</div>
+  <div><p class="lat">${esc(b.l)}</p><p class="sub">${esc(b.e)} · jij: ${p[0]}× goed, ${p[1]}× fout</p>
+  ${sd?`<audio id="fa" controls preload="none" src="${esc(sd[0])}"></audio><p class="credit">Geluid: ${esc(sd[1])}, via iNaturalist, ingekort</p>`:''}
+  <ul>${b.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div></div>`;
+ }
+ $('dlg-body').innerHTML=h;
+ const fa=$('fa');if(fa){FA=fa;for(const ev of['play','pause','ended'])fa.addEventListener(ev,()=>ambSync())}
 }
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-act]');if(!t)return;
  const a=t.dataset.act;
- if(a==='hsview'){HS.all=t.dataset.v==='all';renderHS();return}
- if(a==='mode'){newGame(t.dataset.v,S.hard);render()}
- else if(a==='hard'){newGame(S.mode,t.checked);render()}
- else if(a==='nl'){newGame(S.mode,S.hard,t.checked);render()}
- else if(a==='foto'){S.photo=t.checked;render('noFocus')}
- else if(a==='geluid'){S.sound=t.checked;if(!t.checked)stopAudio();render('noFocus')}
+ if(a==='hsview'){HS.all=t.dataset.v==='all';renderHS()}
+ else if(a==='mode'||a==='hard'||a==='nl'){
+  if(a==='mode')C.mode=t.dataset.v==='type'?'type':'mc';else C[a]=t.checked;
+  saveC();if(playing()){stopAudio();S=null}renderStart();
+ }
+ else if(a==='foto'){C.photo=t.checked;saveC()}
+ else if(a==='geluid'){C.sound=t.checked;saveC();if(!t.checked)stopAudio()}
  else if(a==='play')togglePlay();
- else if(a==='amb'){AMB.on=t.type==='checkbox'?t.checked:!AMB.on;store.set('hq-amb',AMB.on);AMB.started=true;ambSync()}
- else if(a==='new'){newGame(S.mode,S.hard);render();app.scrollIntoView({block:'start'})}
+ else if(a==='amb'){AMB.on=t.type==='checkbox'?t.checked:!AMB.on;store.set(K+'amb',AMB.on);AMB.started=true;ambSync()}
+ else if(a==='start'){if(dlg.open)dlg.close();newGame();V='game';render('top')}
+ else if(a==='resume'){if(playing()){V='game';render('top')}}
+ else if(a==='menu'){stopAudio();V='start';render('top')}
  else if(a==='opt')pickOpt(t.dataset.v);
  else if(a==='hint')hint();
  else if(a==='give'){S.msg='';finish(false);render()}
  else if(a==='next')next();
+ else if(a==='zoom'){if(playing()&&PH[cur().n])openDlg('photo',PH[cur().n][0])}
+ else if(a==='album'){if(!(playing()&&S.phase==='play'))openDlg('album')}
+ else if(a==='fiche'){if(byName(t.dataset.v))openDlg('fiche',t.dataset.v,t.dataset.back)}
+ else if(a==='hs')openDlg('hs');
+ else if(a==='rules')openDlg('rules');
+ else if(a==='close')dlg.close();
 });
 document.addEventListener('submit',e=>{if(e.target.id==='gform'){e.preventDefault();guessTyped($('guess').value)}else if(e.target.id==='hsform'){e.preventDefault();saveScore($('hsname').value)}});
-document.addEventListener('input',e=>{if(e.target.id==='guess')S.draft=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='guess'&&S)S.draft=e.target.value});
 document.addEventListener('keydown',e=>{
- if(!S||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(!S||V!=='game'||dlg.open||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
  if(S.phase==='play'&&S.mode==='mc'&&/^[1-4]$/.test(e.key))pickOpt(S.opts[+e.key-1]);
 });
 
 function start(d){
- if(d&&Array.isArray(d.q)&&d.q.every(byName))S=d;
- else newGame('mc',false);
+ const ok=s=>s&&Array.isArray(s.q)&&s.q.length===N&&s.q.every(byName)&&Array.isArray(s.log);
+ if(d&&ok(d.S)){S=d.S;V=d.V}
+ else if(ok(d)){S=d;V=S.phase==='done'?'done':'game'}   // staat van vóór de schermen
+ if(S){S.nl=!!S.nl;S.hard=!!S.hard;if(S.mode!=='type')S.mode='mc'}
+ if(V==='game'&&!playing())V=S?'done':'start';
+ if(V==='done'&&!(S&&S.phase==='done'))V='start';
+ if(V!=='game'&&V!=='done')V='start';
+ if(playing())prep(cur().n);
  render('noFocus');
 }
-window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.snapshot?.(()=>({S,V}));
 const h=window.claude?.hot;
 if(h?.ready)h.ready(start);else start(h?.data??{});
 }

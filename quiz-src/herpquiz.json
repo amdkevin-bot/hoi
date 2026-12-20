@@ -1,0 +1,47 @@
+{
+ "k": "hq",
+ "noun": "soort",
+ "nlDef": false,
+ "nlLabel": "Alleen Nederland",
+ "poolOn": " soorten die in Nederland voorkomen",
+ "poolOff": " Europese soorten",
+ "catOn": "Alleen Nederland",
+ "catOff": "Heel Europa",
+ "title": "Reptielen- en amfibieënquiz",
+ "h1": "Reptielen &amp; amfibieën voor kenners",
+ "intro": "Tien soorten, gekozen uit <span id=\"pool\">116 Europese soorten</span>: kikkers, padden, salamanders, hagedissen, slangen en schildpadden. Veel ervan leven op één eiland of in één gebergte, of lijken sprekend op een tweelingsoort. Elke aanwijzing maakt het makkelijker, maar kost punten. Raad zo vroeg mogelijk.",
+ "palette": "--rock:#22332a;--rock2:#2f4537;--red:#c2410c;--redsoft:light-dark(#fde8dc,#3d2216)",
+ "deep": "#17241d",
+ "cap": "rgba(14,22,17,.85)",
+ "sono": "#18221c",
+ "collage": "  <div class=\"collage\" role=\"group\" aria-label=\"Fotocollage van Europese reptielen en amfibieën\">\n   <figure tabindex=\"0\"><img src=\"img/vuursalamander.jpg\" alt=\"Vuursalamander\" style=\"object-position:50% 50%\"><figcaption><b>Vuursalamander</b> © Frank Vassen · CC BY</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/westelijke-smaragdhagedis.jpg\" alt=\"Westelijke smaragdhagedis\" style=\"object-position:45% 50%\"><figcaption><b>Westelijke smaragdhagedis</b> © frankielee91 · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/boomkikker.jpg\" alt=\"Boomkikker\" style=\"object-position:50% 50%\"><figcaption><b>Boomkikker</b> © Manuel Raab · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/marmersalamander.jpg\" alt=\"Marmersalamander\" style=\"object-position:50% 50%\"><figcaption><b>Marmersalamander</b> © Paolo Mazzei · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/hoornadder.jpg\" alt=\"Hoornadder\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Hoornadder</b> © Vojtěch Víta · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/pityusenhagedis.jpg\" alt=\"Pityusenhagedis\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Pityusenhagedis</b> © Jacobo Krauel · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/alpenwatersalamander.jpg\" alt=\"Alpenwatersalamander\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Alpenwatersalamander</b> © BemmelPhotography Herpetofauna · CC BY-NC</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/parelhagedis.jpg\" alt=\"Parelhagedis\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Parelhagedis</b> © franciscodocampo · CC BY</figcaption></figure>\n   <figure tabindex=\"0\"><img src=\"img/griekse-landschildpad.jpg\" alt=\"Griekse landschildpad\" style=\"object-position:50% 50%\" loading=\"lazy\"><figcaption><b>Griekse landschildpad</b> © wp-polzin · CC BY-NC</figcaption></figure>\n  </div>",
+ "rules": "Punten per soort: 6 bij de eerste aanwijzing, 5 bij de tweede, enzovoort tot 1 bij de wetenschappelijke naam. Zelf typen telt dubbel, Onmogelijk ook (dan krijg je maar drie aanwijzingen). Bij meerkeuze is één fout meteen nul punten; bij typen kost elke foute gok een extra aanwijzing. Nederlandse, Engelse en wetenschappelijke namen worden allemaal goedgerekend, ook oudere namen en kleine tikfouten. De foto is gratis. Een roep beluisteren kost één punt; daarna mag je hem zo vaak afspelen als je wilt. Alleen van een deel van de kikkers en padden en van de muurgekko is een opname: salamanders, hagedissen, slangen en schildpadden laten zich nauwelijks horen. Zet op het startscherm foto of geluid uit voor een moeilijkere versie; terwijl het speelt tekent het sonogram mee, met hoge tonen bovenaan. Met Alleen Nederland krijg je de 27 soorten die hier in het wild voorkomen, inclusief een paar uitgezette exoten en de lederschildpad die soms voor de kust opduikt. Namen volgen waar mogelijk de Nederlandse namen op iNaturalist; waar die afwijken van wat in veldgidsen staat, rekent de quiz beide goed. Foto's en geluiden: waarnemers op iNaturalist, onder een CC0-, CC BY- of CC BY-NC-licentie, met de maker eronder; de geluiden zijn ingekort tot het luidste stuk van hooguit 15 seconden. Het rustige natuurgeluid op de achtergrond (bos met een beekje) begint bij je eerste tik, valt stil zolang een roep speelt en is uit te zetten met Natuurgeluid. Er zitten geen kikkers in, alleen vogels: opnames van merel, roodborst, zwartkop, vink en koolmees van M S, wolfshaar, wasdadan en romkeh via iNaturalist (CC BY-NC), met nagebootst beekgekabbel en bladerruisen.",
+ "search": "Een moeilijke determinatiequiz over Europese reptielen en amfibieën: kikkers, padden, salamanders, hagedissen, slangen en schildpadden, met optioneel alleen de soorten uit Nederland. Je krijgt per soort een foto, bij kikkers en padden vaak een roepopname met sonogram, en steeds makkelijkere aanwijzingen, en raadt via meerkeuze of door de naam te typen. Goed geraden soorten verzamel je in een album, en er is een gedeelde highscorelijst. Mosgroene veldgidsstijl met een fotocollage op het startscherm; elk scherm past precies op een liggende iPad. Lijkt op een raadspel of herpetologiequiz.",
+ "ranks": [
+  [
+   0,
+   "Stenenomdraaier"
+  ],
+  [
+   15,
+   "Paddenoverzetter"
+  ],
+  [
+   30,
+   "Poelengraver"
+  ],
+  [
+   50,
+   "Slootschepper met schepnet"
+  ],
+  [
+   70,
+   "Herpetoloog in het veld"
+  ],
+  [
+   85,
+   "Feije-niveau"
+  ]
+ ],
+ "noSnd": "Geen opname van deze soort. Salamanders, hagedissen, slangen en schildpadden laten zich nauwelijks horen, en niet van elke kikker is een goede opname."
+}
