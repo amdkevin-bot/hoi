@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oerwoud fusie</title>
-<meta name="claude:search" content="Een dino-samenvoegspel in de browser: koop eieren, sleep twee gelijke dino's op elkaar om een sterkere te krijgen en stuur je leger het slagveld op tegen wilde dino's en draken. Getekende dino's en vuurspuwende draken op een zandvlakte met een beek en oerwoud, met een collectie van vierentwintig soorten. Merge-game, auto-battler, dinosaurus- en drakenspel voor kinderen, met stoere 8-bit vechtmuziek en enge eindbaasmuziek en steen-papier-schaar: loopdino wint van vliegdino, vliegdino van draak, draak van loopdino. Met pantserdino's (ankylosaurus, stegosaurus, triceratops), vliegende draken en een eindbaas met kleintjes in elk derde level. Vanaf level 4 wisselt het slagveld: een rivier met brug, rotsblokken, een lavastroom en een kloof met hangbruggen.">
+<meta name="claude:search" content="Een dino-samenvoegspel in de browser: koop eieren, sleep twee gelijke dino's op elkaar om een sterkere te krijgen en stuur je leger het slagveld op tegen wilde dino's en draken. Getekende dino's en vuurspuwende draken op een zandvlakte met een beek en oerwoud, met een collectie van vierentwintig soorten. Merge-game, auto-battler, dinosaurus- en drakenspel voor kinderen, met stoere 8-bit vechtmuziek en enge eindbaasmuziek en steen-papier-schaar: loopdino wint van vliegdino, vliegdino van draak, draak van loopdino. Met pantserdino's (ankylosaurus, stegosaurus, triceratops), vliegende draken en een eindbaas met kleintjes in elk derde level. Je reist door vijf werelden (moeras, bergen, grote rivier, vulkaan, wolkenkloof), elk met een paar gevechten en een eindbaas, met een reiskaart tussen de werelden.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -37,6 +37,7 @@ canvas#cv{display:block;width:100%;aspect-ratio:3/4;touch-action:none;cursor:gra
 .box p{margin:8px 0 14px}
 #toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#0f3b2aee;color:#fff;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
+#trv{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:0 24px;font-size:22px;white-space:nowrap}#trv[hidden]{display:none}#trv:active{transform:translate(-50%,3px)}
 .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 button{font:inherit;cursor:pointer;border-radius:14px;border:0;min-height:48px}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -86,6 +87,7 @@ ol{margin:6px 0 0;padding-left:20px}ol li{margin:4px 0}
   <canvas id="cv" width="480" height="640" aria-label="Slagveld: jouw dino's onderaan, wilde dino's bovenaan"></canvas>
   <div id="ov" hidden><div class="box"><h2 id="ovT">Gewonnen!</h2><p id="ovP"></p><button class="go" id="ovB">Verder</button></div></div>
   <div id="toast"></div>
+  <button class="go" id="trv" hidden>Naar het eerste gevecht</button>
  </div>
  <div class="ctl">
   <button class="egg" id="buyM"><span class="ei m"></span><span><b>Loop-ei</b><small><span class="coin"></span><span id="costM">10</span></small></span></button>
@@ -254,12 +256,15 @@ function drawDino(c,k,l,x,y,sc,dir,t,o={}){
 
 // ---------- terreinen ----------
 const TER=[
- {id:'beek',boss:{k:'m',name:'Moerasreus'},name:'Ondiepe beek.',tip:'Iedereen loopt zo door het water.'},
- {id:'brug',boss:{k:'t',name:'Brugwachter'},name:'Rivier met brug.',tip:'Loopdino\'s en draken moeten over de smalle brug in het midden. Vliegdino\'s vliegen eroverheen.'},
- {id:'rots',boss:{k:'r',name:'Stormgier'},name:'Rotsblokken.',tip:'Lopers moeten tussen de rotsen door. Zet ze recht achter een opening.'},
- {id:'lava',boss:{k:'d',name:'Lavavorst'},name:'Lavastroom.',tip:'Loopdino\'s kunnen alleen over de twee stenen bruggen aan de zijkant. Draken lopen dwars door de lava, vliegdino\'s en draken vanaf niveau 5 vliegen erover.'},
- {id:'kloof',boss:{k:'d',name:'Wolkendraak'},name:'Diepe kloof.',tip:'Alleen twee hangbruggen helemaal aan de zijkant. Wie kan vliegen, gaat rechtdoor.'}];
-const terOf=n=>TER[n<=3?0:1+Math.floor((n-4)/3)%4];
+ {id:'beek',col:['#3f4a2a','#62683a','#a6a466','#8a8a4e'],grass:'#5f7f30',to:'het moeras',short:'Moeras',boss:{k:'m',name:'Moerasreus'},name:'Het moeras.',tip:'Iedereen waadt zo door het ondiepe water.'},
+ {id:'brug',col:['#4b5a2c','#6d7c3b','#d2c47e','#bfae62'],grass:'#6f9a35',to:'de grote rivier',short:'Rivier',boss:{k:'t',name:'Brugwachter'},name:'De grote rivier.',tip:'Loopdino\'s en draken moeten over de smalle brug in het midden. Vliegdino\'s vliegen eroverheen.'},
+ {id:'rots',col:['#55575f','#85868c','#bdb8aa','#a29c8c'],grass:'#7f8a5a',to:'de bergen',short:'Bergen',boss:{k:'r',name:'Stormgier'},name:'De bergen.',tip:'Lopers moeten tussen de rotsblokken door. Zet ze recht achter een opening.'},
+ {id:'lava',col:['#2e1f1c','#553630','#8d6f60','#6f5548'],grass:'#5a3b2e',to:'de vulkaan',short:'Vulkaan',boss:{k:'d',name:'Lavavorst'},name:'De vulkaan.',tip:'Loopdino\'s kunnen alleen over de twee stenen bruggen aan de zijkant. Draken lopen dwars door de lava, vliegdino\'s en draken vanaf niveau 5 vliegen erover.'},
+ {id:'kloof',col:['#7d6f63','#a39582','#e0d2b4','#cbb894'],grass:'#a89a70',to:'de wolkenkloof',short:'Wolkenkloof',boss:{k:'d',name:'Wolkendraak'},name:'De wolkenkloof.',tip:'Alleen twee hangbruggen helemaal aan de zijkant. Wie kan vliegen, gaat rechtdoor.'}];
+const WORLDS=['beek','rots','brug','lava','kloof'].map(id=>TER.find(t=>t.id===id));
+function where(n){if(n<=3)return{w:0,pos:n,len:3,round:1};const m=n-4,k=Math.floor(m/4);return{w:1+k%4,pos:m%4+1,len:4,round:1+Math.floor(k/4)}}
+const isBoss=n=>{const q=where(n);return q.pos===q.len};
+const terOf=n=>WORLDS[where(n).w];
 let TR=TER[0];
 const ROCKS=[[70,335,46],[205,322,40],[330,342,44],[455,318,34]];
 const inX=(x,a,b)=>x>=a&&x<=b;
@@ -303,7 +308,7 @@ function steer(u,g){
 // ---------- achtergrond ----------
 const bg=document.createElement('canvas');
 function middle(c,wave){
- let g=c.createLinearGradient(0,268,0,404);g.addColorStop(0,'#8a6b47');g.addColorStop(1,'#e2c07c');c.fillStyle=g;c.fillRect(0,268,W,136);
+ let g=c.createLinearGradient(0,268,0,404);g.addColorStop(0,TR.col[1]);g.addColorStop(1,TR.col[2]);c.fillStyle=g;c.fillRect(0,268,W,136);
  const band=(y1,y2,a,fill)=>{c.fillStyle=fill;c.beginPath();wave(y1,a,.3);for(let x=W;x>=0;x-=20)c.lineTo(x,y2+Math.sin(x/47+1.7)*a);c.closePath();c.fill()};
  const lin=(y1,y2,...st)=>{const q=c.createLinearGradient(0,y1,0,y2);st.forEach((s,i)=>q.addColorStop(i/(st.length-1),s));return q};
  if(TR.id==='brug'){
@@ -336,15 +341,65 @@ function middle(c,wave){
    c.fillStyle='#5a3a1c';[a,b-8].forEach(x=>{c.fillRect(x,274,8,12);c.fillRect(x,384,8,12)})});
  }
 }
+function topDeco(c){
+ const poly=(col,pts,base)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,base);pts.forEach(([x,y])=>c.lineTo(x,y));c.lineTo(W,base);c.closePath();c.fill()};
+ if(TR.id==='rots'){let g=c.createLinearGradient(0,0,0,50);g.addColorStop(0,'#9fc3dc');g.addColorStop(1,'#d6e6ef');c.fillStyle=g;c.fillRect(0,0,W,50);
+  poly('#8a8d95',[[0,40],[50,6],[95,34],[150,0],[210,36],[260,8],[320,38],[380,2],[430,30],[480,10]],64);
+  poly('#6d7079',[[0,58],[40,24],[90,52],[130,16],[190,54],[240,22],[300,56],[350,18],[410,52],[460,20],[480,40]],66);
+  c.fillStyle='#f4f6f8';[[40,24],[130,16],[240,22],[350,18],[460,20],[150,0],[380,2]].forEach(([x,y])=>{c.beginPath();c.moveTo(x-10,y+11);c.lineTo(x,y);c.lineTo(x+10,y+11);c.lineTo(x+4,y+8);c.lineTo(x,y+13);c.lineTo(x-4,y+8);c.closePath();c.fill()});
+ }else if(TR.id==='lava'){let g=c.createLinearGradient(0,0,0,60);g.addColorStop(0,'#2a0f0a');g.addColorStop(1,'#6a2a1a');c.fillStyle=g;c.fillRect(0,0,W,60);
+  c.fillStyle='rgba(110,100,100,.55)';[[125,-6,14],[140,-14,10],[361,-8,12],[350,-16,9]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()});
+  c.fillStyle='#1e1412';[[40,110,140,210],[260,350,372,470]].forEach(([a,b,d,e])=>{c.beginPath();c.moveTo(a,66);c.lineTo(b,6);c.lineTo(d,6);c.lineTo(e,66);c.fill()});
+  c.fillStyle='#ff6d00';c.beginPath();c.ellipse(125,7,16,4,0,0,7);c.fill();c.beginPath();c.ellipse(361,7,11,3,0,0,7);c.fill();
+  c.strokeStyle='#ff9100';c.lineWidth=3;[[118,8,104,40],[132,8,142,34],[356,8,340,44],[366,8,380,30]].forEach(([x1,y1,x2,y2])=>{c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo((x1+x2)/2+4,(y1+y2)/2,x2,y2);c.stroke()});
+ }else{let g=c.createLinearGradient(0,0,0,50);g.addColorStop(0,'#a9d6f2');g.addColorStop(1,'#e8f4fb');c.fillStyle=g;c.fillRect(0,0,W,46);
+  for(let i=0;i<8;i++){const x=i*68+(i%2)*20,y=24+(i%3)*8;c.fillStyle='rgba(255,255,255,.95)';[[0,0,30,13],[-20,6,20,10],[22,5,22,11],[4,-8,18,10]].forEach(([dx,dy,a,b])=>{c.beginPath();c.ellipse(x+dx,y+dy,a,b,0,0,7);c.fill()});c.fillStyle='rgba(180,200,220,.5)';c.beginPath();c.ellipse(x,y+9,30,4,0,0,7);c.fill()}
+ }
+}
+// ---------- reiskaart ----------
+const WP=[[115,500],[338,418],[140,312],[340,212],[175,118]];
+let mapC=null;
+function segP(a,b,t){const[x1,y1]=WP[a],[x2,y2]=WP[b];if(b!==a+1)return[x1+(x2-x1)*t,y1+(y2-y1)*t];const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),o=(a%2?-1:1)*45,qx=mx-dy/L*o,qy=my+dx/L*o,u=1-t;return[u*u*x1+2*u*t*qx+t*t*x2,u*u*y1+2*u*t*qy+t*t*y2]}
+function icon(c,i,x,y){
+ c.save();
+ if(i===0){c.fillStyle='#4f7a4a';c.beginPath();c.ellipse(x,y+6,46,20,0,0,7);c.fill();c.fillStyle='#6f9c6a';c.beginPath();c.ellipse(x-10,y+2,20,7,0,0,7);c.fill();c.fillStyle='#8bc34a';[[x+14,y+10],[x-22,y+12]].forEach(([a,b])=>{c.beginPath();c.ellipse(a,b,7,3,0,.4,6.1);c.lineTo(a,b);c.fill()});c.lineWidth=2;[-34,-26,28,36].forEach((d,k)=>{c.strokeStyle='#556b2f';c.beginPath();c.moveTo(x+d,y+8);c.lineTo(x+d+(k%2?2:-2),y-22);c.stroke();c.fillStyle='#6d4c41';c.beginPath();c.ellipse(x+d+(k%2?2:-2),y-22,2.4,6,0,0,7);c.fill()})}
+ else if(i===1){c.fillStyle='#8d9099';c.beginPath();c.moveTo(x-46,y+20);c.lineTo(x-18,y-26);c.lineTo(x+8,y+20);c.fill();c.fillStyle='#6d7079';c.beginPath();c.moveTo(x-22,y+20);c.lineTo(x+12,y-38);c.lineTo(x+46,y+20);c.fill();c.fillStyle='#f4f6f8';[[x-18,y-26,8],[x+12,y-38,10]].forEach(([a,b,r])=>{c.beginPath();c.moveTo(a-r,b+r*1.2);c.lineTo(a,b);c.lineTo(a+r,b+r*1.2);c.lineTo(a,b+r*.8);c.fill()})}
+ else if(i===2){c.strokeStyle='#3c9cc4';c.lineWidth=18;c.lineCap='round';c.beginPath();c.moveTo(x-50,y-8);c.quadraticCurveTo(x,y+14,x+50,y+4);c.stroke();c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.moveTo(x-30,y);c.lineTo(x-20,y+2);c.stroke();c.fillStyle='#a8743f';c.fillRect(x-7,y-16,14,34);c.fillStyle='#5a3a1c';c.fillRect(x-10,y-18,3,38);c.fillRect(x+7,y-18,3,38)}
+ else if(i===3){c.fillStyle='#5a3a2e';c.beginPath();c.moveTo(x-46,y+22);c.lineTo(x-12,y-28);c.lineTo(x+12,y-28);c.lineTo(x+46,y+22);c.fill();c.fillStyle='#ff6d00';c.beginPath();c.ellipse(x,y-28,12,4,0,0,7);c.fill();c.strokeStyle='#ff9100';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(x-4,y-26);c.quadraticCurveTo(x-10,y-6,x-18,y+6);c.stroke();c.fillStyle='rgba(120,110,110,.7)';[[x+4,y-42,8],[x+14,y-56,11]].forEach(([a,b,r])=>{c.beginPath();c.arc(a,b,r,0,7);c.fill()})}
+ else{c.fillStyle='#2b1d14';c.fillRect(x-12,y-12,24,34);c.fillStyle='#9c8a74';c.fillRect(x-50,y-14,38,36);c.fillRect(x+12,y-14,38,36);c.fillStyle='#b8a68c';c.fillRect(x-50,y-14,38,6);c.fillRect(x+12,y-14,38,6);c.fillStyle='#fff';[[x-22,y-28,18,8],[x+20,y-32,20,9],[x,y-24,12,6]].forEach(([a,b,rx,ry])=>{c.beginPath();c.ellipse(a,b,rx,ry,0,0,7);c.fill()})}
+ c.font='17px "Lilita One",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=5;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(WORLDS[i].short,x,y+42);c.fillStyle='#20331f';c.fillText(WORLDS[i].short,x,y+42);
+ c.restore();
+}
+function paintMap(){
+ const d=Math.min(2,window.devicePixelRatio||1);mapC=document.createElement('canvas');mapC.width=W*d;mapC.height=H*d;const c=mapC.getContext('2d');c.setTransform(d,0,0,d,0,0);
+ let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#cfe6a8');g.addColorStop(1,'#93c06a');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle='rgba(60,110,40,.18)';[[60,200,70,40],[420,360,60,50],[260,600,90,30],[420,90,50,30],[40,420,40,60]].forEach(([x,y,a,b])=>{c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fill()});
+ [[40,140],[70,170],[430,150],[455,320],[30,300],[250,500],[440,580],[290,120],[60,460],[230,410],[410,520],[280,300]].forEach(([x,y])=>{c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(x+3,y+12,10,4,0,0,7);c.fill();c.fillStyle='#6d4c41';c.fillRect(x-2,y,4,12);c.fillStyle='#3f7a2b';c.beginPath();c.arc(x,y-2,10,0,7);c.fill();c.fillStyle='#5a9a3a';c.beginPath();c.arc(x-3,y-5,5,0,7);c.fill()});
+ c.strokeStyle='#8b6b45';c.lineWidth=4;c.setLineDash([9,9]);c.lineCap='round';c.beginPath();for(let a=0;a<4;a++)for(let k=0;k<=24;k++){const[x,y]=segP(a,a+1,k/24);a===0&&k===0?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();c.setLineDash([]);
+ WP.forEach(([x,y],i)=>icon(c,i,x,y));
+}
+function drawTravel(){
+ if(!mapC)paintMap();cx.drawImage(mapC,0,0,W,H);
+ const R=TRV,fw=R.from,tw=R.to,p=Math.min(1,R.t/3.4),e=p<.5?2*p*p:1-(-2*p+2)**2/2;
+ cx.strokeStyle='#c0392b';cx.lineWidth=5;cx.lineCap='round';if(R.round===1)for(let a=0;a<fw;a++){cx.beginPath();for(let k=0;k<=24;k++){const[x,y]=segP(a,a+1,k/24);k?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}cx.beginPath();for(let k=0;k<=30;k++){const[x,y]=segP(fw,tw,e*k/30);k?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
+ WP.forEach(([x,y],i)=>{if(R.round===1&&i>tw){cx.fillStyle='rgba(207,230,168,.55)';cx.beginPath();cx.arc(x,y,54,0,7);cx.fill()}});
+ const[dx,dy]=WP[tw];cx.strokeStyle='#ffd54f';cx.lineWidth=4;cx.beginPath();cx.arc(dx,dy,50+Math.sin(T*4)*4,0,7);cx.stroke();
+ const us=R.units.length?R.units:[{k:'m',l:1}];
+ us.map((u,i)=>({u,i,q:Math.max(0,e-i*.07)})).reverse().forEach(({u,i,q})=>{const[x,y]=segP(fw,tw,q),[x2]=segP(fw,tw,Math.min(1,q+.02));drawDino(cx,u.k,u.l,x,y+10,i?.85:1.1,x2<x-.01?-1:1,T*1.4+i,{mv:p<1})});
+ cx.font='34px "Lilita One",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=7;cx.strokeStyle='#0f3b2a';const t='Op naar '+WORLDS[tw].to+'!';cx.strokeText(t,W/2,40);cx.fillStyle='#fff';cx.fillText(t,W/2,40);
+ if(R.round>1){cx.font='17px Nunito,sans-serif';cx.lineWidth=4;const s=`Ronde ${R.round}: de wilde dino's zijn sterker.`;cx.strokeText(s,W/2,72);cx.fillText(s,W/2,72)}
+}
 function paintBg(dpr){
  bg.width=W*dpr;bg.height=H*dpr;const c=bg.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
- let g=c.createLinearGradient(0,0,0,280);g.addColorStop(0,'#55402f');g.addColorStop(1,'#8a6b47');c.fillStyle=g;c.fillRect(0,0,W,300);
- g=c.createLinearGradient(0,330,0,H);g.addColorStop(0,'#e2c07c');g.addColorStop(1,'#d3a85f');c.fillStyle=g;c.fillRect(0,320,W,H-320);
+ let g=c.createLinearGradient(0,0,0,280);g.addColorStop(0,TR.col[0]);g.addColorStop(1,TR.col[1]);c.fillStyle=g;c.fillRect(0,0,W,300);
+ g=c.createLinearGradient(0,330,0,H);g.addColorStop(0,TR.col[2]);g.addColorStop(1,TR.col[3]);c.fillStyle=g;c.fillRect(0,320,W,H-320);
  // oevers en beek
  const wave=(y0,amp,ph)=>{c.moveTo(0,y0);for(let x=0;x<=W;x+=20)c.lineTo(x,y0+Math.sin(x/55+ph)*amp)};
- if(TR.id==='beek'){c.fillStyle='#b8925a';c.beginPath();wave(280,6,0);c.lineTo(W,360);c.lineTo(0,360);c.fill();
- g=c.createLinearGradient(0,295,0,345);g.addColorStop(0,'#4fb3d1');g.addColorStop(1,'#2a7ea6');c.fillStyle=g;c.beginPath();wave(296,5,.6);for(let x=W;x>=0;x-=20)c.lineTo(x,340+Math.sin(x/48+2)*5);c.fill();
- c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;c.lineCap='round';for(let i=0;i<9;i++){const x=20+i*52,y=312+(i%3)*9;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+9,y-3,x+18,y);c.stroke()}}
+ if(TR.id==='beek'){c.fillStyle='#7d7a46';c.beginPath();wave(280,6,0);c.lineTo(W,360);c.lineTo(0,360);c.fill();
+ g=c.createLinearGradient(0,295,0,345);g.addColorStop(0,'#6c9c78');g.addColorStop(1,'#3d6a55');c.fillStyle=g;c.beginPath();wave(296,5,.6);for(let x=W;x>=0;x-=20)c.lineTo(x,340+Math.sin(x/48+2)*5);c.fill();
+ c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;c.lineCap='round';for(let i=0;i<9;i++){const x=20+i*52,y=312+(i%3)*9;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+9,y-3,x+18,y);c.stroke()}
+ c.fillStyle='#7cb342';[[110,320],[240,328],[352,316],[420,330]].forEach(([x,y])=>{c.beginPath();c.ellipse(x,y,9,4,0,.4,6.1);c.lineTo(x,y);c.fill()});
+ c.lineWidth=2;[[30,292],[70,288],[150,294],[330,290],[410,293],[455,289],[60,350],[200,348],[262,352],[380,349],[440,351]].forEach(([x,y],i)=>{for(let k=-1;k<=1;k++){const tx=x+k*6+(i%2?2:-2),ty=y-20-k*k*3;c.strokeStyle='#556b2f';c.beginPath();c.moveTo(x+k*4,y);c.quadraticCurveTo(x+k*5,y-10,tx,ty);c.stroke();if(k!==1){c.fillStyle='#6d4c41';c.beginPath();c.ellipse(tx,ty,2,5,0,0,7);c.fill()}}})}
  else middle(c,wave);
  const plain=TR.id==='beek'||TR.id==='rots',free=y=>plain||y<280||y>392;
  // stenen
@@ -356,18 +411,21 @@ function paintBg(dpr){
  c.fillStyle='rgba(120,80,40,.25)';[[150,380],[180,400],[330,372],[360,392]].filter(([x,y])=>free(y)).forEach(([x,y])=>{for(let i=-1;i<=1;i++){c.beginPath();c.ellipse(x+i*4,y-4+Math.abs(i)*2,1.6,3,i*.4,0,7);c.fill()}c.beginPath();c.ellipse(x,y+2,3.5,2.8,0,0,7);c.fill()});
  // grasplukjes
  const tuft=(x,y,col)=>{c.strokeStyle=col;c.lineWidth=2;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(x+i*2,y);c.quadraticCurveTo(x+i*3,y-6,x+i*5,y-10-Math.abs(i)*-1);c.stroke()}};
- [[30,420],[460,470],[25,560],[455,610],[200,364],[300,640],[90,640]].filter(([x,y])=>free(y)).forEach(([x,y])=>tuft(x,y,'#7a9a3a'));
- [[20,240],[465,230],[150,250],[350,245]].forEach(([x,y])=>tuft(x,y,'#5d7a2c'));
+ [[30,420],[460,470],[25,560],[455,610],[200,364],[300,640],[90,640]].filter(([x,y])=>free(y)).forEach(([x,y])=>tuft(x,y,TR.grass));
+ [[20,240],[465,230],[150,250],[350,245]].forEach(([x,y])=>tuft(x,y,TR.grass));
  // varens langs de randen
  const fern=(x,y,s,a,col)=>{c.save();c.translate(x,y);c.rotate(a);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.5;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(4*s,-20*s,0,-40*s);c.stroke();for(let i=1;i<9;i++){const t=i/9,py=-40*s*t,px=Math.sin(t*3)*3*s,len=(1-t)*12*s+3;[-1,1].forEach(d=>{c.beginPath();c.ellipse(px+d*len/2,py,len/2,2.2*s,d*.5,0,7);c.fill()})}c.restore()};
- fern(6,300,1.4,.5,'#2e6b2a');fern(474,290,1.3,-.5,'#2e6b2a');fern(0,470,1.1,.7,'#4d7f2e');fern(480,520,1.2,-.7,'#4d7f2e');fern(10,640,1.3,.4,'#3f7a2b');fern(476,190,1.1,-.6,'#244f22');fern(4,120,1,.6,'#244f22');
- // bladerdak bovenaan
+ if(TR.id==='beek'||TR.id==='brug'){fern(6,300,1.4,.5,'#2e6b2a');fern(474,290,1.3,-.5,'#2e6b2a');fern(0,470,1.1,.7,'#4d7f2e');fern(480,520,1.2,-.7,'#4d7f2e');fern(10,640,1.3,.4,'#3f7a2b');fern(476,190,1.1,-.6,'#244f22');fern(4,120,1,.6,'#244f22')}
+ else [[10,300],[470,290],[8,470],[472,520],[12,632],[470,190],[8,120]].forEach(([x,y],i)=>rock(x,y,11+i%3*4,shade(y>320?TR.col[3]:TR.col[0],-.25)));
+ // bovenrand per wereld
+ if(TR.id!=='beek'&&TR.id!=='brug')topDeco(c);else{
  for(let i=0;i<16;i++){const x=i*32+(i%2)*8;c.fillStyle=i%3?'#143d24':'#1d5230';c.beginPath();c.ellipse(x,-4,30,22+(i%4)*4,0,0,7);c.fill()}
  c.fillStyle='rgba(20,61,36,.9)';for(let i=0;i<7;i++){c.save();c.translate(30+i*70,18+(i%2)*6);c.rotate(.4*(i%2?1:-1));c.beginPath();c.ellipse(0,0,6,14,0,0,7);c.fill();c.restore()}
+ if(TR.id==='beek'){c.strokeStyle='#2e6b2a';c.fillStyle='#3f7a2b';c.lineWidth=2;[60,170,300,420].forEach((x,i)=>{const L=40+(i%2)*18;c.beginPath();c.moveTo(x,8);c.quadraticCurveTo(x+6,L/2,x-2,L);c.stroke();for(let k=1;k<4;k++){c.beginPath();c.ellipse(x+3-(k%2)*5,8+k*L/4,4,2,k%2?.5:-.5,0,7);c.fill()}})}}
 }
 
 // ---------- staat ----------
-let RG=[],battleT=0,S,EN=[],U=[],P=[],FX=[],TX=[],phase='prep',drag=null,hover=-1,pops={},speed=1,endT=0,T=0;
+let TRV=null,RG=[],battleT=0,S,EN=[],U=[],P=[],FX=[],TX=[],phase='prep',drag=null,hover=-1,pops={},speed=1,endT=0,T=0;
 const fresh=()=>{const g=Array(15).fill(null);g[2]={k:'m',l:1};return{lvl:1,coins:80,buys:0,grid:g,best:{m:1,r:0,d:0,t:0},snd:true,mus:true}};
 const ok=s=>s&&Array.isArray(s.grid)&&s.grid.length===15&&s.lvl>=1&&s.best;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -379,7 +437,7 @@ const cellAt=p=>{if(p.y<PY||p.y>=PY+3*CH||p.x<0||p.x>=W)return -1;return Math.fl
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function makeEnemies(n){
  const R=rng(n*9973+7),E=2+Math.floor(1.7*n),target=Math.min(13,2+Math.floor(n/2));
- if(n%3===0){const bt=terOf(n).boss,EB=E*.8,B=EB*.55,cells=Array(15).fill(null);
+ if(isBoss(n)){const bt=terOf(n).boss,EB=E*.8,B=EB*.55,cells=Array(15).fill(null);
   cells[2]={k:bt.k,l:8,boss:true,bl:1+Math.log2(B),name:bt.name};
   let v=Array(Math.max(2,Math.round(EB-B))).fill(1);
   while(v.length>4){v.sort((a,b)=>a-b);if(v[0]===v[1]&&v[0]<MAXL)v.splice(0,2,v[0]+1);else v.shift()}
@@ -408,7 +466,7 @@ function parseL(bars){const tk=bars.join(' ').split(/\s+/),out=Array(tk.length).
  tk.forEach((x,i)=>{if(x==='-'){if(cur)cur.len++}else if(x==='.')cur=null;else{const m=x.match(/^([A-G]#?)(\d)$/);cur={n:12*(+m[2]+1)+NN[m[1]],len:1};out[i]=cur}});return out}
 const BLEAD=parseL(['D5 - - - - - - - C#5 - - - D5 - - -','D#5 - - - - - - - D5 - - - C#5 - - -','D5 - F5 - A5 - - - G#5 - - - A5 - - -','A#5 - - - A5 - - - G#5 - - - E5 - C#5 -']);
 const BCH={Dm:{r:38,t:[62,65,69]},Eb:{r:39,t:[63,67,70]},A:{r:33,t:[61,64,67,70]}},BBARS=['Dm','Eb','Dm','A'];
-const pmode=()=>S.lvl%3===0?'bossprep':'prep';
+const pmode=()=>isBoss(S.lvl)?'bossprep':'prep';
 function tom(t,f){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f/2,t+.2);g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(MG);o.start(t);o.stop(t+.24)}
 function bossPlay(st,t,q){
  const bar=st>>4,x=st&15,ch=BCH[BBARS[bar]],L=BLEAD[st],n=ch.t.length;
@@ -478,7 +536,7 @@ document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspe
 let toastT=0;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1700)}
 function ui(){
- $('lvl').textContent='Level '+S.lvl;$('terN').textContent=TR.name;$('terT').textContent=TR.tip+(S.lvl%3===0?` Let op: eindbaas ${terOf(S.lvl).boss.name}! Tip: ${({m:'draken',t:'draken',r:'loopdino\'s',d:'vliegdino\'s'})[terOf(S.lvl).boss.k]} zijn sterk tegen deze baas.`:'');$('coins').textContent=S.coins;
+ $('lvl').textContent='Level '+S.lvl;{const q=where(S.lvl);$('terN').textContent=TR.name.slice(0,-1)+(q.round>1?` (ronde ${q.round})`:'')+'.';$('terT').textContent=(isBoss(S.lvl)?`Eindbaas ${TR.boss.name}! Tip: ${({m:'draken',t:'draken',r:'loopdino\'s',d:'vliegdino\'s'})[TR.boss.k]} zijn sterk tegen deze baas. `:`Gevecht ${q.pos} van ${q.len-1}, daarna de eindbaas. `)+TR.tip}$('coins').textContent=S.coins;
  const c=cost(),cd=price('d'),ct=price('t');$('costT').textContent=ct;$('buyT').disabled=phase!=='prep'||S.coins<ct;$('costM').textContent=c;$('costR').textContent=c;$('costD').textContent=cd;
  const prep=phase==='prep';
  $('buyM').disabled=$('buyR').disabled=!prep||S.coins<c;$('buyD').disabled=!prep||S.coins<cd;$('fight').disabled=!prep||!S.grid.some(Boolean);
@@ -505,12 +563,12 @@ function fight(){
  U=[];S.grid.forEach((u,i)=>{if(u){const p=pCell(i);U.push(mk(0,u.k,u.l,p.x,p.y+20))}});
  EN.forEach((u,i)=>{if(u){const p=eCell(i);U.push(mk(1,u.k,u.l,p.x,p.y+20,u.boss?u:null))}});
  for(let i=U.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[U[i],U[j]]=[U[j],U[i]]}
- phase='battle';endT=0;battleT=0;snd(200,.35,'sawtooth',.05,90);setMode(S.lvl%3===0?'boss':'battle');ui();
+ phase='battle';endT=0;battleT=0;snd(200,.35,'sawtooth',.05,90);setMode(isBoss(S.lvl)?'boss':'battle');ui();
 }
 function mk(side,k,l,x,y,b){const s=stats(k,b?b.bl:l);if(b){s.hp*=1.5;s.dmg*=1.1;s.spd*=.8}return{side,k,l,x,y,hp:s.hp,max:s.hp,...s,boss:!!b,name:b?b.name:'',pv:b?pw(b.bl)*1.65:pw(l),t:Math.random()*.5,tg:null,rt:0,hit:0,lg:0,br:0,hits:0,st:0,dir:side?-1:1,mv:false,ph:Math.random()*6}}
 function finish(win){
  phase='result';const n=S.lvl;let g;
- if(win){const bo=n%3===0;g=(20+12*n)*(bo?2:1);S.coins+=g;S.lvl++;$('ovT').textContent=bo?'Eindbaas verslagen!':'Gewonnen!';const nt=terOf(S.lvl);$('ovP').textContent=`+${g} munten. Level ${S.lvl} wacht al.`+(nt!==terOf(n)?` Nieuw terrein: ${nt.name.slice(0,-1).toLowerCase()}!`:'');$('ovB').textContent='Volgende gevecht';jingle(1)}
+ if(win){const bo=isBoss(n);g=(20+12*n)*(bo?2:1);S.coins+=g;S.lvl++;$('ovT').textContent=bo?'Eindbaas verslagen!':'Gewonnen!';const q=where(S.lvl),nw=WORLDS[q.w];if(bo){TRV={from:where(n).w,to:q.w,round:q.round,t:0,units:S.grid.filter(Boolean).sort((a,b)=>b.l-a.l).slice(0,3)};$('ovP').textContent=`+${g} munten. Op naar ${nw.to}!`;$('ovB').textContent='Op reis!'}else{$('ovP').textContent=`+${g} munten. `+(q.pos===q.len?'Nu komt de eindbaas!':`Nog ${q.len-q.pos} gevecht${q.len-q.pos>1?'en':''}, dan de eindbaas.`);$('ovB').textContent='Volgende gevecht'}jingle(1)}
  else if(win===null){g=20+8*n;S.coins+=g;$('ovT').textContent='Gelijkspel';$('ovP').textContent=`Allebei de legers zijn op. Je krijgt ${g} munten: maak je leger iets sterker en probeer het nog eens.`;$('ovB').textContent='Nog een keer';jingle(0)}
  else{g=15+5*n;S.coins+=g;$('ovT').textContent='Verloren';$('ovP').textContent=`De wilde dino's waren te sterk. Je krijgt ${g} troostmunten: koop eieren of voeg samen en probeer opnieuw.`;$('ovB').textContent='Nog een keer';jingle(0)}
  $('ov').hidden=false;save();ui();$('ovB').focus({preventScroll:true});
@@ -553,6 +611,7 @@ function tile(i,enemy){const p=enemy?eCell(i):pCell(i);cx.beginPath();cx.roundRe
 function badge(x,y,l,enemy){cx.fillStyle=enemy?'#b71c1c':'#0f3b2a';cx.beginPath();cx.arc(x,y,10,0,7);cx.fill();cx.strokeStyle=enemy?'#ffcdd2':'#f5b700';cx.lineWidth=2;cx.stroke();cx.fillStyle='#fff';cx.font='15px "Lilita One",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(l,x,y+1)}
 function bossTag(u){cx.font='18px "Lilita One",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.strokeStyle='rgba(60,0,0,.85)';const t='Eindbaas: '+u.name;cx.strokeText(t,u.x,u.y+18);cx.fillStyle='#ffd54f';cx.fillText(t,u.x,u.y+18)}
 function draw(){
+ if(phase==='travel'){drawTravel();return}
  cx.drawImage(bg,0,0,W,H);
  if(TR.id==='lava'){cx.fillStyle='#ffe082';for(let i=0;i<9;i++){const x=((i*67+T*(i%2?14:-10))%W+W)%W;if(inX(x,50,130)||inX(x,350,430))continue;const r=1.5+2.5*Math.abs(Math.sin(T*2+i));cx.beginPath();cx.arc(x,306+(i*13)%48,r,0,7);cx.fill()}}
  if(phase==='prep'){
@@ -579,7 +638,7 @@ function draw(){
 let last=0;
 function loop(now){
  const dt=Math.min(.05,(now-(last||now))/1000);last=now;T+=dt;
- if(phase!=='prep')for(let k=0;k<speed;k++)update(dt);
+ if(phase==='battle'||phase==='result')for(let k=0;k<speed;k++)update(dt);if(TRV&&phase==='travel')TRV.t+=dt;
  FX.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=220*dt;f.life-=dt});FX=FX.filter(f=>f.life>0);
  TX.forEach(t=>{t.y-=30*dt;t.life-=dt});TX=TX.filter(t=>t.life>0);RG.forEach(r=>r.t+=dt);RG=RG.filter(r=>r.t<.45);
  draw();requestAnimationFrame(loop);
@@ -603,11 +662,12 @@ const drop=e=>{
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',()=>{drag=null;hover=-1});
 
 $('buyM').onclick=()=>buy('m');$('buyR').onclick=()=>buy('r');$('buyD').onclick=()=>buy('d');$('buyT').onclick=()=>buy('t');$('fight').onclick=fight;
-$('ovB').onclick=()=>{$('ov').hidden=true;setupLevel();ui();mMode=pmode();mStart(true)};
+$('ovB').onclick=()=>{$('ov').hidden=true;if(TRV){phase='travel';TRV.t=0;$('trv').hidden=false;$('trv').focus({preventScroll:true});ui();mMode='prep';mStart(true);return}setupLevel();ui();mMode=pmode();mStart(true)};
+$('trv').onclick=()=>{TRV=null;$('trv').hidden=true;setupLevel();ui();mMode=pmode();mStart(true)};
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?3:1;ui()};
 $('snd').onclick=()=>{S.snd=!S.snd;save();ui()};
 $('mus').onclick=()=>{S.mus=!S.mus;save();ui();S.mus?mStart(true):mOff()};
-let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Zeker weten?';setTimeout(()=>{sure=0;ui();$('reset').textContent='Opnieuw'},2500);return}sure=0;S=fresh();speed=1;$('ov').hidden=true;setupLevel();save();ui();dex();setMode('prep');$('reset').textContent='Opnieuw'};
+let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Zeker weten?';setTimeout(()=>{sure=0;ui();$('reset').textContent='Opnieuw'},2500);return}sure=0;S=fresh();speed=1;TRV=null;$('trv').hidden=true;$('ov').hidden=true;setupLevel();save();ui();dex();setMode('prep');$('reset').textContent='Opnieuw'};
 
 function resize(){const d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);paintBg(d)}
 function start(data){
