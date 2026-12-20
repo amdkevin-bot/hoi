@@ -30,8 +30,10 @@ main{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:24px;m
 .bar i{display:block;height:100%;background:#43a047;transition:width .3s}
 .stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 0 #0f3b2a33,0 0 0 4px #0f3b2a}
 canvas#cv{display:block;width:100%;aspect-ratio:3/4;touch-action:none;cursor:grab}
-#ov{position:absolute;inset:0;display:grid;place-items:center;background:#0b1f1599;padding:16px}
-#ov[hidden]{display:none}
+#ov,#rs{position:absolute;inset:0;display:grid;place-items:center;background:#0b1f1599;padding:16px}
+#ov[hidden],#rs[hidden]{display:none}
+.two{display:grid;gap:8px}.no{background:#efe6d2;color:#1f2a1f;font-weight:800;box-shadow:0 4px 0 #d8c8a6}
+#reset{color:#b04f06;border-color:#f0b27a}
 .box{background:#fffaf0;color:#1f2a1f;border-radius:18px;padding:20px 22px;text-align:center;max-width:320px;box-shadow:0 8px 0 #0f3b2a}
 .box h2{font-size:38px;color:#0f3b2a}
 .box p{margin:8px 0 14px}
@@ -86,6 +88,7 @@ ol{margin:6px 0 0;padding-left:20px}ol li{margin:4px 0}
  <div class="stage">
   <canvas id="cv" width="480" height="640" aria-label="Slagveld: jouw dino's onderaan, wilde dino's bovenaan"></canvas>
   <div id="ov" hidden><div class="box"><h2 id="ovT">Gewonnen!</h2><p id="ovP"></p><button class="go" id="ovB">Verder</button></div></div>
+  <div id="rs" hidden><div class="box"><h2>Nieuw spel?</h2><p>Je begint weer bij level 1 in het moeras. Je dino's, munten en collectie gaan weg.</p><div class="two"><button class="go" id="rsY">Ja, opnieuw beginnen</button><button class="no" id="rsN">Nee, verder spelen</button></div></div></div>
   <div id="toast"></div>
   <button class="go" id="trv" hidden>Naar het eerste gevecht</button>
  </div>
@@ -100,7 +103,7 @@ ol{margin:6px 0 0;padding-left:20px}ol li{margin:4px 0}
   <button id="speed">Snelheid ×1</button>
   <button id="mus">Muziek aan</button>
   <button id="snd">Geluid aan</button>
-  <button id="reset">Opnieuw</button>
+  <button id="reset">Nieuw spel</button>
  </div>
 </div>
 <aside>
@@ -667,7 +670,9 @@ $('trv').onclick=()=>{TRV=null;$('trv').hidden=true;setupLevel();ui();mMode=pmod
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?3:1;ui()};
 $('snd').onclick=()=>{S.snd=!S.snd;save();ui()};
 $('mus').onclick=()=>{S.mus=!S.mus;save();ui();S.mus?mStart(true):mOff()};
-let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Zeker weten?';setTimeout(()=>{sure=0;ui();$('reset').textContent='Opnieuw'},2500);return}sure=0;S=fresh();speed=1;TRV=null;$('trv').hidden=true;$('ov').hidden=true;setupLevel();save();ui();dex();setMode('prep');$('reset').textContent='Opnieuw'};
+$('reset').onclick=()=>{$('rs').hidden=false;$('rsN').focus({preventScroll:true})};
+$('rsN').onclick=()=>{$('rs').hidden=true};
+$('rsY').onclick=()=>{$('rs').hidden=true;S=Object.assign(fresh(),{snd:S.snd,mus:S.mus});speed=1;TRV=null;drag=null;$('trv').hidden=true;$('ov').hidden=true;setupLevel();save();ui();dex();setMode('prep');toast('Nieuw spel! Op naar het moeras.')};
 
 function resize(){const d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);paintBg(d)}
 function start(data){
