@@ -631,7 +631,7 @@ function fight(){
  phase='battle';endT=0;battleT=0;vNext=1.6;VB=[];VP=[];snd(200,.35,'sawtooth',.05,90);setMode(isBoss(S.lvl)?'boss':'battle');ui();
 }
 // ---------- winkel ----------
-function icon(c,ic){
+function shopIcon(c,ic){
  const d=Math.min(2,window.devicePixelRatio||1),g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,44,44);
  if('mrdt'.includes(ic)){g.scale(44/64,44/64);const s=ic==='d'?.64:ic==='t'?.68:.8;drawDino(g,ic,3,ic==='m'?30:ic==='d'?38:ic==='t'?35:34,ic==='d'?61:ic==='r'?60:58,s,1,1,{noShadow:ic==='r'});return}
  if(ic==='hart'){g.fillStyle='#e53935';g.beginPath();g.moveTo(22,38);g.bezierCurveTo(2,24,6,6,22,15);g.bezierCurveTo(38,6,42,24,22,38);g.fill();g.fillStyle='#ffffff88';g.beginPath();g.ellipse(14,16,3.5,2.2,-.6,0,7);g.fill();return}
@@ -648,7 +648,7 @@ function shopDraw(){
  BOS.forEach(o=>{const p=boP(),on=!!S.bo[o.id];h+=row(o.id,o.id,o.n,o.d,null,p,on||S.coins<p,on?'Klaar':'')});
  h+='<h3>Ei</h3>';{const p=surP();h+=row('egg','egg','Verrassingsei',"Er komt meteen een dino van niveau 2 uit. Welke soort? Dat is een verrassing!",null,p,S.coins<p,'')}
  const L=$('shL'),f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.b,top=L.scrollTop;L.innerHTML=h;L.scrollTop=top;
- L.querySelectorAll('canvas').forEach(c=>icon(c,c.dataset.ic));$('shC').textContent=S.coins;
+ L.querySelectorAll('canvas').forEach(c=>shopIcon(c,c.dataset.ic));$('shC').textContent=S.coins;
  if(f){const b=L.querySelector(`[data-b="${f}"]`);(b&&!b.disabled?b:$('shX')).focus({preventScroll:true})}
 }
 function openShop(){if(phase!=='prep')return;shopOpen=true;$('shop').hidden=false;$('shL').scrollTop=0;shopDraw();$('shX').focus({preventScroll:true});snd(660,.08,'triangle',.05,880)}
