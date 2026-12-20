@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oerwoud fusie</title>
-<meta name="claude:search" content="Een dino-samenvoegspel in de browser: koop eieren, sleep twee gelijke dino's op elkaar om een sterkere te krijgen en stuur je leger het slagveld op tegen wilde dino's en draken. Getekende dino's en vuurspuwende draken op een zandvlakte met een beek en oerwoud, met een collectie van vierentwintig soorten. Merge-game, auto-battler, dinosaurus- en drakenspel voor kinderen, met stoere 8-bit vechtmuziek. Vanaf level 4 wisselt het slagveld: een rivier met brug, rotsblokken, een lavastroom en een kloof met hangbruggen.">
+<meta name="claude:search" content="Een dino-samenvoegspel in de browser: koop eieren, sleep twee gelijke dino's op elkaar om een sterkere te krijgen en stuur je leger het slagveld op tegen wilde dino's en draken. Getekende dino's en vuurspuwende draken op een zandvlakte met een beek en oerwoud, met een collectie van vierentwintig soorten. Merge-game, auto-battler, dinosaurus- en drakenspel voor kinderen, met stoere 8-bit vechtmuziek en steen-papier-schaar: loopdino wint van vliegdino, vliegdino van draak, draak van loopdino. Vanaf level 4 wisselt het slagveld: een rivier met brug, rotsblokken, een lavastroom en een kloof met hangbruggen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -63,6 +63,10 @@ section h3{font-size:19px;margin:12px 0 6px}
 .dex div{text-align:center;font-size:13px;line-height:1.2;font-weight:700;background:light-dark(#f3ead6,#0f2017);border-radius:12px;padding:4px 2px 6px}
 .dex canvas{width:64px;height:64px;display:block;margin:0 auto}
 .dex .lock{color:var(--muted);font-weight:400}
+section p{margin:0}
+.rps{display:grid;gap:6px;margin:8px 0 4px}.rps div{display:flex;align-items:center;gap:8px;font-weight:800}.rps i{font-style:normal;font-weight:400;color:var(--muted)}
+.rps canvas,section h3 canvas{width:48px;height:48px;flex:none;background:light-dark(#f3ead6,#0f2017);border-radius:10px}
+section h3:has(canvas){display:flex;align-items:center;gap:10px}
 ol{margin:6px 0 0;padding-left:20px}ol li{margin:4px 0}
 .note{color:var(--muted);font-size:14px;margin:8px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -103,13 +107,28 @@ ol{margin:6px 0 0;padding-left:20px}ol li{margin:4px 0}
  <section>
   <h2>Zo speel je</h2>
   <ol>
-   <li>Koop een <b>loop-ei</b> (vecht van dichtbij, sterk) een <b>vlieg-ei</b> (spuwt van afstand, kwetsbaar) of een <b>drakenei</b> (duurder, spuwt vuurballen die ook vijanden ernaast raken).</li>
+   <li>Koop een <b>loop-ei</b> (vecht van dichtbij, dikke huid) een <b>vlieg-ei</b> (spuwt van afstand, kwetsbaar) of een <b>drakenei</b> (duurder, spuwt vuurballen die ook vijanden ernaast raken).</li>
    <li>Sleep twee <b>gelijke</b> dino's op elkaar: ze smelten samen tot één dino van een hoger niveau.</li>
    <li>Zet loopdino's vooraan, draken in het midden en vliegdino's achteraan. Slepen naar een ander vak verplaatst of wisselt.</li>
    <li>Vanaf level 4 verandert het slagveld steeds na drie levels: een rivier met brug, rotsblokken, een lavastroom en een diepe kloof. Loopdino's moeten via een brug of opening, draken mogen door de lava en vliegdino's vliegen overal overheen. Zet je dino's dus slim neer.</li>
    <li>Druk op <b>Vechten!</b> Win je, dan krijg je munten en een zwaarder level. Verlies je, dan krijg je troostmunten.</li>
   </ol>
   <p class="note">Je voortgang blijft bewaard in deze browser.</p>
+ </section>
+ <section>
+  <h2>Wie wint van wie?</h2>
+  <div class="rps">
+   <div><canvas data-k="m"></canvas>Loopdino <i>wint van</i> <canvas data-k="r"></canvas>Vliegdino</div>
+   <div><canvas data-k="r"></canvas>Vliegdino <i>wint van</i> <canvas data-k="d"></canvas>Draak</div>
+   <div><canvas data-k="d"></canvas>Draak <i>wint van</i> <canvas data-k="m"></canvas>Loopdino</div>
+  </div>
+  <h3>Loopdino's: de beschermers</h3>
+  <p>Dikke huid: spuug van vliegdino's doet maar half zoveel pijn, en een klap van een loopdino doet vliegdino's extra pijn. Vijanden die een loopdino binnen bereik hebben, vallen die eerst aan. Zo beschermen lopers de dino's achter zich. Elke derde klap is een dreun die vijanden op de grond even verdooft.</p>
+  <h3>Vliegdino's: de verkenners</h3>
+  <p>Pikken draken in hun vleugels: anderhalf keer zoveel schade tegen draken. Ze vliegen over rivieren, rotsen, lava en kloven en schieten van ver.</p>
+  <h3>Draken: de vuurspuwers</h3>
+  <p>Vuur brandt dwars door de dikke huid van loopdino's: anderhalf keer zoveel schade. Een vuurbal raakt ook vijanden ernaast, en draken lopen door lava.</p>
+  <p class="note">Gele getallen met ! zijn extra schade, grijze getallen weinig schade.</p>
  </section>
  <section>
   <h2>Collectie</h2>
@@ -347,7 +366,7 @@ function paintBg(dpr){
 }
 
 // ---------- staat ----------
-let battleT=0,S,EN=[],U=[],P=[],FX=[],TX=[],phase='prep',drag=null,hover=-1,pops={},speed=1,endT=0,T=0;
+let RG=[],battleT=0,S,EN=[],U=[],P=[],FX=[],TX=[],phase='prep',drag=null,hover=-1,pops={},speed=1,endT=0,T=0;
 const fresh=()=>{const g=Array(15).fill(null);g[2]={k:'m',l:1};return{lvl:1,coins:80,buys:0,grid:g,best:{m:1,r:0,d:0},snd:true,mus:true}};
 const ok=s=>s&&Array.isArray(s.grid)&&s.grid.length===15&&s.lvl>=1&&s.best;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -366,7 +385,7 @@ function makeEnemies(n){
  ['m','d','r'].forEach(k=>list.filter(x=>x.k===k).forEach(x=>put(x,ORD[k])));
  return cells;
 }
-function setupLevel(){EN=makeEnemies(S.lvl);phase='prep';U=[];P=[];TX=[];const t=terOf(S.lvl);if(t!==TR||!NAV.m){TR=t;buildNav();paintBg(Math.min(2,window.devicePixelRatio||1))}}
+function setupLevel(){EN=makeEnemies(S.lvl);phase='prep';U=[];P=[];TX=[];RG=[];const t=terOf(S.lvl);if(t!==TR||!NAV.m){TR=t;buildNav();paintBg(Math.min(2,window.devicePixelRatio||1))}}
 
 // ---------- geluid ----------
 let AC=null,lastHit=0;
@@ -433,6 +452,7 @@ function ui(){
  $('pwT').textContent='Jij '+a;$('pwE').textContent='Wild '+b;$('pwB').style.width=(a+b?a/(a+b)*100:50)+'%';
  $('snd').textContent=S.snd?'Geluid aan':'Geluid uit';$('mus').textContent=S.mus?'Muziek aan':'Muziek uit';$('speed').textContent='Snelheid ×'+speed;
 }
+function rps(){const d=Math.min(2,window.devicePixelRatio||1);document.querySelectorAll('canvas[data-k]').forEach(c=>{c.width=c.height=48*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const k=c.dataset.k;drawDino(g,k,3,k==='m'?24:k==='d'?28:26,k==='d'?44:k==='m'?43:46,k==='d'?.55:.7,1,1,{noShadow:k==='r'})})}
 function dex(){
  const d=Math.min(2,window.devicePixelRatio||1);
  ['m','r','d'].forEach(k=>{const box=$({m:'dexM',r:'dexR',d:'dexD'}[k]);box.innerHTML=NAMES[k].map((n,i)=>`<div><canvas width="${64*d}" height="${64*d}"></canvas><span class="${i<S.best[k]?'':'lock'}">${i<S.best[k]?n:'?'}<br>niv. ${i+1}</span></div>`).join('');
@@ -451,43 +471,48 @@ function fight(){
  if(phase!=='prep'||!S.grid.some(Boolean))return;
  U=[];S.grid.forEach((u,i)=>{if(u){const p=pCell(i);U.push(mk(0,u.k,u.l,p.x,p.y+20))}});
  EN.forEach((u,i)=>{if(u){const p=eCell(i);U.push(mk(1,u.k,u.l,p.x,p.y+20))}});
+ for(let i=U.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[U[i],U[j]]=[U[j],U[i]]}
  phase='battle';endT=0;battleT=0;snd(200,.35,'sawtooth',.05,90);setMode('battle');ui();
 }
-function mk(side,k,l,x,y){const s=stats(k,l);return{side,k,l,x,y,hp:s.hp,max:s.hp,...s,t:Math.random()*.5,tg:null,rt:0,hit:0,lg:0,br:0,dir:side?-1:1,mv:false,ph:Math.random()*6}}
+function mk(side,k,l,x,y){const s=stats(k,l);return{side,k,l,x,y,hp:s.hp,max:s.hp,...s,t:Math.random()*.5,tg:null,rt:0,hit:0,lg:0,br:0,hits:0,st:0,dir:side?-1:1,mv:false,ph:Math.random()*6}}
 function finish(win){
  phase='result';const n=S.lvl;let g;
  if(win){g=20+12*n;S.coins+=g;S.lvl++;$('ovT').textContent='Gewonnen!';const nt=terOf(S.lvl);$('ovP').textContent=`+${g} munten. Level ${S.lvl} wacht al.`+(nt!==terOf(n)?` Nieuw terrein: ${nt.name.slice(0,-1).toLowerCase()}!`:'');$('ovB').textContent='Volgende gevecht';jingle(1)}
+ else if(win===null){g=20+8*n;S.coins+=g;$('ovT').textContent='Gelijkspel';$('ovP').textContent=`Allebei de legers zijn op. Je krijgt ${g} munten: maak je leger iets sterker en probeer het nog eens.`;$('ovB').textContent='Nog een keer';jingle(0)}
  else{g=15+5*n;S.coins+=g;$('ovT').textContent='Verloren';$('ovP').textContent=`De wilde dino's waren te sterk. Je krijgt ${g} troostmunten: koop eieren of voeg samen en probeer opnieuw.`;$('ovB').textContent='Nog een keer';jingle(0)}
  $('ov').hidden=false;save();ui();$('ovB').focus({preventScroll:true});
 }
 
 // ---------- gevecht ----------
 function burst(x,y,col,n=14,sp=90){for(let i=0;i<n;i++){const a=Math.random()*7,v=sp*(.4+Math.random());FX.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:.5+Math.random()*.3,col,s:2+Math.random()*3})}}
-function nearest(u){let b=null,bd=1e9;for(const o of U)if(o.side!==u.side&&o.hp>0){const d=(o.x-u.x)**2+(o.y-u.y)**2;if(d<bd){bd=d;b=o}}return b}
-function hurt(g,d,col){
- if(g.hp<=0)return;g.hp-=d;g.hit=.12;TX.push({x:g.x+(Math.random()*10-5),y:g.y-rad(g.l)*2.2,t:Math.round(d)+'',life:.8,col:g.side?'#fff':'#ffd0d0'});
+const BON={m:{r:1.5},r:{d:1.5,m:.5},d:{m:1.5}};
+function nearest(u){let b=null,bd=1e9,w=null,wd=1e9;const R2=(u.range+40)**2;for(const o of U)if(o.side!==u.side&&o.hp>0){const d=(o.x-u.x)**2+(o.y-u.y)**2;if(d<bd){bd=d;b=o}if(u.k!=='m'&&o.k==='m'&&d<R2&&d<wd){wd=d;w=o}}return w||b}
+function stomp(u,g){RG.push({x:g.x,y:g.y,t:0});snd(70,.25,'triangle',.08,40);for(const o of U)if(o.hp>0&&o.side!==u.side&&o.k!=='r'&&Math.hypot(o.x-g.x,o.y-g.y)<58){o.st=.6;if(o!==g)hurt(o,u.dmg*.6,col(o.side?'e':o.k,o.l).b,'m')}}
+function hurt(g,d,col,ak){
+ if(g.hp<=0)return;const m=ak&&BON[ak][g.k]||1;d*=m;g.hp-=d;g.hit=.12;TX.push({x:g.x+(Math.random()*10-5),y:g.y-rad(g.l)*2.2,t:Math.round(d)+(m>1?'!':''),life:.8,col:m>1?'#ffd54f':m<1?'#b0bec5':g.side?'#fff':'#ffd0d0'});
  if(T-lastHit>.07){lastHit=T;snd(140+Math.random()*60,.08,'square',.025,70)}
  if(g.hp<=0){burst(g.x,g.y-15,col,18,120);burst(g.x,g.y-5,'#d9c49a',8,60);snd(110,.25,'sawtooth',.04,50)}
 }
 function update(dt){
  for(const u of U){
   if(u.hp<=0)continue;u.hit=Math.max(0,u.hit-dt);u.lg=Math.max(0,u.lg-dt);u.br=Math.max(0,u.br-dt);u.t-=dt;u.rt-=dt;u.ph+=dt;u.ox=u.x;u.oy=u.y;
+  if(u.st>0){u.st-=dt;u.mv=false;continue}
   if(!u.tg||u.tg.hp<=0||u.rt<=0){u.tg=nearest(u);u.rt=.4;u.fd=null}
   const g=u.tg;if(!g){u.mv=false;continue}
   const dx=g.x-u.x,dy=g.y-u.y,d=Math.hypot(dx,dy)||1,reach=u.range+(rad(u.l)+rad(g.l))*.7;
   if(Math.abs(dx)>3)u.dir=Math.sign(dx);
   if(d>reach){const[wx,wy]=steer(u,g),ex=wx-u.x,ey=wy-u.y,e=Math.hypot(ex,ey);if(e>1){u.x+=ex/e*u.spd*dt;u.y+=ey/e*u.spd*dt;u.mv=true;if(Math.abs(ex)>3)u.dir=Math.sign(ex)}else u.mv=false}
   else{u.mv=false;if(u.t<=0){u.t=u.cd;
-   if(u.k==='m'){u.lg=.15;hurt(g,u.dmg,col(u.side?'e':'m',u.l).b);burst(g.x,g.y-8,'#f1dfb8',4,50)}
-   else if(u.k==='d'){const s=(rad(u.l)+2)/20;u.br=.25;P.push({x:u.x+u.dir*36*s,y:u.y-38*s,tg:g,dmg:u.dmg,side:u.side,col:u.side?'#ff3d00':'#ff9100',tx:g.x,ty:g.y,sp:1,v:260,r:6});if(T-lastHit>.1)snd(180,.18,'sawtooth',.03,90)}
-   else{const s=rad(u.l)/20;P.push({x:u.x+u.dir*22*s,y:u.y-34*s,tg:g,dmg:u.dmg,side:u.side,col:u.side?'#c040ff':'#8cff5a',tx:g.x,ty:g.y})}}}
+   if(u.k==='m'){u.lg=.15;hurt(g,u.dmg,col(g.side?'e':g.k,g.l).b,'m');burst(g.x,g.y-8,'#f1dfb8',4,50);if(++u.hits%3===0)stomp(u,g)}
+   else if(u.k==='d'){const s=(rad(u.l)+2)/20;u.br=.25;P.push({x:u.x+u.dir*36*s,y:u.y-38*s,tg:g,dmg:u.dmg,side:u.side,col:u.side?'#ff3d00':'#ff9100',tx:g.x,ty:g.y,sp:1,v:260,r:6,ak:'d'});if(T-lastHit>.1)snd(180,.18,'sawtooth',.03,90)}
+   else{const s=rad(u.l)/20;P.push({x:u.x+u.dir*22*s,y:u.y-34*s,tg:g,dmg:u.dmg,side:u.side,col:u.side?'#c040ff':'#8cff5a',tx:g.x,ty:g.y,ak:'r'})}}}
  }
  const L=U.filter(u=>u.hp>0);
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const m=(rad(a.l)+rad(b.l))*(a.k!==b.k?.35:.75);if(d<m){if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy)}const p=(m-d)/2;a.x-=dx/d*p;a.y-=dy/d*p;b.x+=dx/d*p;b.y+=dy/d*p}}
  for(const u of L){u.x=Math.min(W-16,Math.max(16,u.x));u.y=Math.min(H-8,Math.max(60,u.y));if(walker(u)&&blocked(u.x,u.y,u.k)&&!blocked(u.ox,u.oy,u.k)){u.x=u.ox;u.y=u.oy}}
- for(const p of P){if(p.tg.hp>0){p.tx=p.tg.x;p.ty=p.tg.y-rad(p.tg.l)*1.2}const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d<9){p.done=1;if(p.sp){for(const o of U)if(o.hp>0&&o.side!==p.side&&(o===p.tg||Math.hypot(o.x-p.x,o.y-rad(o.l)*1.2-p.y)<46))hurt(o,o===p.tg?p.dmg:p.dmg*.6,col(o.side?'e':o.k,o.l).b);burst(p.x,p.y,'#ff9100',12,90);burst(p.x,p.y,'#ffd600',6,50)}else if(p.tg.hp>0){hurt(p.tg,p.dmg,col(p.tg.side?'e':p.tg.k,p.tg.l).b);burst(p.x,p.y,p.col,6,60)}}else{const v=p.v||340;p.x+=dx/d*v*dt;p.y+=dy/d*v*dt;if(p.sp&&Math.random()<.5)FX.push({x:p.x,y:p.y,vx:0,vy:-20,life:.3,col:'#ffb300',s:2.5})}}
+ for(const p of P){if(p.tg.hp>0){p.tx=p.tg.x;p.ty=p.tg.y-rad(p.tg.l)*1.2}const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d<9){p.done=1;if(p.sp){for(const o of U)if(o.hp>0&&o.side!==p.side&&(o===p.tg||Math.hypot(o.x-p.x,o.y-rad(o.l)*1.2-p.y)<46))hurt(o,o===p.tg?p.dmg:p.dmg*.6,col(o.side?'e':o.k,o.l).b,p.ak);burst(p.x,p.y,'#ff9100',12,90);burst(p.x,p.y,'#ffd600',6,50)}else if(p.tg.hp>0){hurt(p.tg,p.dmg,col(p.tg.side?'e':p.tg.k,p.tg.l).b,p.ak);burst(p.x,p.y,p.col,6,60)}}else{const v=p.v||340;p.x+=dx/d*v*dt;p.y+=dy/d*v*dt;if(p.sp&&Math.random()<.5)FX.push({x:p.x,y:p.y,vx:0,vy:-20,life:.3,col:'#ffb300',s:2.5})}}
  P=P.filter(p=>!p.done);
- if(phase==='battle'){battleT+=dt;const a=L.some(u=>!u.side),b=L.some(u=>u.side);if(!a||!b){endT+=dt;if(endT>1)finish(a)}else if(battleT>75){const sc=q=>L.filter(u=>u.side===q).reduce((t,u)=>t+u.hp/u.max*pw(u.l),0);finish(sc(0)>=sc(1))}}
+ if(phase==='battle'){battleT+=dt;const a=L.some(u=>!u.side),b=L.some(u=>u.side);if(!a||!b){endT+=dt;if(endT>1)finish(a?true:b?false:null)}else if(battleT>75){const sc=q=>L.filter(u=>u.side===q).reduce((t,u)=>t+u.hp/u.max*pw(u.l),0);finish(sc(0)>sc(1)?true:sc(0)<sc(1)?false:null)}}
 }
 
 // ---------- tekenen per frame ----------
@@ -507,8 +532,9 @@ function draw(){
   list.forEach(u=>badge(u.x+34,u.y+6,u.l,u.e));
   if(drag){const s=(rad(drag.u.l)+2)/20*1.15;drawDino(cx,drag.u.k,drag.u.l,drag.x,drag.y+20,s,1,T*1.6,{mv:true})}
  }else{
+  RG.forEach(r=>{const k=r.t/.45,q=10+55*k;cx.strokeStyle=`rgba(255,240,200,${1-k})`;cx.lineWidth=5*(1-k)+1;cx.beginPath();cx.ellipse(r.x,r.y,q,q*.4,0,0,7);cx.stroke()});
   [...U].filter(u=>u.hp>0).sort((a,b)=>a.y-b.y).forEach(u=>{const s=(rad(u.l)+2)/20;drawDino(cx,u.k,u.l,u.x+u.dir*u.lg*40*s,u.y,s,u.dir,u.ph,{enemy:u.side===1,mv:u.mv,flash:u.hit>.06,br:u.br})});
-  U.forEach(u=>{if(u.hp<=0)return;const s=rad(u.l)/20,w=30*s+6,y=u.y-(u.k==='m'?52:u.k==='d'?60:66)*s-6;cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(u.x-w/2-1,y-1,w+2,6);cx.fillStyle=u.side?'#ff5252':'#76ff03';cx.fillRect(u.x-w/2,y,w*Math.max(0,u.hp/u.max),4)});
+  U.forEach(u=>{if(u.hp<=0)return;const s=rad(u.l)/20,w=30*s+6,y=u.y-(u.k==='m'?52:u.k==='d'?60:66)*s-6;cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(u.x-w/2-1,y-1,w+2,6);cx.fillStyle=u.side?'#ff5252':'#76ff03';cx.fillRect(u.x-w/2,y,w*Math.max(0,u.hp/u.max),4);if(u.st>0){cx.fillStyle='#ffeb3b';for(let i=0;i<3;i++){const a=T*6+i*2.1;cx.beginPath();cx.arc(u.x+Math.cos(a)*11,y-7+Math.sin(a)*3,2.6,0,7);cx.fill()}}});
   P.forEach(p=>{cx.fillStyle=p.col;cx.beginPath();cx.arc(p.x,p.y,p.r||4.5,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.8)';cx.beginPath();cx.arc(p.x-1,p.y-1,1.8,0,7);cx.fill()});
  }
  FX.forEach(f=>{cx.globalAlpha=Math.max(0,Math.min(1,f.life*2));cx.fillStyle=f.col;cx.beginPath();cx.arc(f.x,f.y,f.s,0,7);cx.fill()});cx.globalAlpha=1;
@@ -520,7 +546,7 @@ function loop(now){
  const dt=Math.min(.05,(now-(last||now))/1000);last=now;T+=dt;
  if(phase!=='prep')for(let k=0;k<speed;k++)update(dt);
  FX.forEach(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=220*dt;f.life-=dt});FX=FX.filter(f=>f.life>0);
- TX.forEach(t=>{t.y-=30*dt;t.life-=dt});TX=TX.filter(t=>t.life>0);
+ TX.forEach(t=>{t.y-=30*dt;t.life-=dt});TX=TX.filter(t=>t.life>0);RG.forEach(r=>r.t+=dt);RG=RG.filter(r=>r.t<.45);
  draw();requestAnimationFrame(loop);
 }
 
@@ -551,7 +577,7 @@ let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Zeke
 function resize(){const d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);paintBg(d)}
 function start(data){
  let s=data&&data.S;if(!ok(s)){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){s=null}}
- S=ok(s)?s:fresh();S.best.d=S.best.d||0;S.mus=S.mus!==false;resize();setupLevel();ui();dex();requestAnimationFrame(loop);
+ S=ok(s)?s:fresh();S.best.d=S.best.d||0;S.mus=S.mus!==false;resize();setupLevel();ui();dex();rps();requestAnimationFrame(loop);
  document.fonts&&document.fonts.ready.then(dex);
 }
 addEventListener('resize',()=>{const d=Math.min(2,window.devicePixelRatio||1);if(cv.width!==W*d)resize()});
