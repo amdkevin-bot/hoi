@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oerwoud fusie</title>
-<meta name="claude:search" content="Een dino-samenvoegspel in de browser: koop eieren, sleep twee gelijke dino's op elkaar om een sterkere te krijgen en stuur je leger het slagveld op tegen wilde dino's en draken. Getekende dino's en vuurspuwende draken op een zandvlakte met een beek en oerwoud, met een collectie van vierentwintig soorten. Merge-game, auto-battler, dinosaurus- en drakenspel voor kinderen, met stoere 8-bit vechtmuziek en enge eindbaasmuziek en steen-papier-schaar: loopdino wint van vliegdino, vliegdino van draak, draak van loopdino. Met pantserdino's (ankylosaurus, stegosaurus, triceratops), vliegende draken en een eindbaas met kleintjes in elk derde level. Je reist door acht werelden (moeras, bergen, grote rivier, vulkaan, wolkenkloof, woestijn met drijfzand en cactussen, ijstijd met een glad ijsmeer, strand met zandbanken), elk met een paar gevechten en een eindbaas, met een reiskaart tussen de werelden. Met een winkel vol power-ups: blijvende upgrades voor elke soort dino, een oerbrul en een schildbes voor één gevecht en een verrassingsei. In de vulkaanwereld en soms in de bergen en de wolkenkloof spuwt een vulkaan lavabommen op gloeiende plekken: zet je dino's daar niet neer.">
+<meta name="claude:search" content="Een dino-samenvoegspel in de browser: koop eieren, sleep twee gelijke dino's op elkaar om een sterkere te krijgen en stuur je leger het slagveld op tegen wilde dino's en draken. Getekende dino's en vuurspuwende draken op een zandvlakte met een beek en oerwoud, met een collectie van vierentwintig soorten. Merge-game, auto-battler, dinosaurus- en drakenspel voor kinderen, met stoere 8-bit vechtmuziek met een eigen deuntje voor elke wereld en enge eindbaasmuziek en steen-papier-schaar: loopdino wint van vliegdino, vliegdino van draak, draak van loopdino. Met pantserdino's (ankylosaurus, stegosaurus, triceratops), vliegende draken en een eindbaas met kleintjes in elk derde level. Je reist door acht werelden (moeras, bergen, grote rivier, vulkaan, wolkenkloof, woestijn met drijfzand en cactussen, ijstijd met een glad ijsmeer, strand met zandbanken), elk met een paar gevechten en een eindbaas, met een reiskaart tussen de werelden. Met een winkel vol power-ups: blijvende upgrades voor elke soort dino, een oerbrul en een schildbes voor één gevecht en een verrassingsei. In de vulkaanwereld en soms in de bergen en de wolkenkloof spuwt een vulkaan lavabommen op gloeiende plekken: zet je dino's daar niet neer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -587,7 +587,7 @@ function parseL(bars){const tk=bars.join(' ').split(/\s+/),out=Array(tk.length).
 const BLEAD=parseL(['D5 - - - - - - - C#5 - - - D5 - - -','D#5 - - - - - - - D5 - - - C#5 - - -','D5 - F5 - A5 - - - G#5 - - - A5 - - -','A#5 - - - A5 - - - G#5 - - - E5 - C#5 -']);
 const BCH={Dm:{r:38,t:[62,65,69]},Eb:{r:39,t:[63,67,70]},A:{r:33,t:[61,64,67,70]}},BBARS=['Dm','Eb','Dm','A'];
 const pmode=()=>isBoss(S.lvl)?'bossprep':'prep';
-function tom(t,f){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f/2,t+.2);g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(MG);o.start(t);o.stop(t+.24)}
+function tom(t,f,v=.45){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f/2,t+.2);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(MG);o.start(t);o.stop(t+.24)}
 function bossPlay(st,t,q){
  const bar=st>>4,x=st&15,ch=BCH[BBARS[bar]],L=BLEAD[st],n=ch.t.length;
  if(mMode==='boss'){
@@ -618,26 +618,48 @@ const hz=m=>440*2**((m-69)/12);
 function tone(w,m,t,dur,v){const o=AC.createOscillator(),g=AC.createGain();if(typeof w==='string')o.type=w;else o.setPeriodicWave(w);o.frequency.setValueAtTime(hz(m),t);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g).connect(MG);o.start(t);o.stop(t+dur+.02)}
 function noise(t,dur,v,ft,f){const n=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();n.buffer=NZ;fl.type=ft;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(fl).connect(g).connect(MG);n.start(t,Math.random()*.5);n.stop(t+dur+.02)}
 function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(MG);o.start(t);o.stop(t+.18)}
+// eigen deuntje per wereld: melodie, akkoorden, tempo en ritmes
+const CHD=n=>{const m=n.match(/^([A-G]#?)(m?)$/),r0=NN[m[1]];let r=36+r0;if(r<38)r+=12;let b=60+r0;if(b<64)b+=12;return{r,t:[b,b+(m[2]?3:4),b+7]}};
+const SG=(lead,bars,o)=>({L:typeof lead[0]==='string'?parseL(lead):lead,B:bars.map(b=>typeof b==='string'?CHD(b):b),...o});
+const SONGS={
+ beek:SG(LEAD,BARS.map(b=>CHORD[b]),{bpm:[126,168],lw:'p25',aw:'p12',ao:12,av:.028,
+  bat:{b:'o.O.o.O.o.O.o.O.',a:'xxxxxxxxxxxxxxxx',k:'k.......k.k.....',s:'....s.......s...',h:'h.h.h.h.h.h.h.h.'},pre:{b:'o...O...o...O...',a:'x.x.x.x.x.x.x.x.',k:'k...............',h:'....h.......h...'}}),
+ rots:SG(['D5 - - - A4 - D5 - F#5 - - - A5 - - -','G5 - F#5 - E5 - - - C5 - E5 - G5 - - -','B5 - - - A5 - G5 - D5 - - - G5 - A5 -','F#5 - - - - - - - D5 - E5 - F#5 - A5 -','B5 - - - A5 - F#5 - D5 - - - F#5 - - -','G5 - - - B5 - - - D6 - - - B5 - G5 -','A5 - - - C#6 - - - E6 - - - C#6 - A5 -','E5 - - - A5 - - - - - - - . . . .'],['D','C','G','D','Bm','G','A','A'],
+  {bpm:[116,176],lw:'p25',aw:'p12',ao:12,av:.026,bat:{b:'o..oo..oo..oo.O.',a:'x.x.x.x.x.x.x.x.',k:'k...k...k...k...',s:'....s.......s...',h:'h.h.h.h.h.h.h.h.'},pre:{b:'o...O...o...5...',a:'x.x.x.x.x.x.x.x.',k:'k...............',h:'....h.......h...'},
+  fx:(x,bar,st,t,q,bt,L,ch)=>{if(x===0&&!bt)tone('square',ch.t[0],t,q*8,.012)}}),
+ brug:SG(['D5 - - - B4 - D5 - G5 - - - F#5 - D5 -','E5 - - - - - G5 - B5 - - - A5 - G5 -','E5 - - - C5 - E5 - G5 - - - E5 - C5 -','D5 - - - - - F#5 - A5 - - - . . . .','G5 - - - E5 - G5 - C6 - - - B5 - A5 -','A5 - - - F#5 - A5 - D6 - - - C6 - A5 -','B5 - - - A5 - G5 - D5 - - - B4 - D5 -','G5 - - - - - - - - - - - . . . .'],['G','Em','C','D','C','D','G','G'],
+  {bpm:[108,160],lw:'p25',aw:'sine',ao:12,av:.026,bat:{b:'o..O..o..O..o.5.',a:'xxxxxxxxxxxxxxxx',k:'k.....k...k.....',s:'....s.......s..s',h:'..h...h...h...h.'},pre:{b:'o.....O.....5...',a:'x..x..x..x..x.x.',k:'k...............',h:'......h.......h.'},
+  fx:(x,bar,st,t,q,bt,L,ch)=>{if(x===14&&bar&1)tone('sine',ch.t[2]+24,t,q*.6,.03)}}),
+ lava:SG(['E5 - - - - - - - F5 - E5 - D5 - E5 -','F5 - - - A5 - - - G5 - F5 - E5 - - -','B4 - - - E5 - - - G5 - - - F5 - E5 -','D5 - - - - - F#5 - A5 - - - F#5 - D5 -','E6 - - - B5 - - - G5 - - - E5 - - -','F5 - - - A5 - C6 - B5 - A5 - F5 - - -','G5 - - - B5 - D6 - C6 - B5 - G5 - - -','A5 - - - G5 - F5 - E5 - - - - - . .'],['Em','F','Em','D','Em','F','G','F'],
+  {bpm:[96,172],lw:'p25',aw:'p12',ao:0,av:.03,bat:{b:'oo.oo.oOoo.oo.oO',a:'..x...x...x...x.',k:'k.k...k.k.k...k.',s:'....s.......s...',h:'hhhhhhhhhhhhhhhh'},pre:{b:'o..o..o.o..o....',a:'........x.......',k:'k..k....k.......',h:'................'},
+  fx:(x,bar,st,t,q,bt)=>{if(x===0&&!(bar&1))noise(t,q*14,bt?.08:.06,'lowpass',260)}}),
+ kloof:SG(['C6 - - - A5 - - - F5 - G5 - A5 - - -','B5 - - - - - - - D6 - - - B5 - G5 -','A5 - - - C6 - - - E6 - - - D6 - C6 -','B5 - - - - - - - G5 - - - . . . .','A5 - - - C6 - - - F6 - - - E6 - C6 -','D6 - - - B5 - - - G5 - A5 - B5 - - -','C6 - - - E6 - - - G6 - - - E6 - D6 -','C6 - - - - - - - - - - - . . . .'],['F','G','Am','G','F','G','C','C'],
+  {bpm:[104,158],lw:'triangle',aw:'sine',ao:12,av:.024,bat:{b:'o..o..o.o..o..o.',a:'x.x.x.x.x.x.x.x.',k:'k......k..k.....',s:'....s.......s...',h:'..h...h...h...h.'},pre:{b:'o.......O.......',a:'x.x.x.x.x.x.x.x.',k:'................',h:'................'},
+  fx:(x,bar,st,t,q,bt,L,ch)=>{if(x===0)tone('sine',ch.t[2]+12,t,q*15,.02);if(x===0&&bar%4===0)noise(t,q*30,.03,'bandpass',900)}}),
+ zand:SG(['E5 - F5 - G#5 - - - F5 - E5 - - - - -','F5 - G#5 - A5 - - - G#5 - F5 - E5 - - -','B5 - - - A5 - G#5 - F5 - G#5 - E5 - - -','D5 - - - F5 - - - A5 - G#5 - F5 - E5 -','E6 - - - D6 - C6 - B5 - - - G#5 - - -','A5 - - - C6 - B5 - A5 - G#5 - F5 - - -','D5 - F5 - A5 - - - G#5 - - - F5 - D5 -','E5 - - - - - - - - - - - . . . .'],['E','F','E','Dm','E','F','Dm','E'],
+  {bpm:[100,164],lw:'p25',aw:'p12',ao:12,av:.026,bat:{b:'o..o..o.o..o..o.',a:'..x...x...x...x.',k:'k.....k.k.......',s:'....s.......s...',h:'..h...h...h...h.'},pre:{b:'o.......o..o....',a:'....x.......x...',k:'k...............',h:'................'},
+  fx:(x,bar,st,t,q,bt)=>{if((bt?[3,6,11,14]:[6,14]).includes(x))tom(t,x===6||x===14?300:220,bt?.3:.22)}}),
+ ijs:SG(['F#5 - - - D5 - - - B4 - - - D5 - F#5 -','G5 - - - - - - - B5 - - - A5 - G5 -','F#5 - - - A5 - - - D6 - - - C#6 - A5 -','E5 - - - - - - - C#5 - - - . . . .','B5 - - - - - A5 - F#5 - - - D5 - - -','D5 - E5 - G5 - - - B5 - - - D6 - - -','E6 - - - D6 - B5 - G5 - - - E5 - - -','F#5 - - - A#5 - - - C#6 - - - - - . .'],['Bm','G','D','A','Bm','G','Em','F#'],
+  {bpm:[92,150],lw:'sine',aw:'sine',ao:24,av:.014,bat:{b:'o...o...o...O...',a:'xxxxxxxxxxxxxxxx',k:'k.......k.k.....',s:'....s.......s...',h:'h.h.h.h.h.h.h.h.'},pre:{b:'o.......o.......',a:'x.x.x.x.x.x.x.x.',k:'k...............',h:'................'},
+  fx:(x,bar,st,t,q,bt,L)=>{if(L)tone('sine',L.n+12,t,q*1.3,bt?.035:.025)}}),
+ strand:SG(['E5 - G5 - - - E5 - C5 - - - D5 - E5 -','F5 - A5 - - - F5 - C6 - - - A5 - - -','G5 - B5 - - - D6 - B5 - - - G5 - A5 -','G5 - - - E5 - - - C5 - - - . . . .','A5 - C6 - - - A5 - E5 - - - G5 - A5 -','C6 - - - A5 - F5 - A5 - - - C6 - D6 -','D6 - - - B5 - G5 - B5 - - - D6 - - -','C6 - - - G5 - - - C6 - - - - - . .'],['C','F','G','C','Am','F','G','C'],
+  {bpm:[112,164],lw:'p25',aw:'sine',ao:12,av:.026,bat:{b:'o..5..O.o..5..O.',a:'..x..x.x..x..x.x',k:'k..k....k..k....',s:'....s.......s...',h:'h.hh.hh.h.hh.hh.'},pre:{b:'o..5....o..5....',a:'..x..x.x..x..x.x',k:'k.......k.......',h:'................'},
+  fx:(x,bar,st,t,q,bt)=>{if(x===0&&!(bar&1))noise(t,q*14,.04,'lowpass',700);if(bt&&x&1)noise(t,.02,.025,'highpass',9000)}})};
+const song=()=>SONGS[(phase==='travel'&&TRV?WORLDS[TRV.to]:TR).id]||SONGS.beek;
+const wv=w=>PW[w]||w,wvol=w=>w==='sine'||w==='triangle'?1.8:1;
 function mPlay(st,t,q){
  if(mMode==='boss'||mMode==='bossprep')return bossPlay(st%64,t,q);
- const bar=st>>4,x=st&15,ch=CHORD[BARS[bar]],L=LEAD[st];
- if(mMode==='battle'){
-  if(!(x&1))tone('triangle',ch.r+(x&2?12:0),t,q*1.7,.32);
-  tone(PW.p12,ch.t[x%3]+12,t,q*.8,.028);
-  if(L)tone(PW.p25,L.n,t,L.len*q*.95,.085);
-  if(x===0||x===8||x===10)kick(t);
-  if(x===4||x===12||(bar===7&&x>=13))noise(t,.12,.22,'bandpass',1800);
-  if(!(x&1))noise(t,.035,.06,'highpass',7000);
-  if(st===0)noise(t,.6,.1,'highpass',5000);
- }else{
-  if(!(x&3))tone('triangle',ch.r+(x===4||x===12?12:0),t,q*3.2,.26);
-  if(!(x&1))tone(PW.p12,ch.t[(x>>1)%3]+12,t,q*1.6,.028);
-  if(bar>=4&&L)tone(PW.p25,L.n-12,t,L.len*q*.9,.05);
-  if(x===0)kick(t);
-  if(x===4||x===12)noise(t,.03,.04,'highpass',8000);
- }
+ const sg=song(),bar=st>>4,x=st&15,ch=sg.B[bar%sg.B.length],L=sg.L[st],bt=mMode==='battle',P=bt?sg.bat:sg.pre,n=ch.t.length;
+ const c=P.b[x];if(c&&c!=='.'){let g=1;while(x+g<16&&P.b[x+g]==='.')g++;tone('triangle',ch.r+(c==='O'?12:c==='5'?7:0),t,q*g*.9,bt?.32:.26)}
+ if(P.a[x]==='x'){let k=0;for(let i=0;i<x;i++)if(P.a[i]==='x')k++;tone(wv(sg.aw),ch.t[k%n]+sg.ao,t,q*(bt?.8:1.6),sg.av*wvol(sg.aw))}
+ if(L){if(bt)tone(wv(sg.lw),L.n,t,L.len*q*.95,.085*wvol(sg.lw));else if(bar>=4)tone(wv(sg.lw),L.n-12,t,L.len*q*.9,.05*wvol(sg.lw))}
+ if(P.k[x]==='k')kick(t);
+ if(bt&&((P.s||'')[x]==='s'||(bar===7&&x>=13)))noise(t,.12,.22,'bandpass',1800);
+ if(P.h[x]==='h')noise(t,.035,bt?.06:.04,'highpass',bt?7000:8000);
+ if(bt&&st===0)noise(t,.6,.1,'highpass',5000);
+ if(sg.fx)sg.fx(x,bar,st,t,q,bt,L,ch);
 }
-function mTick(){while(mNext<AC.currentTime+.15){const q=60/({battle:168,boss:150,bossprep:92}[mMode]||126)/4;mPlay(mStep,mNext,q);mNext+=q;mStep=(mStep+1)%(mMode.startsWith('boss')?64:LEAD.length)}}
+function mTick(){while(mNext<AC.currentTime+.15){const bs=mMode.startsWith('boss'),sg=song(),q=60/(bs?(mMode==='boss'?150:92):sg.bpm[mMode==='battle'?1:0])/4;mPlay(mStep,mNext,q);mNext+=q;mStep=(mStep+1)%(bs?64:sg.L.length)}}
 function mStart(reset){if(!S.mus)return;try{const a=mInit();if(a.state==='suspended')a.resume();if(reset)mStep=0;if(reset||!mTimer)mNext=a.currentTime+.06;if(!mTimer)mTimer=setInterval(mTick,25)}catch(e){}}
 function mStop(){clearInterval(mTimer);mTimer=0}
 function mOff(){mStop();if(MG){MG.disconnect();MG=null}}
