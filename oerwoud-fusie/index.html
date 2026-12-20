@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oerwoud fusie</title>
-<meta name="claude:search" content="Een dino-samenvoegspel in de browser: koop eieren, sleep twee gelijke dino's op elkaar om een sterkere te krijgen en stuur je leger het slagveld op tegen wilde dino's en draken. Getekende dino's en vuurspuwende draken op een zandvlakte met een beek en oerwoud, met een collectie van vierentwintig soorten. Merge-game, auto-battler, dinosaurus- en drakenspel voor kinderen, met stoere 8-bit vechtmuziek en steen-papier-schaar: loopdino wint van vliegdino, vliegdino van draak, draak van loopdino. Met pantserdino's (ankylosaurus, stegosaurus, triceratops), vliegende draken en een eindbaas met kleintjes in elk derde level. Vanaf level 4 wisselt het slagveld: een rivier met brug, rotsblokken, een lavastroom en een kloof met hangbruggen.">
+<meta name="claude:search" content="Een dino-samenvoegspel in de browser: koop eieren, sleep twee gelijke dino's op elkaar om een sterkere te krijgen en stuur je leger het slagveld op tegen wilde dino's en draken. Getekende dino's en vuurspuwende draken op een zandvlakte met een beek en oerwoud, met een collectie van vierentwintig soorten. Merge-game, auto-battler, dinosaurus- en drakenspel voor kinderen, met stoere 8-bit vechtmuziek en enge eindbaasmuziek en steen-papier-schaar: loopdino wint van vliegdino, vliegdino van draak, draak van loopdino. Met pantserdino's (ankylosaurus, stegosaurus, triceratops), vliegende draken en een eindbaas met kleintjes in elk derde level. Vanaf level 4 wisselt het slagveld: een rivier met brug, rotsblokken, een lavastroom en een kloof met hangbruggen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -64,9 +64,6 @@ section h3{font-size:19px;margin:12px 0 6px}
 .dex canvas{width:64px;height:64px;display:block;margin:0 auto}
 .dex .lock{color:var(--muted);font-weight:400}
 section p{margin:0}
-.rps{display:grid;gap:6px;margin:8px 0 4px}.rps div{display:flex;align-items:center;gap:8px;font-weight:800}.rps i{font-style:normal;font-weight:400;color:var(--muted)}
-.rps canvas,section h3 canvas{width:48px;height:48px;flex:none;background:light-dark(#f3ead6,#0f2017);border-radius:10px}
-section h3:has(canvas){display:flex;align-items:center;gap:10px}
 ol{margin:6px 0 0;padding-left:20px}ol li{margin:4px 0}
 .note{color:var(--muted);font-size:14px;margin:8px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -106,35 +103,6 @@ ol{margin:6px 0 0;padding-left:20px}ol li{margin:4px 0}
 </div>
 <aside>
  <section>
-  <h2>Zo speel je</h2>
-  <ol>
-   <li>Koop een <b>loop-ei</b> (vecht van dichtbij, dikke huid) een <b>vlieg-ei</b> (spuwt van afstand, kwetsbaar) een <b>drakenei</b> (duurder, spuwt vuurballen die ook vijanden ernaast raken) of een <b>pantserei</b> (super dikke huid, houdt de klappen op).</li>
-   <li>Sleep twee <b>gelijke</b> dino's op elkaar: ze smelten samen tot één dino van een hoger niveau.</li>
-   <li>Zet loopdino's vooraan, draken in het midden en vliegdino's achteraan. Slepen naar een ander vak verplaatst of wisselt.</li>
-   <li>Vanaf level 4 verandert het slagveld steeds na drie levels: een rivier met brug, rotsblokken, een lavastroom en een diepe kloof. Loopdino's moeten via een brug of opening, draken mogen door de lava en vliegdino's vliegen overal overheen. Zet je dino's dus slim neer.</li>
-   <li>Elk derde level, aan het eind van elk terrein, wacht een <b>eindbaas</b>: een reuzenbeest met een paar kleintjes. Versla hem voor dubbele munten.</li>
-   <li>Druk op <b>Vechten!</b> Win je, dan krijg je munten en een zwaarder level. Verlies je, dan krijg je troostmunten.</li>
-  </ol>
-  <p class="note">Je voortgang blijft bewaard in deze browser.</p>
- </section>
- <section>
-  <h2>Wie wint van wie?</h2>
-  <div class="rps">
-   <div><canvas data-k="m"></canvas>Loopdino <i>wint van</i> <canvas data-k="r"></canvas>Vliegdino</div>
-   <div><canvas data-k="r"></canvas>Vliegdino <i>wint van</i> <canvas data-k="d"></canvas>Draak</div>
-   <div><canvas data-k="d"></canvas>Draak <i>wint van</i> <canvas data-k="m"></canvas>Loopdino</div>
-  </div>
-  <h3>Loopdino's: de beschermers</h3>
-  <p>Dikke huid: spuug van vliegdino's doet maar half zoveel pijn, en een klap van een loopdino doet vliegdino's extra pijn. Vijanden die een loopdino of pantserdino binnen bereik hebben, vallen die eerst aan. Zo beschermen lopers de dino's achter zich. Elke derde klap is een dreun die vijanden op de grond even verdooft.</p>
-  <h3>Vliegdino's: de verkenners</h3>
-  <p>Pikken draken in hun vleugels: anderhalf keer zoveel schade tegen draken. Ze vliegen over rivieren, rotsen, lava en kloven en schieten van ver.</p>
-  <h3>Draken: de vuurspuwers</h3>
-  <p>Vuur brandt dwars door de dikke huid van loopdino's: anderhalf keer zoveel schade. Een vuurbal raakt ook vijanden ernaast, en draken lopen door lava. Vanaf niveau 5 (Rookvleugel) kunnen draken vliegen.</p>
-  <h3>Pantserdino's: de muur</h3>
-  <p>Ankylosaurus, stegosaurus en triceratops in één familie. Super dikke huid: klappen, spuug en vuur doen veel minder pijn. Zelf slaan ze niet hard, maar vijanden vallen ze als eerste aan, zodat de rest van je leger heel blijft. Vuur van draken werkt nog het best tegen ze.</p>
-  <p class="note">Gele getallen met ! zijn extra schade, grijze getallen weinig schade.</p>
- </section>
- <section>
   <h2>Collectie</h2>
   <h3>Loopdino's</h3>
   <div class="dex" id="dexM"></div>
@@ -164,7 +132,7 @@ function col(key,l){const id=key+l;if(!CC.has(id)){const b=PAL[key][l-1],e=key==
 const FLASH={b:'#fff',d:'#f0f0f0',li:'#fff',a:'#fff',w:'#fff',eye:'#fff'};
 const SIL={b:'#b9b0a0',d:'#a39a8a',li:'#c9c0b0',a:'#a39a8a',w:'#b9b0a0',eye:'#a39a8a'};
 
-const stats=(k,l)=>{const m=1.5**(l-1);return k==='m'?{hp:70*m,dmg:11*m,range:26,spd:48,cd:.8}:k==='t'?{hp:110*m,dmg:4.5*m,range:24,spd:32,cd:1.1}:k==='d'?{hp:60*m,dmg:9*m,range:95,spd:40,cd:1.3}:{hp:40*m,dmg:10*m,range:160,spd:36,cd:1.15}};
+const stats=(k,l)=>{const m=1.5**(l-1);return k==='m'?{hp:70*m,dmg:11*m,range:26,spd:48,cd:.8}:k==='t'?{hp:110*m,dmg:4.5*m,range:24,spd:32,cd:1.1}:k==='d'?{hp:60*m,dmg:9*m,range:95,spd:40,cd:1.3}:{hp:34*m,dmg:7.5*m,range:145,spd:36,cd:1.15}};
 const rad=l=>13+l*2.3;
 const ur=u=>u.boss?(u.k==='r'?58:44):rad(u.l);
 const pw=l=>2.25**(l-1);
@@ -436,6 +404,32 @@ const LEAD=(()=>{const bars=['A4 - - - E5 - - - A5 - G5 - E5 - - -','F5 - E5 - C
  'A5 - - - G5 - F5 - E5 - - - C5 - - -','D5 - - - E5 - F5 - G5 - - - B4 - - -','C5 - B4 - A4 - C5 - E5 - A5 - C6 - B5 -','A5 - G#5 - - - E5 - B4 - - - G#4 - - -'];
  const tk=bars.join(' ').split(/\s+/),out=Array(tk.length).fill(null);let cur=null;
  tk.forEach((x,i)=>{if(x==='-'){if(cur)cur.len++}else if(x==='.')cur=null;else{const m=x.match(/^([A-G]#?)(\d)$/);cur={n:12*(+m[2]+1)+NN[m[1]],len:1};out[i]=cur}});return out})();
+function parseL(bars){const tk=bars.join(' ').split(/\s+/),out=Array(tk.length).fill(null);let cur=null;
+ tk.forEach((x,i)=>{if(x==='-'){if(cur)cur.len++}else if(x==='.')cur=null;else{const m=x.match(/^([A-G]#?)(\d)$/);cur={n:12*(+m[2]+1)+NN[m[1]],len:1};out[i]=cur}});return out}
+const BLEAD=parseL(['D5 - - - - - - - C#5 - - - D5 - - -','D#5 - - - - - - - D5 - - - C#5 - - -','D5 - F5 - A5 - - - G#5 - - - A5 - - -','A#5 - - - A5 - - - G#5 - - - E5 - C#5 -']);
+const BCH={Dm:{r:38,t:[62,65,69]},Eb:{r:39,t:[63,67,70]},A:{r:33,t:[61,64,67,70]}},BBARS=['Dm','Eb','Dm','A'];
+const pmode=()=>S.lvl%3===0?'bossprep':'prep';
+function tom(t,f){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f/2,t+.2);g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(MG);o.start(t);o.stop(t+.24)}
+function bossPlay(st,t,q){
+ const bar=st>>4,x=st&15,ch=BCH[BBARS[bar]],L=BLEAD[st],n=ch.t.length;
+ if(mMode==='boss'){
+  if(x%4!==1){tone('triangle',ch.r,t,q*.9,.36);tone(PW.p12,ch.r+12,t,q*.8,.03)}
+  if(!(x&1))tone(PW.p12,ch.t[(x>>1)%n],t,q*1.5,.024);
+  if(L){tone(PW.p25,L.n,t,L.len*q*.95,.08);tone('square',L.n-12,t,L.len*q*.9,.022)}
+  if(x===0){tone('sine',ch.t[0]+24,t,q*12,.035);tone('sine',ch.t[0]+30,t,q*12,.012)}
+  if(x===0||x===3||x===8||x===11)kick(t);
+  if(x===4||x===12)noise(t,.14,.2,'bandpass',1400);
+  if(bar===3&&x>=12)tom(t,[220,180,150,120][x-12]);
+  if(!(x&1))noise(t,.03,.035,'highpass',8000);
+  if(st===0)noise(t,.9,.11,'highpass',4000);
+ }else{
+  if(x===0)tone('triangle',ch.r,t,q*15,.32);
+  if(x===0||x===3)kick(t);
+  if((bar&1)&&L)tone(PW.p25,L.n-12,t,L.len*q*.9,.04);
+  if(x===8)tone('sine',ch.t[1]+12,t,q*7,.03);
+  if(x===12&&bar===3)tone('sine',ch.t[3]+12,t,q*4,.025);
+ }
+}
 const CHORD={Am:{r:45,t:[69,72,76]},F:{r:41,t:[65,69,72]},G:{r:43,t:[67,71,74]},E:{r:40,t:[64,68,71]}},BARS=['Am','F','G','E','F','G','Am','E'];
 const ac=()=>AC=AC||new(window.AudioContext||window.webkitAudioContext)();
 let MG=null,PW=null,NZ=null,mTimer=0,mStep=0,mNext=0,mMode='prep';
@@ -447,6 +441,7 @@ function tone(w,m,t,dur,v){const o=AC.createOscillator(),g=AC.createGain();if(ty
 function noise(t,dur,v,ft,f){const n=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();n.buffer=NZ;fl.type=ft;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(fl).connect(g).connect(MG);n.start(t,Math.random()*.5);n.stop(t+dur+.02)}
 function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(MG);o.start(t);o.stop(t+.18)}
 function mPlay(st,t,q){
+ if(mMode==='boss'||mMode==='bossprep')return bossPlay(st%64,t,q);
  const bar=st>>4,x=st&15,ch=CHORD[BARS[bar]],L=LEAD[st];
  if(mMode==='battle'){
   if(!(x&1))tone('triangle',ch.r+(x&2?12:0),t,q*1.7,.32);
@@ -464,7 +459,7 @@ function mPlay(st,t,q){
   if(x===4||x===12)noise(t,.03,.04,'highpass',8000);
  }
 }
-function mTick(){while(mNext<AC.currentTime+.15){const q=60/(mMode==='battle'?168:126)/4;mPlay(mStep,mNext,q);mNext+=q;mStep=(mStep+1)%LEAD.length}}
+function mTick(){while(mNext<AC.currentTime+.15){const q=60/({battle:168,boss:150,bossprep:92}[mMode]||126)/4;mPlay(mStep,mNext,q);mNext+=q;mStep=(mStep+1)%(mMode.startsWith('boss')?64:LEAD.length)}}
 function mStart(reset){if(!S.mus)return;try{const a=mInit();if(a.state==='suspended')a.resume();if(reset)mStep=0;if(reset||!mTimer)mNext=a.currentTime+.06;if(!mTimer)mTimer=setInterval(mTick,25)}catch(e){}}
 function mStop(){clearInterval(mTimer);mTimer=0}
 function mOff(){mStop();if(MG){MG.disconnect();MG=null}}
@@ -491,7 +486,6 @@ function ui(){
  $('pwT').textContent='Jij '+a;$('pwE').textContent='Wild '+b;$('pwB').style.width=(a+b?a/(a+b)*100:50)+'%';
  $('snd').textContent=S.snd?'Geluid aan':'Geluid uit';$('mus').textContent=S.mus?'Muziek aan':'Muziek uit';$('speed').textContent='Snelheid ×'+speed;
 }
-function rps(){const d=Math.min(2,window.devicePixelRatio||1);document.querySelectorAll('canvas[data-k]').forEach(c=>{c.width=c.height=48*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const k=c.dataset.k;drawDino(g,k,3,k==='m'?24:k==='d'?28:26,k==='d'?44:k==='m'?43:46,k==='d'?.55:.7,1,1,{noShadow:k==='r'})})}
 function dex(){
  const d=Math.min(2,window.devicePixelRatio||1);
  ['m','r','d','t'].forEach(k=>{const box=$({m:'dexM',r:'dexR',d:'dexD',t:'dexT'}[k]);box.innerHTML=NAMES[k].map((n,i)=>`<div><canvas width="${64*d}" height="${64*d}"></canvas><span class="${i<S.best[k]?'':'lock'}">${i<S.best[k]?n:'?'}<br>niv. ${i+1}</span></div>`).join('');
@@ -511,7 +505,7 @@ function fight(){
  U=[];S.grid.forEach((u,i)=>{if(u){const p=pCell(i);U.push(mk(0,u.k,u.l,p.x,p.y+20))}});
  EN.forEach((u,i)=>{if(u){const p=eCell(i);U.push(mk(1,u.k,u.l,p.x,p.y+20,u.boss?u:null))}});
  for(let i=U.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[U[i],U[j]]=[U[j],U[i]]}
- phase='battle';endT=0;battleT=0;snd(200,.35,'sawtooth',.05,90);setMode('battle');ui();
+ phase='battle';endT=0;battleT=0;snd(200,.35,'sawtooth',.05,90);setMode(S.lvl%3===0?'boss':'battle');ui();
 }
 function mk(side,k,l,x,y,b){const s=stats(k,b?b.bl:l);if(b){s.hp*=1.5;s.dmg*=1.1;s.spd*=.8}return{side,k,l,x,y,hp:s.hp,max:s.hp,...s,boss:!!b,name:b?b.name:'',pv:b?pw(b.bl)*1.65:pw(l),t:Math.random()*.5,tg:null,rt:0,hit:0,lg:0,br:0,hits:0,st:0,dir:side?-1:1,mv:false,ph:Math.random()*6}}
 function finish(win){
@@ -609,7 +603,7 @@ const drop=e=>{
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',()=>{drag=null;hover=-1});
 
 $('buyM').onclick=()=>buy('m');$('buyR').onclick=()=>buy('r');$('buyD').onclick=()=>buy('d');$('buyT').onclick=()=>buy('t');$('fight').onclick=fight;
-$('ovB').onclick=()=>{$('ov').hidden=true;setupLevel();ui();mMode='prep';mStart(true)};
+$('ovB').onclick=()=>{$('ov').hidden=true;setupLevel();ui();mMode=pmode();mStart(true)};
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?3:1;ui()};
 $('snd').onclick=()=>{S.snd=!S.snd;save();ui()};
 $('mus').onclick=()=>{S.mus=!S.mus;save();ui();S.mus?mStart(true):mOff()};
@@ -618,7 +612,7 @@ let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Zeke
 function resize(){const d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);paintBg(d)}
 function start(data){
  let s=data&&data.S;if(!ok(s)){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){s=null}}
- S=ok(s)?s:fresh();S.best.d=S.best.d||0;S.best.t=S.best.t||0;S.mus=S.mus!==false;resize();setupLevel();ui();dex();rps();requestAnimationFrame(loop);
+ S=ok(s)?s:fresh();S.best.d=S.best.d||0;S.best.t=S.best.t||0;S.mus=S.mus!==false;resize();setupLevel();ui();dex();mMode=pmode();requestAnimationFrame(loop);
  document.fonts&&document.fonts.ready.then(dex);
 }
 addEventListener('resize',()=>{const d=Math.min(2,window.devicePixelRatio||1);if(cv.width!==W*d)resize()});
