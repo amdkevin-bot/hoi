@@ -1,0 +1,128 @@
+verdiepingen:
+  1e:
+    bron:
+      bestand: bron/plattegrond-1e.pdf
+      pagina: 1
+      crop:
+      - 0.1735
+      - 0.176
+      - 0.2615
+      - 0.411
+      schaal: 100.0
+      wis:
+      - - 0.254
+        - 0.359
+        - 0.2615
+        - 0.411
+    notities: 'Apartment type A (units 1.1 to 1.5 on the gallery wing), first floor, access from the gallery at the top edge.
+
+      Front door at the top edge opens inward into the entrance hall (entree 7.8 m2) in the top centre.
+
+      Bedroom 1 (12.6 m2) top left, with a window in the top wall to the gallery; door from the hall on its right side.
+
+      Bedroom 2 (6.8 m2) top right, with a window in the top wall to the gallery; door from the hall on its left side.
+
+      A meter cupboard (mk) is a small closet in the hall next to bedroom 2.
+
+      Toilet (0.9 m2) in the centre, with a wall-hung toilet and a small hand basin, door from the hall.
+
+      Bathroom (5.5 m2) middle left, tiled floor, with a washbasin at the top wall, a toilet at the right wall and a walk-in
+      shower in the bottom left corner. Door from the hall on its right side.
+
+      Storage/technical room (berging/techniek 5.8 m2) middle right, with washing machine (WM) and dryer (WD) positions along
+      the bottom wall. Door from the hall.
+
+      Living room with open kitchen (woonkamer/keuken 28.5 m2) across the full width at the bottom. The kitchen is a straight
+      run of base units along the top wall of the living room, left side, with a fridge (kk) at its right end.
+
+      The living room has windows in the bottom wall (merk 01) and a door at the bottom left leading to the balcony.
+
+      Balcony (7.5 m2) bottom left, outside the facade, only under the left part of the living room.
+
+      No doors or windows in the left and right side walls: these are party walls with the neighbouring apartments.
+
+      No fireplace, no built-in wardrobes, no second bathroom. Nothing else is drawn.'
+    ruimtes:
+      slaapkamer1:
+        naam: Slaapkamer 1
+        oppervlakte: 12,6 m²
+        positie: top left
+        label:
+        - 0.27
+        - 0.22
+        nat: false
+      entree:
+        naam: Entree
+        oppervlakte: 7,8 m²
+        positie: top centre
+        label:
+        - 0.54
+        - 0.11
+        nat: false
+      slaapkamer2:
+        naam: Slaapkamer 2
+        oppervlakte: 6,8 m²
+        positie: top right
+        label:
+        - 0.78
+        - 0.24
+        nat: false
+      toilet:
+        naam: Toilet
+        oppervlakte: 0,9 m²
+        positie: centre
+        label:
+        - 0.645
+        - 0.33
+        nat: true
+      badkamer:
+        naam: Badkamer
+        oppervlakte: 5,5 m²
+        positie: middle left
+        label:
+        - 0.26
+        - 0.42
+        nat: true
+      berging:
+        naam: Berging/techniek
+        oppervlakte: 5,8 m²
+        positie: middle right
+        label:
+        - 0.77
+        - 0.42
+        nat: false
+      woonkamer:
+        naam: Woonkamer/keuken
+        oppervlakte: 28,5 m²
+        positie: bottom centre, full width
+        label:
+        - 0.5
+        - 0.66
+        nat: false
+      balkon:
+        naam: Balkon
+        oppervlakte: 7,5 m²
+        positie: bottom left, outside the facade
+        label:
+        - 0.27
+        - 0.85
+        nat: false
+instellingen:
+  presentatie:
+    stijl: lijn_wit
+  schaduw:
+    algemeen: sterk
+    buiten_contour_methode: ai
+    alleen_contact: false
+  licht:
+    richting: auto
+  vloer:
+    materiaal: gietvloer
+  meubilair:
+    kleurstijl: zwart_wit
+  grafisch:
+    wandkleur: wit
+    ruimtenamen: true
+    oppervlaktes: true
+    schaalbalk: true
+    kader: true
