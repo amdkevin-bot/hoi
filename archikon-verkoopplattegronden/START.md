@@ -1,4 +1,4 @@
-# Archikon | Verkoopplattegronden 0.3
+# Archikon | Verkoopplattegronden 0.4
 
 Voor Claude Code op een lokale computer met Python 3.11 of nieuwer. Geen SketchUp of Blender nodig.
 
