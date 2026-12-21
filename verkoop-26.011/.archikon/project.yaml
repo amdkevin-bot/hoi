@@ -1,1 +1,4 @@
 naam: verkoop-26.011
+instellingen:
+  model:
+    provider: google
