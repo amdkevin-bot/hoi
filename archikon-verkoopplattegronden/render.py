@@ -201,6 +201,8 @@ def opdracht(project,type_,verdieping,a):
     im,ppm=read_plan(bestand,a.page or bron.get('pagina',1),crop,a.hide or bron.get('verbergen') or [],a.schaal or bron.get('schaal'))
     if min(im.size)<50:
         fout('Uitsnede is te klein of de tekening is leeg.')
+    rand=round(max(im.size)*0.04)           # wit papier rondom, nodig voor marge, schaalbalk en buitenschaduw
+    im=ImageOps.expand(im,rand,'white')
     w,h=min(RATIOS,key=lambda t:abs(im.width*t[1]/(im.height*t[0])-1))
     unit=3000//max(w,h)
     frame=(w*unit,h*unit)
