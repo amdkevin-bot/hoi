@@ -18,7 +18,7 @@ RATIOS=[(1,1),(3,4),(4,3),(2,3),(3,2),(4,5),(5,4),(9,16),(16,9)]
 SLEUTEL={'google':'GEMINI_API_KEY','openai':'OPENAI_API_KEY'}
 EENHEID={1:25.4,2:304.8,4:1,5:10,6:1000}     # DXF $INSUNITS naar millimeter
 
-def read_plan(bestand,pagina,crop,verbergen,schaal):
+def read_plan(bestand,pagina,crop,verbergen,schaal,wis=()):
     """Geeft (beeld, pixels per meter of None)."""
     import pymupdf
     from PIL import Image
@@ -36,7 +36,11 @@ def read_plan(bestand,pagina,crop,verbergen,schaal):
             z=3000/max(clip.width,clip.height)
             pix=p.get_pixmap(matrix=pymupdf.Matrix(z,z),clip=clip,alpha=False,annots=False)
             ppm=z/(0.0254/72*schaal) if schaal else None
-            return Image.frombytes('RGB',(pix.width,pix.height),pix.samples),ppm
+            im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples)
+            from PIL import ImageDraw
+            for a,b,c,d in wis:          # vlakken van buurwoningen wit maken, in fracties van de pagina
+                ImageDraw.Draw(im).rectangle([(a-x)/(u-x)*im.width,(b-y)/(v-y)*im.height,(c-x)/(u-x)*im.width,(d-y)/(v-y)*im.height],fill='white')
+            return im,ppm
     if bestand.suffix.lower()!='.dxf':
         fout('Kies een PDF of DXF.')
     import ezdxf, matplotlib
@@ -198,7 +202,7 @@ def opdracht(project,type_,verdieping,a):
     x,y,u,v=crop
     if not (0<=x<u<=1 and 0<=y<v<=1):
         fout('Controleer de uitsnede: links boven rechts onder als fracties van 0 tot 1.')
-    im,ppm=read_plan(bestand,a.page or bron.get('pagina',1),crop,a.hide or bron.get('verbergen') or [],a.schaal or bron.get('schaal'))
+    im,ppm=read_plan(bestand,a.page or bron.get('pagina',1),crop,a.hide or bron.get('verbergen') or [],a.schaal or bron.get('schaal'),bron.get('wis') or [])
     if min(im.size)<50:
         fout('Uitsnede is te klein of de tekening is leeg.')
     rand=round(max(im.size)*0.04)           # wit papier rondom, nodig voor marge, schaalbalk en buitenschaduw

@@ -19,6 +19,8 @@ Niveau kiezen met vlaggen vóór de opdracht: geen (project), `--type A`, `--typ
     PY S/instellingen.py [niveau] kies MAP/keuzeblad-vloer.yaml 3
     PY S/instellingen.py kosten        PY S/instellingen.py projecten        PY S/instellingen.py toon
 
+Bij een blad met meerdere woningen maakt `bron --wis LINKS BOVEN RECHTS ONDER` (fracties van de pagina, herhaalbaar) delen van buurwoningen binnen de uitsnede wit.
+
 Waarden mogen in het Nederlands zoals in het menu ("honingkleurig eiken", "aan", "uit"). Instellingen met vrije invoer accepteren ook een eigen omschrijving of kleurcode. Zonrichting: een windrichting op het beeld, een hoek in graden (0 = licht komt van boven, met de klok mee) of "geografisch" met licht.noord_hoek, licht.datum en licht.tijd; het script rekent dan de zonnestand voor de locatie uit. Objectvelden: actie (behouden, vervangen, verwijderen, toevoegen), type, afmetingen_mm, positie, kleur, materiaal, stoffering, houtsoort, afwerking, vorm, stijl, zitplaatsen, omschrijving. Objecttypen staan onderaan catalogus.yaml.
 
 Secties voor kopieer en herstel: materialen, inrichting, licht, stijl, of een sectienaam of losse sleutel (vloer, keuken, badkamer, grafisch, schaduw, buiten, aankleding, presentatie, model).

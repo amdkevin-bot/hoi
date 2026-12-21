@@ -410,6 +410,8 @@ def cmd_bron(project,a):
             bron[veld]=getattr(a,veld)
     if a.verberg:
         bron['verbergen']=a.verberg
+    if a.wis:
+        bron['wis']=a.wis
     if a.notities:
         v['notities']=Path(a.notities).read_text(encoding='utf-8-sig').strip()
     project.bewaar_type(a.type,data)
@@ -547,6 +549,7 @@ def main():
     s=sub.add_parser('object'); s.add_argument('naam'); s.add_argument('waarden',nargs='*'); s.add_argument('--verwijder',action='store_true')
     s=sub.add_parser('bron'); s.add_argument('--bestand'); s.add_argument('--pagina',type=int); s.add_argument('--crop',type=float,nargs=4)
     s.add_argument('--schaal',type=float); s.add_argument('--verberg',action='append'); s.add_argument('--notities')
+    s.add_argument('--wis',type=float,nargs=4,action='append',help='vlak wit maken (PDF), links boven rechts onder als fracties van de pagina')
     s=sub.add_parser('referenties'); s.add_argument('waarden',nargs='*'); s.add_argument('--bestand'); s.add_argument('--gewicht',type=float)
     s.add_argument('--kenmerken'); s.add_argument('--wis',action='store_true')
     s=sub.add_parser('preset'); s.add_argument('actie',choices=['opslaan','toepassen','lijst']); s.add_argument('naam',nargs='?')
