@@ -109,7 +109,7 @@ verdiepingen:
         nat: false
 instellingen:
   presentatie:
-    stijl: lijn_wit
+    stijl: fotorealistisch
   schaduw:
     algemeen: sterk
     buiten_contour_methode: ai
@@ -120,6 +120,7 @@ instellingen:
     materiaal: gietvloer
   meubilair:
     kleurstijl: zwart_wit
+    modus: nieuw
   grafisch:
     wandkleur: wit
     ruimtenamen: true

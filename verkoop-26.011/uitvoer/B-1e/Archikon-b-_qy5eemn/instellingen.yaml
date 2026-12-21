@@ -1,0 +1,202 @@
+instellingen:
+  model:
+    provider: google
+    kwaliteit: normaal
+    varianten: 1
+    max_kosten_per_beeld: 0.5
+    max_kosten_per_project: 10
+    google_model: gemini-nano-banana-3
+    openai_model: gpt-image-2.6-sunburst
+  presentatie:
+    stijl: fotorealistisch
+    meng_met: null
+    meng_percentage: 0
+  referenties:
+  - bestand: referenties/referentie-1.png
+    gewicht: 20
+    kenmerken: soft natural top-down daylight, warm honey oak, cream upholstery, dark brown walls, calm lived-in atmosphere
+  - bestand: referenties/referentie-2.webp
+    gewicht: 40
+    kenmerken: warm mid-tone oak planks, cool grey large-format tiles, grey cut walls with detailed window frames, long diagonal
+      sun patches, rugs and plants, greige upholstery
+  - bestand: referenties/referentie-3.webp
+    gewicht: 40
+    kenmerken: 'same family as the previous sample: mid-tone oak, grey tiles, soft drop shadow around the building, restrained
+      styled furniture'
+  - bestand: referenties/wand-wit.png
+    alleen: wand
+  - bestand: referenties/meubels-zwart-wit.png
+    alleen: meubels
+  interieur:
+    stijl: scandinavisch_japandi
+  meubilair:
+    modus: nieuw
+    kleurstijl: zwart_wit
+  licht:
+    richting: auto
+    hoek: null
+    noord_hoek: null
+    datum: null
+    tijd: null
+    breedtegraad: 51.5
+    lengtegraad: 3.89
+    zonhoogte: 35
+    intensiteit: gemiddeld
+    temperatuur: warm_neutraal
+    karakter: ochtend
+    openingen: null
+    indirect_ruimtes: null
+  schaduw:
+    algemeen: sterk
+    contact: gemiddeld
+    buiten_contour: subtiel
+    buiten_contour_methode: ai
+    lengte: volgt_zonhoogte
+    alleen_contact: false
+  vloer:
+    materiaal: gietvloer
+    houtkleur: naturel_eiken
+    patroon: brede_planken
+    richting: doorlopend
+  keuken:
+    fronten_kleur: zandkleur
+    werkblad: licht_natuursteen
+    ontwerpmodus: false
+  badkamer:
+    tegel_materiaal: keramisch
+    tegel_kleur: warmgrijs
+    indeling_wijzigen: false
+  aankleding:
+    planten: subtiel
+    personen: geen
+    accessoires: gestyled
+  buiten:
+    verharding: terrastegels
+  grafisch:
+    wandkleur: wit
+    lijnwerk: verfijnd
+    achtergrond: wit
+    deurdraairichtingen: true
+    raamdraairichtingen: false
+    isolatiearcering: false
+    constructiearcering: false
+    installatiesymbolen: false
+    ruimtenamen: true
+    oppervlaktes: true
+    maatvoering: false
+    noordpijl: false
+    schaalbalk: true
+    kader: true
+    tekstkleur: '#2b2b2b'
+    lijnwerk_overlay: 0
+  uitvoer:
+    vergelijkingsblad: true
+    modus: interactief
+verdieping:
+  bron:
+    bestand: bron/plattegrond-1e.pdf
+    pagina: 1
+    crop:
+    - 0.545
+    - 0.482
+    - 0.708
+    - 0.616
+    schaal: 100.0
+  notities: 'Apartment type B (units 1.7, 1.8 and 1.9 on the short wing), first floor. The gallery runs along the LEFT edge;
+    the front door is in the left wall and opens inward into the entrance hall (entree 7.7 m2), left middle.
+
+    Bedroom 2 (6.6 m2) top left, with a window in the left wall to the gallery; door from the hall at its bottom right.
+
+    A meter cupboard (mk) is a small closet in the hall, right of bedroom 2.
+
+    Toilet (0.9 m2) top centre, small, with a wall-hung toilet and a hand basin; door from the hall.
+
+    Storage/technical room (berging/techniek 6.1 m2) top centre-right, with washing machine (WM) and dryer (WD) positions
+    along its right wall; door from the hall at the bottom.
+
+    Bedroom 1 (12.6 m2) bottom left, with a window in the left wall to the gallery; door from the hall in its top wall.
+
+    Bathroom (5.5 m2) bottom centre, tiled floor, with a toilet at the top wall, a washbasin at the left wall and a walk-in
+    shower in the bottom right corner; door from the hall in its top wall.
+
+    Living room with open kitchen (woonkamer/keuken 27.6 m2) on the right, full height of the apartment. The kitchen is a
+    straight run of base units along the left wall of the living room, against the bathroom, with a fridge (kk) at its top
+    end.
+
+    The living room has two windows in the right facade (merk 03) and a door in its top right corner leading to the balcony.
+
+    Balcony (7.8 m2) top right, outside the facade, above the right part of the living room.
+
+    No openings in the top and bottom walls: party walls with the neighbouring apartments.
+
+    No fireplace, no built-in wardrobes, no second bathroom. Nothing else is drawn.'
+  ruimtes:
+    slaapkamer2:
+      naam: Slaapkamer 2
+      oppervlakte: 6,6 m²
+      positie: top left
+      label:
+      - 0.158
+      - 0.182
+      nat: false
+    entree:
+      naam: Entree
+      oppervlakte: 7,7 m²
+      positie: left middle
+      label:
+      - 0.138
+      - 0.417
+      nat: false
+    toilet:
+      naam: Toilet
+      oppervlakte: 0,9 m²
+      positie: top centre
+      label:
+      - 0.332
+      - 0.304
+      nat: true
+    berging:
+      naam: Berging/techniek
+      oppervlakte: 6,1 m²
+      positie: top centre-right
+      label:
+      - 0.41
+      - 0.182
+      nat: false
+    slaapkamer1:
+      naam: Slaapkamer 1
+      oppervlakte: 12,6 m²
+      positie: bottom left
+      label:
+      - 0.206
+      - 0.746
+      nat: false
+    badkamer:
+      naam: Badkamer
+      oppervlakte: 5,5 m²
+      positie: bottom centre
+      label:
+      - 0.448
+      - 0.756
+      nat: true
+    woonkamer:
+      naam: Woonkamer/keuken
+      oppervlakte: 27,6 m²
+      positie: right, full height
+      label:
+      - 0.691
+      - 0.671
+      nat: false
+    balkon:
+      naam: Balkon
+      oppervlakte: 7,8 m²
+      positie: top right, outside the facade
+      label:
+      - 0.894
+      - 0.286
+      nat: false
+px_per_m: 185.71990401394316
+lichthoek: null
+zonhoogte: 35.0
+woningtype: B
+verdiepingsnaam: 1e

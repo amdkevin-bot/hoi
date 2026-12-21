@@ -1,0 +1,81 @@
+IMAGE 1 is the only geometry source. Any further images are style samples only. Create one residential sales floor plan: an exact orthographic view from straight above, full original frame, same orientation, white paper around the plan. Keep every exterior and interior wall, opening, window, door, sliding door, stair, column, kitchen run, sanitary fixture, built-in cupboard, balcony and terrace outline in its source position, size and proportion. Never mirror, crop, rotate, shift or rescale the plan. Never add, remove or move walls and doors. Never invent building parts that are not drawn: no extra balcony, terrace, loggia, outdoor paving, step or canopy. A door that swings outward over white paper stays a door over white paper. Every window and glazed opening in every facade stays glazed, also in side facades; never turn a facade with windows into a solid wall. Draw only the sanitary fixtures and appliances that are drawn in the source, same number and type: never add a shower, bathtub, basin, toilet, washing machine or drying rack. Storage rooms, meter cupboards, shafts and technical rooms stay empty apart from what is drawn, and their floors follow the adjoining dry rooms unless stated otherwise. No perspective and no visible vertical wall faces. Opaque walls block sunlight.
+
+PRESENTATION
+Presentation style: fully photorealistic top-down render with physically plausible materials, light and soft global illumination.
+Style samples, in the order of the images after IMAGE 1. Take only material, colour, light and level of detail from them. Never copy their layout, rooms, furniture positions, people or lettering.
+IMAGE 2: secondary influence (about 20% of the look): soft natural top-down daylight, warm honey oak, cream upholstery, dark brown walls, calm lived-in atmosphere.
+IMAGE 3: strong influence (about 40% of the look): warm mid-tone oak planks, cool grey large-format tiles, grey cut walls with detailed window frames, long diagonal sun patches, rugs and plants, greige upholstery.
+IMAGE 4: strong influence (about 40% of the look): same family as the previous sample: mid-tone oak, grey tiles, soft drop shadow around the building, restrained styled furniture.
+IMAGE 5: wall sample only. Take from it nothing but how the cut walls are filled and outlined. Ignore its floors, furniture, light, plants, lettering and any wall height.
+IMAGE 6: furniture sample only. Take from it nothing but the colour palette, materials and shapes of the furniture and rugs. Ignore its layout, walls, floors, light and lettering.
+
+MATERIALS
+Dry rooms floor: seamless cast resin floor, wide straight planks, about 260 mm wide.
+Laying direction: one continuous direction through all dry rooms, boards aligned across door openings.
+Wet rooms (bathroom, toilet, shower, laundry) get the wet room finish below, with a clean transition at thresholds.
+Wet room floor: ceramic tiles.
+Wet room tile colour: warmgrijs.
+Keep every sanitary fixture exactly as drawn: same type, same position, same number. A bathtub stays a bathtub, a shower stays a shower.
+Kitchen fronts colour: sand.
+Kitchen worktop: honed light natural stone with faint veining.
+Keep the drawn kitchen layout exactly: same run, same island or no island, hob and sink at the drawn positions.
+
+FURNITURE AND STYLING
+Furniture: design a new fitting furniture layout inside the existing building geometry. Use true furniture sizes at the scale of the plan, keep all door openings, door swings and walking routes of at least 900 mm free, respect functional zones. Never shrink furniture to make rooms look larger.
+Interior style: warm Scandinavian meets Japandi: pale to natural oak, linen and wool, low calm furniture, off-white and warm greige, one muted green accent.
+Furniture colour scheme: strong black and white contrast: white sofas, black chairs and bedding, grey geometric rugs, no warm colours in the furniture.
+Plants: the drawn plants plus at most two small plants on existing furniture.
+People: none. Draw no people.
+Accessories: styled but restrained: cushions, a throw, a few objects on tables, only on furniture that is drawn.
+All objects and people at true scale relative to the plan.
+
+LIGHT AND SHADOW
+Choose one single coherent sun direction that enters through the largest existing glazing, and use it everywhere.
+Sun elevation about 35 degrees: a shadow is about 1.4 times as long as the object is high (a 0.75 m high table throws a shadow of about 1.1 m at plan scale).
+Sunlight enters only through existing exterior glazing.
+Direct sunlight: clearly visible light patches with moderate contrast.
+Light colour temperature: warm neutral, whites stay white.
+Light character: soft morning light.
+Overall shadow strength: strong.
+Contact shadows where objects touch the floor: medium.
+Drop shadow of the building onto the paper outside the building outline: subtle.
+
+OUTDOOR SPACE, only inside drawn balcony, terrace and garden limits
+Outdoor surface inside the drawn limits: pale stone pavers.
+
+GRAPHICS
+Colour of all cut walls: pure white wall fill with a fine mid-grey outline, flat and clean, only a soft narrow shadow on the floor beside the walls.
+Line work: refined thin technical lines.
+Show every drawn door swing arc exactly as drawn. Sliding doors stay sliding doors and get no swing arc.
+Remove window opening symbols.
+No insulation hatching. Walls are evenly filled.
+No structural hatching. Walls are evenly filled.
+Remove installation symbols such as sockets, switches and ventilation symbols.
+The wall colour above overrides the wall colours seen in the style samples.
+Background: pure white paper. Keep the white margin around the plan.
+Draw no text at all: no room names, areas, dimensions, numbers, labels, logo or north arrow. Remove any lettering that is in IMAGE 1.
+
+ROOMS, these room instructions override the general settings above
+- Slaapkamer 1, top left: follow the general settings.
+- Entree, top centre: follow the general settings.
+- Slaapkamer 2, top right: follow the general settings.
+- Toilet (wet room), centre: follow the general settings.
+- Badkamer (wet room), middle left: follow the general settings.
+- Berging/techniek, middle right: follow the general settings.
+- Woonkamer/keuken, bottom centre, full width: follow the general settings.
+- Balkon, bottom left, outside the facade: follow the general settings.
+
+PROJECT FACTS about IMAGE 1, these override everything above
+Apartment type A (units 1.1 to 1.5 on the gallery wing), first floor, access from the gallery at the top edge.
+Front door at the top edge opens inward into the entrance hall (entree 7.8 m2) in the top centre.
+Bedroom 1 (12.6 m2) top left, with a window in the top wall to the gallery; door from the hall on its right side.
+Bedroom 2 (6.8 m2) top right, with a window in the top wall to the gallery; door from the hall on its left side.
+A meter cupboard (mk) is a small closet in the hall next to bedroom 2.
+Toilet (0.9 m2) in the centre, with a wall-hung toilet and a small hand basin, door from the hall.
+Bathroom (5.5 m2) middle left, tiled floor, with a washbasin at the top wall, a toilet at the right wall and a walk-in shower in the bottom left corner. Door from the hall on its right side.
+Storage/technical room (berging/techniek 5.8 m2) middle right, with washing machine (WM) and dryer (WD) positions along the bottom wall. Door from the hall.
+Living room with open kitchen (woonkamer/keuken 28.5 m2) across the full width at the bottom. The kitchen is a straight run of base units along the top wall of the living room, left side, with a fridge (kk) at its right end.
+The living room has windows in the bottom wall (merk 01) and a door at the bottom left leading to the balcony.
+Balcony (7.5 m2) bottom left, outside the facade, only under the left part of the living room.
+No doors or windows in the left and right side walls: these are party walls with the neighbouring apartments.
+No fireplace, no built-in wardrobes, no second bathroom. Nothing else is drawn.
