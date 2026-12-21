@@ -1,6 +1,5 @@
 instellingen:
-  presentatie:
-    stijl: lijn_wit
+  presentatie: {}
   schaduw:
     algemeen: sterk
     buiten_contour_methode: ai
