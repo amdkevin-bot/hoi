@@ -109,7 +109,9 @@ verdiepingen:
         nat: false
 instellingen:
   presentatie:
-    stijl: lijn_wit
+    stijl: eigen_referentie
+    meng_met: lijn_wit
+    meng_percentage: 50
   schaduw:
     algemeen: sterk
     buiten_contour_methode: ai
@@ -121,9 +123,11 @@ instellingen:
   meubilair:
     kleurstijl: zwart_wit
     modus: nieuw
+    stijlvoorbeeld: false
   grafisch:
     wandkleur: wit
     ruimtenamen: true
     oppervlaktes: true
     schaalbalk: true
     kader: true
+    wandvoorbeeld: false

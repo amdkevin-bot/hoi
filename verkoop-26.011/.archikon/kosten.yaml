@@ -73,3 +73,13 @@
   kwaliteit: normaal
   usd: 0.051
   omschrijving: C 1e impressie-google-1
+- tijd: '2026-12-21T18:44:10'
+  provider: google
+  kwaliteit: normaal
+  usd: 0.051
+  omschrijving: A 1e impressie-google-1
+- tijd: '2026-12-21T18:44:58'
+  provider: google
+  kwaliteit: normaal
+  usd: 0.051
+  omschrijving: C 1e impressie-google-1

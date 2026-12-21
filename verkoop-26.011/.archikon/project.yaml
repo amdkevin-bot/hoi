@@ -2,3 +2,10 @@ naam: verkoop-26.011
 instellingen:
   model:
     provider: google
+  referenties:
+  - bestand: /home/user/hoi/verkoop-26.011/referenties/stijl-type-B.png
+    gewicht: 100
+    kenmerken: 'This is the house style for this project set: flat 2D plan on white paper, pure white cut walls with a thin
+      dark outline and a soft shadow cast beside them, pale off-white plank floors with faint line hatching, warm grey tiles
+      in wet rooms, furniture and sanitary ware as thin dark line drawings with light flat fills, black chairs and bedding,
+      white sofa, sand kitchen fronts, no insulation hatching, no photographic textures'
