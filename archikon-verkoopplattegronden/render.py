@@ -218,6 +218,9 @@ def opdracht(project,type_,verdieping,a):
     wand=(promptbouw.catalogus()['index']['grafisch.wandkleur']['opties'].get(haal(inst,'grafisch.wandkleur')) or {}).get('voorbeeld')
     if wand and haal(inst,'grafisch.wandvoorbeeld',True):
         refs.append({'bestand':wand,'alleen':'wand'})
+    meubels=(promptbouw.catalogus()['index']['meubilair.kleurstijl']['opties'].get(haal(inst,'meubilair.kleurstijl')) or {}).get('voorbeeld')
+    if meubels and haal(inst,'meubilair.stijlvoorbeeld',True) and haal(inst,'meubilair.modus')!='ongemeubileerd':
+        refs.append({'bestand':meubels,'alleen':'meubels'})
     inst['referenties']=refs
     tekst=promptbouw.bouw(inst,vloer,ppm,frame[0],notities)
     hoek,zonhoogte,toelichting=promptbouw.lichtrichting(inst)

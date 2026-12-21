@@ -176,6 +176,9 @@ def bouw(inst,vloer=None,px_per_m=None,breedte_px=None,notities=None):
             if r.get('alleen')=='wand':
                 d.append(f"IMAGE {n}: wall sample only. Take from it nothing but how the cut walls are filled and outlined. Ignore its floors, furniture, light, plants, lettering and any wall height.")
                 continue
+            if r.get('alleen')=='meubels':
+                d.append(f"IMAGE {n}: furniture sample only. Take from it nothing but the colour palette, materials and shapes of the furniture and rugs. Ignore its layout, walls, floors, light and lettering.")
+                continue
             g=r.get('gewicht',0)
             rol='dominant influence' if g>=50 else 'strong influence' if g>=30 else 'secondary influence' if g>=15 else 'light accent only'
             d.append(f"IMAGE {n}: {rol} (about {g:.0f}% of the look){': '+r['kenmerken'] if r.get('kenmerken') else ''}.")
