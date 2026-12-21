@@ -597,13 +597,14 @@ secties:
     keuzeblad: wand
     prompt: "Colour of all cut walls: {}"
     opties:
-      zwart: {nl: Zwart, en: black, kleur: "#111111"}
-      antraciet: {nl: Antraciet, en: anthracite, kleur: "#33363a"}
+      zwart: {nl: Zwart, en: "solid pure black, completely flat, no outline, no hatching, no grey gradient", kleur: "#111111", voorbeeld: referenties/wand-zwart.png}
+      antraciet: {nl: Antraciet, en: "even matte anthracite grey, flat, no hatching", kleur: "#33363a", voorbeeld: referenties/wand-antraciet.png}
       warm_donkergrijs: {nl: Warm donkergrijs, en: warm dark grey, kleur: "#4d4a46"}
       middengrijs: {nl: Middengrijs, en: mid grey, kleur: "#8a8885"}
       lichtgrijs: {nl: Lichtgrijs, en: light grey, kleur: "#c3c1bd"}
       donkerbruin: {nl: Donkerbruin, en: dark brown, kleur: "#3e3129"}
-      wit: {nl: Wit, en: "white with a thin dark outline", kleur: "#ffffff"}
+      wit: {nl: Wit, en: "pure white wall fill with a fine mid-grey outline, flat and clean, only a soft narrow shadow on the floor beside the walls", kleur: "#ffffff", voorbeeld: referenties/wand-wit.png}
+  - {sleutel: grafisch.wandvoorbeeld, titel: Voorbeeldbeeld van de wandstijl meesturen, sturing: programmatisch, modus: expert, type: aanuit}
   - sleutel: grafisch.lijnwerk
     titel: Lijnwerk
     sturing: ai

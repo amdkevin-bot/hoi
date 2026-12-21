@@ -214,6 +214,11 @@ def opdracht(project,type_,verdieping,a):
         ppm*=min(frame[0]/im.width,frame[1]/im.height)
     plan=ImageOps.pad(im,frame,color='white')
     notities=Path(a.notes).read_text(encoding='utf-8-sig') if a.notes else None
+    refs=([{'bestand':str(p)} for p in a.ref] if a.ref else list(haal(inst,'referenties') or []))
+    wand=(promptbouw.catalogus()['index']['grafisch.wandkleur']['opties'].get(haal(inst,'grafisch.wandkleur')) or {}).get('voorbeeld')
+    if wand and haal(inst,'grafisch.wandvoorbeeld',True):
+        refs.append({'bestand':wand,'alleen':'wand'})
+    inst['referenties']=refs
     tekst=promptbouw.bouw(inst,vloer,ppm,frame[0],notities)
     hoek,zonhoogte,toelichting=promptbouw.lichtrichting(inst)
     basis=Path(a.out) if a.out else Path(bestand).resolve().parent
@@ -222,7 +227,6 @@ def opdracht(project,type_,verdieping,a):
     plan.save(out/'bron.png')
     (out/'opdracht.txt').write_text(tekst,encoding='utf8')
     beelden=[plan]
-    refs=([{'bestand':str(p)} for p in a.ref] if a.ref else haal(inst,'referenties') or [])
     for i,r in enumerate(refs,1):
         pad=next((p for p in (Path(r['bestand']),SKILL/r['bestand'],project.wortel/r['bestand']) if p.is_file()),None)
         if not pad:

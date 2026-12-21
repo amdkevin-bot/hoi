@@ -173,6 +173,9 @@ def bouw(inst,vloer=None,px_per_m=None,breedte_px=None,notities=None):
         d.append("Style samples, in the order of the images after IMAGE 1. Take only material, colour, light and level of detail from them. "
                  "Never copy their layout, rooms, furniture positions, people or lettering.")
         for n,r in enumerate(refs,2):
+            if r.get('alleen')=='wand':
+                d.append(f"IMAGE {n}: wall sample only. Take from it nothing but how the cut walls are filled and outlined. Ignore its floors, furniture, light, plants, lettering and any wall height.")
+                continue
             g=r.get('gewicht',0)
             rol='dominant influence' if g>=50 else 'strong influence' if g>=30 else 'secondary influence' if g>=15 else 'light accent only'
             d.append(f"IMAGE {n}: {rol} (about {g:.0f}% of the look){': '+r['kenmerken'] if r.get('kenmerken') else ''}.")
@@ -203,6 +206,7 @@ def bouw(inst,vloer=None,px_per_m=None,breedte_px=None,notities=None):
         d+=['','OUTDOOR SPACE, only inside drawn balcony, terrace and garden limits']+buiten
     # grafisch
     d+=['','GRAPHICS']+groep(inst,'grafisch.')
+    d.append("The wall colour above overrides the wall colours seen in the style samples.")
     d.append("Background: pure white paper. Keep the white margin around the plan.")
     d.append("Draw no text at all: no room names, areas, dimensions, numbers, labels, logo or north arrow. Remove any lettering that is in IMAGE 1.")
     # ruimtes
