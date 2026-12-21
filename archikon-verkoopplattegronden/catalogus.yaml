@@ -15,6 +15,13 @@ kwaliteit:
 
 # Vier stijlvragen die bij elk nieuw project of woningtype als eerste gesteld worden (instellingen.py start).
 startmenu:
+- id: weergave
+  vraag: Welke weergave wil je?
+  opties:
+  - {nl: "Fotorealistisch (Archikon Signature)", zet: {presentatie.stijl: archikon_signature, schaduw.algemeen: gemiddeld, schaduw.buiten_contour_methode: programmatisch}}
+  - {nl: "2D lijnstijl wit, alleen de wanden krijgen diepte door schaduw", zet: {presentatie.stijl: lijn_wit, schaduw.algemeen: sterk, schaduw.buiten_contour_methode: ai}}
+  - {nl: "2D grijs met zwarte wanden en lange schaduwen", zet: {presentatie.stijl: grijs_zwart, schaduw.algemeen: sterk, schaduw.buiten_contour_methode: ai}}
+  - {nl: "2D zacht gekleurd met wandschaduw", zet: {presentatie.stijl: zacht_gekleurd, schaduw.algemeen: sterk, schaduw.buiten_contour_methode: ai}}
 - id: schaduw
   vraag: Uit welke hoek valt het licht (de schaduw valt naar de overkant)?
   opties:
@@ -92,6 +99,9 @@ secties:
       grafisch: {nl: Grafisch ingekleurd, en: "flat graphic colour fills per material with fine line work, no photographic texture, vector-like clarity"}
       monochroom: {nl: Monochroom, en: "monochrome presentation in one warm grey tonal range, materials shown by texture and tone only"}
       technisch_textuur: {nl: Technisch met materiaaltexturen, en: "technical drawing character with original line work kept dominant and subtle realistic material textures laid underneath"}
+      lijn_wit: {nl: "2D lijnstijl wit, wanden met schaduw", lijnstijl: true, voorbeeld: referenties/stijl-2d-lijn-wit.png, en: "flat 2D architectural line presentation on off-white. Floors are plain off-white with at most fine line hatching for decks and tiles, no photographic texture. Furniture, sanitary ware and plants are thin black line drawings without fill. A few fixed cupboards may get a flat muted wood-coloured fill as the only colour. Only the walls read as raised: clean wall tops that cast strong soft shadows onto the floors and onto the paper. This drawing technique overrides any photorealistic material, texture and furniture wording further below: the floor and furniture choices only set the tone of the flat fills."}
+      grijs_zwart: {nl: "2D grijs met zwarte wanden en schaduw", lijnstijl: true, voorbeeld: referenties/stijl-2d-grijs-zwart.png, en: "flat 2D monochrome presentation in warm light greys. Floors are flat pale grey tones, slightly different per room, no photographic texture. Furniture is drawn as thin dark outlines with white or light grey flat fills. Plants as fine line drawings. Only the walls read as raised and cast long soft shadows across the floors. This drawing technique overrides any photorealistic material, texture and furniture wording further below: the floor and furniture choices only set the tone of the flat fills."}
+      zacht_gekleurd: {nl: "2D zacht gekleurd met wandschaduw", lijnstijl: true, voorbeeld: referenties/stijl-2d-zacht-gekleurd.png, en: "flat 2D coloured presentation with a muted palette of taupe, greige and soft sage. Floors and furniture are flat fills with fine outlines and at most a very light texture, no photorealism. Only the walls read as raised and cast soft shadows onto the floors and the paper. This drawing technique overrides any photorealistic material, texture and furniture wording further below: the floor and furniture choices only set the tone of the flat fills."}
       eigen_referentie: {nl: Eigen referentiebeeld, en: "follow the presentation style of the style sample images as closely as possible"}
   - {sleutel: presentatie.meng_met, titel: Tussenvariant met stijl, sturing: ai, modus: interactief, vrij: true, opties_van: presentatie.stijl}
   - {sleutel: presentatie.meng_percentage, titel: Aandeel van de tweede stijl (%), sturing: indicatief, modus: interactief, type: getal, min: 0, max: 100}

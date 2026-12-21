@@ -215,11 +215,15 @@ def opdracht(project,type_,verdieping,a):
     plan=ImageOps.pad(im,frame,color='white')
     notities=Path(a.notes).read_text(encoding='utf-8-sig') if a.notes else None
     refs=([{'bestand':str(p)} for p in a.ref] if a.ref else list(haal(inst,'referenties') or []))
+    presentatie=promptbouw.catalogus()['index']['presentatie.stijl']['opties'].get(haal(inst,'presentatie.stijl')) or {}
+    lijnstijl=bool(presentatie.get('lijnstijl'))
+    if lijnstijl and not a.ref:      # 2D-stijl: de fotorealistische referenties zouden de stijl tegenwerken
+        refs=[{'bestand':presentatie['voorbeeld'],'alleen':'presentatie'}]
     wand=(promptbouw.catalogus()['index']['grafisch.wandkleur']['opties'].get(haal(inst,'grafisch.wandkleur')) or {}).get('voorbeeld')
-    if wand and haal(inst,'grafisch.wandvoorbeeld',True):
+    if wand and not lijnstijl and haal(inst,'grafisch.wandvoorbeeld',True):
         refs.append({'bestand':wand,'alleen':'wand'})
     meubels=(promptbouw.catalogus()['index']['meubilair.kleurstijl']['opties'].get(haal(inst,'meubilair.kleurstijl')) or {}).get('voorbeeld')
-    if meubels and haal(inst,'meubilair.stijlvoorbeeld',True) and haal(inst,'meubilair.modus')!='ongemeubileerd':
+    if meubels and not lijnstijl and haal(inst,'meubilair.stijlvoorbeeld',True) and haal(inst,'meubilair.modus')!='ongemeubileerd':
         refs.append({'bestand':meubels,'alleen':'meubels'})
     inst['referenties']=refs
     tekst=promptbouw.bouw(inst,vloer,ppm,frame[0],notities)

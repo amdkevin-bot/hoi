@@ -176,6 +176,9 @@ def bouw(inst,vloer=None,px_per_m=None,breedte_px=None,notities=None):
             if r.get('alleen')=='wand':
                 d.append(f"IMAGE {n}: wall sample only. Take from it nothing but how the cut walls are filled and outlined. Ignore its floors, furniture, light, plants, lettering and any wall height.")
                 continue
+            if r.get('alleen')=='presentatie':
+                d.append(f"IMAGE {n}: presentation sample. Follow its drawing technique closely: flatness, line weight, tonal range and the way walls cast shadows. Never copy its layout, rooms, furniture positions, people or lettering.")
+                continue
             if r.get('alleen')=='meubels':
                 d.append(f"IMAGE {n}: furniture sample only. Take from it nothing but the colour palette, materials and shapes of the furniture and rugs. Ignore its layout, walls, floors, light and lettering.")
                 continue

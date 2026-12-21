@@ -544,7 +544,7 @@ def cmd_start(project,a):
     vragen=startvragen()
     if not a.antwoord:
         inst=project.oplossen(a.type,a.verdieping)[0]
-        print('STIJLKEUZE VOORAF · antwoord met vier nummers, bijvoorbeeld "1 2 1 3"')
+        print('STIJLKEUZE VOORAF · antwoord met vijf nummers, bijvoorbeeld "1 1 2 1 3"')
         for n,v in enumerate(vragen,1):
             print(f'\n{n}. {v["vraag"]}')
             for m,o in enumerate(v['opties'],1):
