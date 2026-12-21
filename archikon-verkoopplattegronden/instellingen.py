@@ -530,6 +530,46 @@ def cmd_kies(project,a):
     a.waarden=[f'{k}={v}' for k,v in blad['opties'][a.nummer-1]['instellingen'].items()]
     cmd_zet(project,a)
 
+def startvragen():
+    """De stijlvragen van het begin, elk met genummerde opties en de instellingen die een keuze zet."""
+    vragen=[]
+    for v in catalogus()['startmenu']:
+        opties=v.get('opties')
+        if not opties:
+            opties=[{'nl':o.get('nl',k),'zet':{v['sleutel']:k}} for k,o in instelling(v['sleutel'])['opties'].items()]
+        vragen.append({**v,'opties':opties})
+    return vragen
+
+def cmd_start(project,a):
+    vragen=startvragen()
+    if not a.antwoord:
+        inst=project.oplossen(a.type,a.verdieping)[0]
+        print('STIJLKEUZE VOORAF · antwoord met vier nummers, bijvoorbeeld "1 2 1 3"')
+        for n,v in enumerate(vragen,1):
+            print(f'\n{n}. {v["vraag"]}')
+            for m,o in enumerate(v['opties'],1):
+                actief=all(haal(inst,k)==normaliseer(k,w) for k,w in o['zet'].items())
+                print(f'   {m}. {o["nl"]}'+('   (huidig)' if actief else ''))
+            if v.get('vrij'):
+                print(f'      {v["vrij"]}')
+        return
+    if len(a.antwoord)!=len(vragen):
+        fout(f'Geef {len(vragen)} antwoorden, één per vraag. Gebruik - om een vraag over te slaan.')
+    waarden=[]
+    for v,antwoord in zip(vragen,a.antwoord):
+        if antwoord in ('-','0'):
+            continue
+        if antwoord.isdigit() and 1<=int(antwoord)<=len(v['opties']):
+            waarden+=[f'{k}={w}' for k,w in v['opties'][int(antwoord)-1]['zet'].items()]
+        elif v.get('vrij_sleutel') or v.get('sleutel'):
+            waarden.append(f'{v.get("vrij_sleutel") or v["sleutel"]}={antwoord}')
+        else:
+            fout(f'Vraag "{v["vraag"]}": kies een nummer van 1 tot {len(v["opties"])}.')
+    if any(w.startswith('licht.richting=') for w in waarden):
+        waarden.append('schaduw.alleen_contact=uit')
+    a.waarden=waarden
+    cmd_zet(project,a)
+
 def main():
     for stream in (sys.stdout,sys.stderr):
         stream.reconfigure(encoding='utf-8',errors='replace')
@@ -557,6 +597,7 @@ def main():
     s.add_argument('--secties',nargs='*'); s.add_argument('--met-ruimtes',action='store_true')
     s=sub.add_parser('herstel'); s.add_argument('--secties',nargs='*')
     s=sub.add_parser('kies'); s.add_argument('blad'); s.add_argument('nummer',type=int)
+    s=sub.add_parser('start'); s.add_argument('antwoord',nargs='*')
     sub.add_parser('projecten'); sub.add_parser('kosten')
     a=p.parse_args()
     project=Project(a.project)
@@ -579,7 +620,7 @@ def main():
             print(f'  {r["tijd"]} {r.get("provider")} {r.get("kwaliteit")} ${r.get("usd",0):.3f} {r.get("omschrijving","")}')
     else:
         {'zet':cmd_zet,'ruimte':cmd_ruimte,'object':cmd_object,'bron':cmd_bron,'referenties':cmd_referenties,
-         'preset':cmd_preset,'kopieer':cmd_kopieer,'herstel':cmd_herstel,'kies':cmd_kies}[a.cmd](project,a)
+         'preset':cmd_preset,'kopieer':cmd_kopieer,'herstel':cmd_herstel,'kies':cmd_kies,'start':cmd_start}[a.cmd](project,a)
 
 if __name__=='__main__':
     main()

@@ -11,6 +11,12 @@ BASIS=(
  "white paper around the plan. Keep every exterior and interior wall, opening, window, door, sliding door, stair, column, kitchen run, "
  "sanitary fixture, built-in cupboard, balcony and terrace outline in its source position, size and proportion. "
  "Never mirror, crop, rotate, shift or rescale the plan. Never add, remove or move walls and doors. "
+ "Never invent building parts that are not drawn: no extra balcony, terrace, loggia, outdoor paving, step or canopy. A door that swings outward "
+ "over white paper stays a door over white paper. Every window and glazed opening in every facade stays glazed, also in side facades; "
+ "never turn a facade with windows into a solid wall. "
+ "Draw only the sanitary fixtures and appliances that are drawn in the source, same number and type: never add a shower, bathtub, basin, toilet, "
+ "washing machine or drying rack. Storage rooms, meter cupboards, shafts and technical rooms stay empty apart from what is drawn, "
+ "and their floors follow the adjoining dry rooms unless stated otherwise. "
  "No perspective and no visible vertical wall faces. Opaque walls block sunlight.")
 
 def zonnestand(breedte,lengte,datum,tijd):

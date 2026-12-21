@@ -13,6 +13,39 @@ kwaliteit:
   google: {proef: 1K, normaal: 2K, hoog: 4K, maximaal: 8K}
   openai: {proef: low, normaal: medium, hoog: high, maximaal: high}
 
+# Vier stijlvragen die bij elk nieuw project of woningtype als eerste gesteld worden (instellingen.py start).
+startmenu:
+- id: schaduw
+  vraag: Uit welke hoek valt het licht (de schaduw valt naar de overkant)?
+  opties:
+  - {nl: "Van linksboven, schaduw naar rechtsonder", zet: {licht.richting: linksboven}}
+  - {nl: "Van rechtsboven, schaduw naar linksonder", zet: {licht.richting: rechtsboven}}
+  - {nl: "Van linksonder, schaduw naar rechtsboven", zet: {licht.richting: linksonder}}
+  - {nl: "Van rechtsonder, schaduw naar linksboven", zet: {licht.richting: rechtsonder}}
+  - {nl: "Door de grootste glasgevel naar binnen (automatisch)", zet: {licht.richting: auto}}
+  - {nl: "Geen zonlicht, alleen zachte contactschaduw", zet: {schaduw.alleen_contact: aan}}
+  vrij: "of een hoek in graden (0 = van boven, met de klok mee), bijvoorbeeld 225"
+  vrij_sleutel: licht.richting
+- id: vloer
+  vraag: Welke afwerking krijgt de vloer?
+  opties:
+  - {nl: "Licht eiken, brede planken", zet: {vloer.materiaal: eiken, vloer.houtkleur: licht_naturel_eiken, vloer.patroon: brede_planken}}
+  - {nl: "Naturel eiken, visgraat", zet: {vloer.materiaal: eiken, vloer.houtkleur: naturel_eiken, vloer.patroon: visgraat}}
+  - {nl: "Gerookt eiken, brede planken", zet: {vloer.materiaal: eiken, vloer.houtkleur: gerookt_eiken, vloer.patroon: brede_planken}}
+  - {nl: "PVC houtlook, rechte planken", zet: {vloer.materiaal: pvc_houtlook, vloer.houtkleur: naturel_eiken, vloer.patroon: rechte_planken}}
+  - {nl: "Gietvloer, lichtgrijs", zet: {vloer.materiaal: gietvloer}}
+  - {nl: "Keramische tegels", zet: {vloer.materiaal: keramisch, vloer.patroon: tegelpatroon}}
+  vrij: "of een eigen omschrijving, bijvoorbeeld 'walnoot hongaarse punt'"
+- id: meubels
+  vraag: Welke kleurstijl krijgen de meubels?
+  sleutel: meubilair.kleurstijl
+- id: wand
+  vraag: Hoe worden de wanden gevuld?
+  opties:
+  - {nl: "Wit met dunne donkere contourlijn", zet: {grafisch.wandkleur: wit}}
+  - {nl: "Antraciet", zet: {grafisch.wandkleur: antraciet}}
+  - {nl: "Volledig zwart", zet: {grafisch.wandkleur: zwart}}
+
 secties:
 - id: model
   titel: Beeldmodel
@@ -100,6 +133,19 @@ secties:
       verfraaien: {nl: Bestaande inrichting verfraaien, en: "keep the drawn layout, positions and footprints, and replace schematic furniture symbols by attractive realistic equivalents of the same size. Add no furniture where none is drawn."}
       nieuw: {nl: Nieuwe inrichting ontwerpen, en: "design a new fitting furniture layout inside the existing building geometry. Use true furniture sizes at the scale of the plan, keep all door openings, door swings and walking routes of at least 900 mm free, respect functional zones. Never shrink furniture to make rooms look larger."}
       ongemeubileerd: {nl: Ongemeubileerd, en: "remove all loose furniture. Keep kitchens, built-in cupboards, sanitary fixtures and other fixed fittings."}
+  - sleutel: meubilair.kleurstijl
+    titel: Kleurstijl van de meubels
+    sturing: ai
+    modus: snel
+    vrij: true
+    prompt: "Furniture colour scheme: {}"
+    opties:
+      licht_naturel: {nl: Licht en naturel, en: "light and natural: off-white and sand upholstery, pale oak, beige rugs", kleur: "#e6ddcf"}
+      warm_aards: {nl: Warm en aards, en: "warm earthy tones: camel, terracotta and olive upholstery, walnut wood, warm rugs", kleur: "#b5825c"}
+      grijs_koel: {nl: Koel grijs, en: "cool greys: light and mid grey upholstery, pale wood, no warm accents", kleur: "#b4b7b9"}
+      donker_contrast: {nl: Donker met contrast, en: "dark contrast: charcoal and black furniture with a few light textiles, dark wood", kleur: "#3b3a38"}
+      wit_grafisch: {nl: Wit en grafisch, en: "almost white furniture with thin dark outlines, very little colour, graphic and calm", kleur: "#f4f2ee"}
+      kleuraccent: {nl: Naturel met kleuraccent, en: "natural base with one clear colour accent (muted green or deep blue) in cushions and one chair", kleur: "#6f8a6b"}
   - {sleutel: meubilair.kleur, titel: Meubelkleur, sturing: indicatief, modus: expert, type: tekst, prompt: "Main furniture colour: {}"}
   - sleutel: meubilair.stoffering
     titel: Stoffering

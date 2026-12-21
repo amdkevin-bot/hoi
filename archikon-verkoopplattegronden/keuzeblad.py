@@ -35,7 +35,7 @@ STANDAARD={
           ('zeer_licht_eiken','licht_naturel_eiken','naturel_eiken','honing_eiken','warm_eiken','gerookt_eiken')],
  'keuken':[{'keuken.fronten_kleur':a,'keuken.werkblad':b} for a,b in
            (('zandkleur','licht_natuursteen'),('gebroken_wit','marmer'),('naturel_eiken','donker_natuursteen'),('donkergroen','travertin'))],
- 'wand':[{'grafisch.wandkleur':k} for k in ('zwart','antraciet','warm_donkergrijs','middengrijs','lichtgrijs','donkerbruin')],
+ 'wand':[{'grafisch.wandkleur':k} for k in ('wit','antraciet','zwart','warm_donkergrijs','middengrijs','lichtgrijs')],
  'licht':[{'licht.richting':'linksonder','licht.zonhoogte':'laag','licht.intensiteit':'sterk'},
           {'licht.richting':'linksboven','licht.zonhoogte':'middel','licht.intensiteit':'gemiddeld'},
           {'licht.intensiteit':'geen','schaduw.alleen_contact':True}],
@@ -157,6 +157,9 @@ def staal_wand(inst,rng):
     d.rectangle([70,70,T,100],fill=wand); d.rectangle([70,70,100,T],fill=wand)
     d.rectangle([300,100,312,330],fill=wand); d.rectangle([100,330,220,342],fill=wand)
     d.rectangle([180,70,260,100],fill=(235,240,243),outline=wand,width=3)
+    if sum(wand)>700:
+        for r in ([70,70,T,100],[70,70,100,T],[300,100,312,330],[100,330,220,342]):
+            d.rectangle(r,outline=(60,60,60),width=2)
     d.arc([222,252,402,432],180,270,fill=(60,60,60),width=2)
     return im
 

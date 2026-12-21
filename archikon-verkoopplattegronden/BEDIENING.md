@@ -56,3 +56,6 @@ Google: GEMINI_API_KEY, model gemini-nano-banana-3. OpenAI: OPENAI_API_KEY, mode
     PROJECT/.archikon/project.yaml     projectinstellingen
     PROJECT/.archikon/woningtypen/     per type: instellingen, verdiepingen, bron, ruimtes, objecten
     PROJECT/.archikon/kosten.yaml      logboek van betaalde aanroepen
+
+## Stijlkeuze vooraf
+`instellingen.py [--type T] start` toont de vier beginvragen (schaduwhoek, vloerafwerking, kleurstijl meubels, wandvulling) met genummerde opties. `instellingen.py start 3 2 1 2` past de antwoorden toe; `-` slaat een vraag over, een hoek in graden of eigen omschrijving mag waar dat erbij staat. De vragen staan in `catalogus.yaml` onder `startmenu`.
