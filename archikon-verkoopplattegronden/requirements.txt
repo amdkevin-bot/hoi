@@ -1,0 +1,4 @@
+PyMuPDF>=1.26,<2
+Pillow>=11,<14
+ezdxf>=1.4,<2
+matplotlib>=3.9,<4
