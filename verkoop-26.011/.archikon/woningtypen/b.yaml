@@ -1,6 +1,6 @@
 instellingen:
   presentatie:
-    stijl: fotorealistisch
+    stijl: lijn_wit
   schaduw:
     algemeen: sterk
     buiten_contour_methode: ai
@@ -48,7 +48,7 @@ verdiepingen:
 
       Living room with open kitchen (woonkamer/keuken 27.6 m2) on the right, full height of the apartment. The kitchen is
       a straight run of base units along the left wall of the living room, against the bathroom, with a fridge (kk) at its
-      top end.
+      top end. This straight run is the ONLY kitchen: no kitchen units, hob or sink along the bottom wall or any other wall.
 
       The living room has two windows in the right facade (merk 03) and a door in its top right corner leading to the balcony.
 

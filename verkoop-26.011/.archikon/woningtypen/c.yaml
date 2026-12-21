@@ -1,6 +1,6 @@
 instellingen:
   presentatie:
-    stijl: fotorealistisch
+    stijl: lijn_wit
   schaduw:
     algemeen: sterk
     buiten_contour_methode: ai
@@ -45,7 +45,8 @@ verdiepingen:
       A meter cupboard (mk) is a small closet in the hall.
 
       Storage/technical room (berging/techniek 5.0 m2) bottom centre-left, with washing machine (WM) and dryer (WD) positions
-      along its left wall; door from the hall. A shaft is drawn in its bottom right corner.
+      along its left wall; door from the hall. A shaft is drawn in its bottom right corner. Apart from WM, WD and the shaft
+      the room is empty: no sink, boiler or other appliance.
 
       Bathroom (5.1 m2) bottom centre, tiled floor, with a toilet at the left wall, a washbasin at the bottom wall and a shower
       in the bottom right corner; door from the hall at the top.

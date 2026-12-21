@@ -109,7 +109,7 @@ verdiepingen:
         nat: false
 instellingen:
   presentatie:
-    stijl: fotorealistisch
+    stijl: lijn_wit
   schaduw:
     algemeen: sterk
     buiten_contour_methode: ai
