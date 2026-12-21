@@ -7,7 +7,7 @@ $dest = Join-Path $HOME '.claude\skills\archikon-verkoopplattegronden'
 Write-Host "1. Skill kopieren naar $dest"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 if ((Resolve-Path $src).Path -ne (Resolve-Path $dest).Path) {
-    Get-ChildItem -LiteralPath $src -Force | Where-Object { $_.Name -ne '.venv' -and $_.Name -notlike 'Archikon-*' } | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $dest -Recurse -Force }
+    Get-ChildItem -LiteralPath $src -Force | Where-Object { $_.Name -ne '.venv' -and $_.Name -ne '__pycache__' -and $_.Name -notlike 'Archikon-*' } | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $dest -Recurse -Force }
 }
 
 Write-Host '2. Python-omgeving maken'

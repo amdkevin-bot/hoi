@@ -1,0 +1,88 @@
+# Archikon Signature: de algemene standaard. Niet met de hand bewerken;
+# wijzigingen lopen via instellingen.py en worden per project bewaard.
+model:
+  provider: google
+  kwaliteit: normaal
+  varianten: 1
+  max_kosten_per_beeld: 0.50
+  max_kosten_per_project: 10
+  google_model: gemini-nano-banana-3
+  openai_model: gpt-image-2.6-sunburst
+presentatie:
+  stijl: archikon_signature
+  meng_met: null
+  meng_percentage: 0
+referenties:
+- bestand: referenties/referentie-1.png
+  gewicht: 20
+  kenmerken: "soft natural top-down daylight, warm honey oak, cream upholstery, dark brown walls, calm lived-in atmosphere"
+- bestand: referenties/referentie-2.webp
+  gewicht: 40
+  kenmerken: "warm mid-tone oak planks, cool grey large-format tiles, grey cut walls with detailed window frames, long diagonal sun patches, rugs and plants, greige upholstery"
+- bestand: referenties/referentie-3.webp
+  gewicht: 40
+  kenmerken: "same family as the previous sample: mid-tone oak, grey tiles, soft drop shadow around the building, restrained styled furniture"
+interieur:
+  stijl: scandinavisch_japandi
+meubilair:
+  modus: verfraaien
+licht:
+  richting: auto
+  hoek: null
+  noord_hoek: null
+  datum: null
+  tijd: null
+  breedtegraad: 51.50
+  lengtegraad: 3.89
+  zonhoogte: 35
+  intensiteit: gemiddeld
+  temperatuur: warm_neutraal
+  karakter: ochtend
+  openingen: null
+  indirect_ruimtes: null
+schaduw:
+  algemeen: gemiddeld
+  contact: gemiddeld
+  buiten_contour: subtiel
+  buiten_contour_methode: programmatisch
+  lengte: volgt_zonhoogte
+  alleen_contact: false
+vloer:
+  materiaal: eiken
+  houtkleur: naturel_eiken
+  patroon: brede_planken
+  richting: doorlopend
+keuken:
+  fronten_kleur: zandkleur
+  werkblad: licht_natuursteen
+  ontwerpmodus: false
+badkamer:
+  tegel_materiaal: keramisch
+  tegel_kleur: warmgrijs
+  indeling_wijzigen: false
+aankleding:
+  planten: subtiel
+  personen: geen
+  accessoires: gestyled
+buiten:
+  verharding: terrastegels
+grafisch:
+  wandkleur: warm_donkergrijs
+  lijnwerk: verfijnd
+  achtergrond: wit
+  deurdraairichtingen: true
+  raamdraairichtingen: false
+  isolatiearcering: false
+  constructiearcering: false
+  installatiesymbolen: false
+  ruimtenamen: false
+  oppervlaktes: false
+  maatvoering: false
+  noordpijl: false
+  schaalbalk: false
+  kader: false
+  tekstkleur: "#2b2b2b"
+  lijnwerk_overlay: 0
+uitvoer:
+  vergelijkingsblad: true
+  modus: interactief

@@ -5,7 +5,7 @@ src="$(cd "$(dirname "$0")" && pwd)"
 dest="$HOME/.claude/skills/archikon-verkoopplattegronden"
 mkdir -p "$dest"
 if [ "$src" != "$dest" ]; then
-  (cd "$src" && tar cf - --exclude .venv --exclude 'Archikon-*' .) | (cd "$dest" && tar xf -)
+  (cd "$src" && tar cf - --exclude .venv --exclude __pycache__ --exclude 'Archikon-*' .) | (cd "$dest" && tar xf -)
 fi
 python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3,11) else 1)' \
   || { echo 'Python 3.11 of nieuwer ontbreekt.'; exit 1; }

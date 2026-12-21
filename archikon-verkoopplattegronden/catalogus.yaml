@@ -1,0 +1,653 @@
+# Catalogus van alle instellingen. Wordt gelezen door instellingen.py, prompt.py en keuzeblad.py.
+# sturing: ai = via de beeldprompt, programmatisch = door het script afgedwongen,
+#          vector = uit de originele tekening, indicatief = richtwaarde zonder garantie.
+# modus:   laagste bedieningsmodus waarin de instelling in het menu staat (snel < interactief < expert).
+# Een optie heeft nl (weergave), en (promptfragment) en soms kleur (voor keuzebladen).
+# vrij: true betekent dat ook een eigen omschrijving, kleurcode of getal is toegestaan.
+
+prijzen_usd:   # schattingen uit openbare bronnen van december 2026, alleen voor de kostenbewaking
+  google: {proef: 0.034, normaal: 0.051, hoog: 0.113, maximaal: 0.341}
+  openai: {proef: 0.025, normaal: 0.05, hoog: 0.11, maximaal: 0.22}
+
+kwaliteit:
+  google: {proef: 1K, normaal: 2K, hoog: 4K, maximaal: 8K}
+  openai: {proef: low, normaal: medium, hoog: high, maximaal: high}
+
+secties:
+- id: model
+  titel: Beeldmodel
+  instellingen:
+  - sleutel: model.provider
+    titel: Beeldmodel
+    sturing: programmatisch
+    modus: interactief
+    opties:
+      google: {nl: Google Gemini Nano Banana}
+      openai: {nl: OpenAI GPT Image 2.6 Sunburst}
+      beide: {nl: Beide modellen vergelijken}
+      auto: {nl: Automatische modelkeuze}
+  - sleutel: model.kwaliteit
+    titel: Kwaliteit
+    sturing: programmatisch
+    modus: interactief
+    opties:
+      proef: {nl: Proefkwaliteit (1K)}
+      normaal: {nl: Normale kwaliteit (2K)}
+      hoog: {nl: Hoge kwaliteit (4K)}
+      maximaal: {nl: Maximale beschikbare kwaliteit}
+  - {sleutel: model.varianten, titel: Aantal varianten, sturing: programmatisch, modus: interactief, type: getal, min: 1, max: 8}
+  - {sleutel: model.max_kosten_per_beeld, titel: Maximale kosten per afbeelding (USD), sturing: programmatisch, modus: interactief, type: getal, min: 0, max: 100}
+  - {sleutel: model.max_kosten_per_project, titel: Maximale kosten per project (USD), sturing: programmatisch, modus: interactief, type: getal, min: 0, max: 10000}
+  - {sleutel: model.google_model, titel: Modelnaam Google, sturing: programmatisch, modus: expert, type: tekst}
+  - {sleutel: model.openai_model, titel: Modelnaam OpenAI, sturing: programmatisch, modus: expert, type: tekst}
+
+- id: presentatie
+  titel: Presentatiestijl
+  instellingen:
+  - sleutel: presentatie.stijl
+    titel: Presentatiestijl
+    sturing: ai
+    modus: snel
+    vrij: true
+    prompt: "Presentation style: {}"
+    opties:
+      archikon_signature: {nl: Archikon Signature, en: "premium Dutch residential sales plan, calm and warm, realistic matte materials with restrained editorial contrast, crisp cut walls, generous white margin, suitable for print"}
+      fotorealistisch: {nl: Fotorealistisch, en: "fully photorealistic top-down render with physically plausible materials, light and soft global illumination"}
+      verkoopbrochure: {nl: Verfijnde verkoopbrochure, en: "refined sales brochure illustration, polished and inviting, slightly idealised materials, clean edges"}
+      minimalistisch: {nl: Minimalistisch architectonisch, en: "minimal architectural presentation, few muted tones, very little decoration, emphasis on space and wall geometry"}
+      aquarel: {nl: Zachte aquarel, en: "soft hand-painted watercolour wash over precise line work, visible paper texture, gentle colour bleeding kept inside room outlines"}
+      grafisch: {nl: Grafisch ingekleurd, en: "flat graphic colour fills per material with fine line work, no photographic texture, vector-like clarity"}
+      monochroom: {nl: Monochroom, en: "monochrome presentation in one warm grey tonal range, materials shown by texture and tone only"}
+      technisch_textuur: {nl: Technisch met materiaaltexturen, en: "technical drawing character with original line work kept dominant and subtle realistic material textures laid underneath"}
+      eigen_referentie: {nl: Eigen referentiebeeld, en: "follow the presentation style of the style sample images as closely as possible"}
+  - {sleutel: presentatie.meng_met, titel: Tussenvariant met stijl, sturing: ai, modus: interactief, vrij: true, opties_van: presentatie.stijl}
+  - {sleutel: presentatie.meng_percentage, titel: Aandeel van de tweede stijl (%), sturing: indicatief, modus: interactief, type: getal, min: 0, max: 100}
+  - {sleutel: referenties, titel: Stijlreferenties en hun aandeel, sturing: indicatief, modus: interactief, type: lijst}
+
+- id: interieur
+  titel: Interieur en meubilair
+  instellingen:
+  - sleutel: interieur.stijl
+    titel: Interieurstijl
+    sturing: ai
+    modus: snel
+    vrij: true
+    prompt: "Interior style: {}"
+    opties:
+      scandinavisch_japandi: {nl: Warm Scandinavisch / Japandi, en: "warm Scandinavian meets Japandi: pale to natural oak, linen and wool, low calm furniture, off-white and warm greige, one muted green accent"}
+      scandinavisch: {nl: Scandinavisch, en: "Scandinavian: light wood, white and soft grey textiles, simple functional furniture"}
+      japandi: {nl: Japandi, en: "Japandi: low furniture, natural oak and dark accents, paper and linen textures, strict calm composition"}
+      modern: {nl: Modern, en: "modern: clean lined furniture, neutral palette, a few strong dark accents"}
+      minimalistisch: {nl: Minimalistisch, en: "minimalist: very few pieces, plain surfaces, no decoration"}
+      hotel_chic: {nl: Hotel chic, en: "hotel chic: rich upholstery, layered textiles, brass and dark wood accents, symmetrical styling"}
+      warm_modern: {nl: Warm modern, en: "warm modern: rounded upholstered furniture, walnut and oak, earthy tones"}
+      industrieel: {nl: Industrieel, en: "industrial: black steel, concrete tones, leather and dark wood"}
+      landelijk: {nl: Landelijk, en: "country: solid wood furniture, natural linen, soft warm colours"}
+      klassiek: {nl: Klassiek, en: "classic: traditional furniture shapes, symmetrical layout, refined fabrics"}
+      mid_century: {nl: Mid-century modern, en: "mid-century modern: tapered legs, teak and walnut, mustard and olive accents"}
+      luxe_appartement: {nl: Luxe appartement, en: "luxury apartment: large designer pieces, natural stone, deep rugs, generous styling"}
+      starterswoning: {nl: Betaalbare starterswoning, en: "affordable starter home: compact simple furniture, light colours, realistic modest styling"}
+      gezinswoning: {nl: Gezinswoning, en: "family home: practical generous furniture, a large dining table, lived-in but tidy"}
+      seniorenwoning: {nl: Seniorenwoning, en: "senior home: comfortable upright seating, clear wide routes, no loose rugs in walking routes"}
+      zorgwoning: {nl: Zorgwoning, en: "care home: accessible layout with turning space, care bed where a bed is drawn, calm homely colours"}
+  - sleutel: meubilair.modus
+    titel: Meubilair
+    sturing: ai
+    modus: snel
+    prompt: "Furniture: {}"
+    opties:
+      behouden: {nl: Bestaand meubilair behouden, en: "keep every drawn piece of furniture with its exact position, number, orientation and size. Only improve its visual quality. Add nothing."}
+      verfraaien: {nl: Bestaande inrichting verfraaien, en: "keep the drawn layout, positions and footprints, and replace schematic furniture symbols by attractive realistic equivalents of the same size. Add no furniture where none is drawn."}
+      nieuw: {nl: Nieuwe inrichting ontwerpen, en: "design a new fitting furniture layout inside the existing building geometry. Use true furniture sizes at the scale of the plan, keep all door openings, door swings and walking routes of at least 900 mm free, respect functional zones. Never shrink furniture to make rooms look larger."}
+      ongemeubileerd: {nl: Ongemeubileerd, en: "remove all loose furniture. Keep kitchens, built-in cupboards, sanitary fixtures and other fixed fittings."}
+  - {sleutel: meubilair.kleur, titel: Meubelkleur, sturing: indicatief, modus: expert, type: tekst, prompt: "Main furniture colour: {}"}
+  - sleutel: meubilair.stoffering
+    titel: Stoffering
+    sturing: ai
+    modus: expert
+    vrij: true
+    prompt: "Upholstery: {}"
+    opties:
+      linnen: {nl: Linnen, en: linen}
+      boucle: {nl: Bouclé, en: bouclé}
+      leer: {nl: Leer, en: leather}
+      wol: {nl: Wol, en: wool}
+      fluweel: {nl: Fluweel, en: velvet}
+  - sleutel: meubilair.materiaal
+    titel: Meubelmateriaal
+    sturing: ai
+    modus: expert
+    vrij: true
+    prompt: "Furniture material: {}"
+    opties:
+      eiken: {nl: Eiken, en: oak}
+      walnoot: {nl: Walnoot, en: walnut}
+      rotan: {nl: Rotan, en: rattan}
+      natuursteen: {nl: Natuursteen, en: natural stone}
+      travertin: {nl: Travertin, en: travertine}
+      keramiek: {nl: Keramiek, en: ceramic}
+      zwart_staal: {nl: Zwart staal, en: black steel}
+      geborsteld_metaal: {nl: Geborsteld metaal, en: brushed metal}
+  - {sleutel: meubilair.afwerking, titel: Afwerking, sturing: ai, modus: expert, type: tekst, prompt: "Furniture finish: {}"}
+  - {sleutel: meubilair.vorm, titel: Vorm, sturing: ai, modus: expert, type: tekst, prompt: "Furniture shapes: {}"}
+  - sleutel: meubilair.luxe
+    titel: Luxe niveau
+    sturing: ai
+    modus: expert
+    prompt: "Level of luxury: {}"
+    opties:
+      eenvoudig: {nl: Eenvoudig, en: simple and affordable}
+      midden: {nl: Midden, en: mid-range}
+      hoog: {nl: Hoog, en: high-end}
+      exclusief: {nl: Exclusief, en: exclusive designer level}
+
+- id: licht
+  titel: Lichtinval en zonrichting
+  instellingen:
+  - sleutel: licht.richting
+    titel: Zonrichting (zijde waar het licht vandaan komt)
+    sturing: ai
+    modus: snel
+    opties:
+      auto: {nl: Automatisch artistiek bepaald}
+      boven: {nl: Van boven, hoek: 0}
+      rechtsboven: {nl: Van rechtsboven, hoek: 45}
+      rechts: {nl: Van rechts, hoek: 90}
+      rechtsonder: {nl: Van rechtsonder, hoek: 135}
+      onder: {nl: Van onder, hoek: 180}
+      linksonder: {nl: Van linksonder, hoek: 225}
+      links: {nl: Van links, hoek: 270}
+      linksboven: {nl: Van linksboven, hoek: 315}
+      hoek: {nl: Vrij instelbare hoek (zie licht.hoek)}
+      geografisch: {nl: "Werkelijke geografische oriëntatie (noordhoek, datum en tijd)"}
+  - {sleutel: licht.hoek, titel: "Zonrichting in graden (0 = van boven, met de klok mee)", sturing: ai, modus: expert, type: getal, min: 0, max: 360}
+  - {sleutel: licht.noord_hoek, titel: "Noordrichting op het beeld in graden (0 = noord is boven)", sturing: programmatisch, modus: expert, type: getal, min: 0, max: 360}
+  - {sleutel: licht.datum, titel: Datum voor de zonnestand (JJJJ-MM-DD), sturing: programmatisch, modus: expert, type: tekst}
+  - {sleutel: licht.tijd, titel: "Lokale tijd voor de zonnestand (UU:MM)", sturing: programmatisch, modus: expert, type: tekst}
+  - {sleutel: licht.breedtegraad, titel: Breedtegraad van de locatie, sturing: programmatisch, modus: expert, type: getal, min: -90, max: 90}
+  - {sleutel: licht.lengtegraad, titel: Lengtegraad van de locatie, sturing: programmatisch, modus: expert, type: getal, min: -180, max: 180}
+  - sleutel: licht.zonhoogte
+    titel: Zonhoogte (graden of laag, middel, hoog)
+    sturing: indicatief
+    modus: interactief
+    vrij: true
+    opties:
+      laag: {nl: Lage ochtendzon, graden: 15}
+      middel: {nl: Middelhoge zon, graden: 35}
+      hoog: {nl: Hoge middagzon, graden: 60}
+  - sleutel: licht.intensiteit
+    titel: Lichtintensiteit
+    sturing: ai
+    modus: interactief
+    prompt: "Direct sunlight: {}"
+    opties:
+      geen: {nl: Geen direct zonlicht, en: "none. No sunlight patches anywhere, only even ambient light"}
+      zeer_subtiel: {nl: Zeer subtiel, en: "barely visible, very faint light patches"}
+      zacht: {nl: Zacht, en: "soft, gentle light patches with low contrast"}
+      gemiddeld: {nl: Gemiddeld, en: "clearly visible light patches with moderate contrast"}
+      sterk: {nl: Sterk, en: "strong, bright light patches with clear contrast"}
+      dramatisch: {nl: Dramatisch, en: "dramatic, very bright light patches against clearly darker shaded areas"}
+  - sleutel: licht.temperatuur
+    titel: Lichttemperatuur
+    sturing: ai
+    modus: interactief
+    prompt: "Light colour temperature: {}"
+    opties:
+      koel: {nl: Koel, en: cool}
+      neutraal: {nl: Neutraal, en: neutral}
+      warm_neutraal: {nl: Warm neutraal, en: "warm neutral, whites stay white"}
+      warm: {nl: Warm, en: warm}
+      golden_hour: {nl: Golden hour, en: "golden hour, clearly warm low light"}
+  - sleutel: licht.karakter
+    titel: Lichtkarakter
+    sturing: ai
+    modus: interactief
+    prompt: "Light character: {}"
+    opties:
+      diffuus: {nl: Diffuus daglicht, en: diffuse daylight}
+      ochtend: {nl: Zacht ochtendlicht, en: soft morning light}
+      zonnig: {nl: Heldere zonnige dag, en: bright clear sunny day}
+      late_middag: {nl: Late middagzon, en: late afternoon sun}
+      bewolkt: {nl: Bewolkte dag, en: "overcast day, no direct sun"}
+      dag_en_kunst: {nl: Combinatie van daglicht en kunstlicht, en: "daylight combined with warm artificial light pools at drawn lamps"}
+      kunstlicht: {nl: Kunstlicht, en: "artificial light only, warm pools of light, no sunlight"}
+      geen: {nl: Geen artistieke belichting, en: "no artistic lighting, flat even illumination"}
+  - {sleutel: licht.openingen, titel: Gevelopeningen waardoor het zonlicht binnenvalt, sturing: ai, modus: interactief, type: tekst, prompt: "Direct sunlight enters only through: {}"}
+  - {sleutel: licht.indirect_ruimtes, titel: Ruimtes met uitsluitend indirect licht, sturing: ai, modus: interactief, type: tekst, prompt: "Only indirect light, no sunlight patches, in: {}"}
+
+- id: schaduw
+  titel: Schaduwwerking
+  instellingen:
+  - &niveau
+    sleutel: schaduw.algemeen
+    titel: Algemene schaduw
+    sturing: ai
+    modus: snel
+    prompt: "Overall shadow strength: {}"
+    opties:
+      uit: {nl: Uit, en: "none"}
+      zeer_subtiel: {nl: Zeer subtiel, en: very subtle}
+      subtiel: {nl: Subtiel, en: subtle}
+      gemiddeld: {nl: Gemiddeld, en: medium}
+      sterk: {nl: Sterk, en: strong}
+      dramatisch: {nl: Dramatisch, en: dramatic}
+  - {<<: *niveau, sleutel: schaduw.buitenwanden, titel: Slagschaduw van buitenwanden, modus: expert, prompt: "Cast shadow of exterior walls onto floors: {}"}
+  - {<<: *niveau, sleutel: schaduw.binnenwanden, titel: Slagschaduw van binnenwanden, modus: expert, prompt: "Cast shadow of interior walls onto floors: {}"}
+  - {<<: *niveau, sleutel: schaduw.kozijnen, titel: Schaduw van kozijnen, modus: expert, prompt: "Shadow of window and door frames: {}"}
+  - {<<: *niveau, sleutel: schaduw.raamstijlen, titel: Schaduw van raamstijlen, modus: expert, prompt: "Shadow of window mullions inside the light patches: {}"}
+  - {<<: *niveau, sleutel: schaduw.meubilair, titel: Schaduw van meubilair, modus: expert, prompt: "Cast shadow of furniture: {}"}
+  - {<<: *niveau, sleutel: schaduw.contact, titel: Contactschaduwen, modus: interactief, prompt: "Contact shadows where objects touch the floor: {}"}
+  - {<<: *niveau, sleutel: schaduw.ambient_occlusion, titel: Ambient occlusion, modus: expert, prompt: "Ambient occlusion along wall bases and in corners: {}"}
+  - {<<: *niveau, sleutel: schaduw.planten, titel: Schaduw van planten, modus: expert, prompt: "Shadow of plants: {}"}
+  - {<<: *niveau, sleutel: schaduw.mensen, titel: Schaduw van mensen, modus: expert, prompt: "Shadow of people: {}"}
+  - {<<: *niveau, sleutel: schaduw.balkonhekken, titel: Schaduw van balkonhekken, modus: expert, prompt: "Shadow of balcony railings: {}"}
+  - {<<: *niveau, sleutel: schaduw.buiten_contour, titel: Schaduw buiten de gebouwcontour, modus: interactief, prompt: "Drop shadow of the building onto the paper outside the building outline: {}"}
+  - sleutel: schaduw.buiten_contour_methode
+    titel: Buitenschaduw maken met
+    sturing: programmatisch
+    modus: expert
+    opties:
+      ai: {nl: Het beeldmodel (indicatief)}
+      programmatisch: {nl: Het script (exacte richting en lengte)}
+  - sleutel: schaduw.lengte
+    titel: Schaduwlengte
+    sturing: indicatief
+    modus: expert
+    prompt: "Shadow length: {}"
+    opties:
+      volgt_zonhoogte: {nl: Volgt de zonhoogte}
+      kort: {nl: Kort, en: short}
+      middel: {nl: Middel, en: medium}
+      lang: {nl: Lang, en: long}
+  - sleutel: schaduw.vervaging
+    titel: Schaduwvervaging
+    sturing: ai
+    modus: expert
+    prompt: "Shadow blur: {}"
+    opties:
+      geen: {nl: Geen, en: none}
+      licht: {nl: Licht, en: slight}
+      gemiddeld: {nl: Gemiddeld, en: medium}
+      sterk: {nl: Sterk, en: strong and soft}
+  - sleutel: schaduw.randhardheid
+    titel: Hardheid van schaduwranden
+    sturing: ai
+    modus: expert
+    prompt: "Shadow edges: {}"
+    opties:
+      zacht: {nl: Zacht, en: soft}
+      gemiddeld: {nl: Gemiddeld, en: medium}
+      hard: {nl: Hard, en: hard and crisp}
+  - sleutel: schaduw.warmte
+    titel: Warmte van schaduwkleuren
+    sturing: ai
+    modus: expert
+    prompt: "Shadow colour: {}"
+    opties:
+      koel: {nl: Koel, en: cool grey}
+      neutraal: {nl: Neutraal, en: neutral grey}
+      warm: {nl: Warm, en: warm brown-grey}
+  - {sleutel: schaduw.alleen_contact, titel: Uitsluitend contactschaduwen (geen zonlichtbanen), sturing: ai, modus: interactief, type: aanuit}
+
+- id: vloer
+  titel: Vloeren
+  instellingen:
+  - sleutel: vloer.materiaal
+    titel: Vloermateriaal
+    sturing: ai
+    modus: snel
+    vrij: true
+    keuzeblad: vloer
+    opties:
+      eiken: {nl: Eiken, en: oak wood, kleur: "#c9a97c", soort: hout}
+      walnoot: {nl: Walnoot, en: walnut wood, kleur: "#6b4a33", soort: hout}
+      essen: {nl: Essen, en: ash wood, kleur: "#dcc9a3", soort: hout}
+      pvc_houtlook: {nl: PVC houtlook, en: wood-look vinyl planks, kleur: "#b89b78", soort: hout}
+      laminaat: {nl: Laminaat, en: laminate planks, kleur: "#c4a880", soort: hout}
+      parket: {nl: Parket, en: solid parquet, kleur: "#b98f5e", soort: hout}
+      gietvloer: {nl: Gietvloer, en: seamless cast resin floor, kleur: "#cfcac1", soort: vlak}
+      beton: {nl: Beton, en: polished concrete, kleur: "#a9a8a4", soort: vlak}
+      travertin: {nl: Travertin, en: travertine tiles, kleur: "#d8c8ae", soort: tegel}
+      natuursteen: {nl: Natuursteen, en: natural stone tiles, kleur: "#bdb6aa", soort: tegel}
+      keramisch: {nl: Keramische tegels, en: ceramic tiles, kleur: "#c2bbb0", soort: tegel}
+      marmer: {nl: Marmer, en: marble tiles with fine veining, kleur: "#e6e2dc", soort: tegel}
+      tapijt: {nl: Tapijt, en: fitted carpet, kleur: "#b7ac9c", soort: vlak}
+      linoleum: {nl: Linoleum, en: linoleum, kleur: "#b8b29f", soort: vlak}
+  - sleutel: vloer.houtkleur
+    titel: Houtkleur
+    sturing: indicatief
+    modus: interactief
+    vrij: true
+    keuzeblad: vloer
+    opties:
+      wit_geolied: {nl: Wit geolied, en: white oiled, kleur: "#e4d8c4"}
+      zeer_licht_eiken: {nl: Zeer licht eiken, en: very pale oak, kleur: "#dcc9a8"}
+      licht_naturel_eiken: {nl: Licht naturel eiken, en: light natural oak, kleur: "#d2b88f"}
+      naturel_eiken: {nl: Naturel eiken, en: natural oak, kleur: "#c9a97c"}
+      honing_eiken: {nl: Honingkleurig eiken, en: honey oak, kleur: "#c2975a"}
+      warm_eiken: {nl: Warm eiken, en: warm mid-tone oak, kleur: "#b6875a"}
+      gerookt_eiken: {nl: Gerookt eiken, en: smoked oak, kleur: "#7b5a41"}
+      donker_eiken: {nl: Donker eiken, en: dark oak, kleur: "#5c4332"}
+      walnoot: {nl: Walnoot, en: walnut brown, kleur: "#6b4a33"}
+      vergrijsd: {nl: Vergrijsd, en: weathered grey wood, kleur: "#a79c8e"}
+  - sleutel: vloer.patroon
+    titel: Legpatroon
+    sturing: ai
+    modus: snel
+    keuzeblad: vloer
+    opties:
+      rechte_planken: {nl: Rechte planken, en: "straight planks, about 180 mm wide"}
+      brede_planken: {nl: Brede planken, en: "wide straight planks, about 260 mm wide"}
+      smalle_planken: {nl: Smalle planken, en: "narrow straight strips, about 90 mm wide"}
+      visgraat: {nl: Visgraat, en: "herringbone pattern"}
+      hongaarse_punt: {nl: Hongaarse punt, en: "chevron (Hungarian point) pattern"}
+      versailles: {nl: Versailles, en: "Versailles parquet panels"}
+      halfsteens: {nl: Halfsteensverband, en: "half-bond (brick) pattern"}
+      wildverband: {nl: Wildverband, en: "random-length bond"}
+      tegelpatroon: {nl: Tegelpatroon, en: "square grid tile pattern"}
+  - sleutel: vloer.richting
+    titel: Legrichting
+    sturing: ai
+    modus: interactief
+    vrij: true
+    prompt: "Laying direction: {}"
+    opties:
+      horizontaal: {nl: Horizontaal, en: "boards run left to right in the image"}
+      verticaal: {nl: Verticaal, en: "boards run top to bottom in the image"}
+      diagonaal: {nl: Diagonaal, en: "boards run diagonally at 45 degrees"}
+      parallel_gevel: {nl: Parallel aan geselecteerde gevel, en: "boards run parallel to the main glazed facade"}
+      haaks_gevel: {nl: Haaks op geselecteerde gevel, en: "boards run perpendicular to the main glazed facade"}
+      doorlopend: {nl: Doorlopend over meerdere ruimtes, en: "one continuous direction through all dry rooms, boards aligned across door openings"}
+      per_ruimte: {nl: Per ruimte afzonderlijk, en: "direction chosen per room along its longest side"}
+  - {sleutel: vloer.plankbreedte, titel: Plankbreedte (mm), sturing: indicatief, modus: expert, type: getal, min: 40, max: 500, prompt: "Plank width about {} mm"}
+  - {sleutel: vloer.planklengte, titel: Planklengte (mm), sturing: indicatief, modus: expert, type: getal, min: 200, max: 6000, prompt: "Plank length about {} mm"}
+  - {sleutel: vloer.tegelafmeting, titel: "Tegelafmeting (bijvoorbeeld 60x60 cm)", sturing: indicatief, modus: expert, type: tekst, prompt: "Tile size {}"}
+  - {sleutel: vloer.voegkleur, titel: Voegkleur, sturing: indicatief, modus: expert, type: tekst, prompt: "Joint colour: {}"}
+  - {sleutel: vloer.voegbreedte, titel: Voegbreedte (mm), sturing: indicatief, modus: expert, type: getal, min: 0, max: 20, prompt: "Joint width about {} mm"}
+  - &schaal5
+    sleutel: vloer.noesten
+    titel: Hoeveelheid noesten
+    sturing: ai
+    modus: expert
+    prompt: "Knots: {}"
+    opties:
+      geen: {nl: Geen, en: none}
+      weinig: {nl: Weinig, en: few}
+      gemiddeld: {nl: Gemiddeld, en: moderate}
+      veel: {nl: Veel, en: many}
+  - {<<: *schaal5, sleutel: vloer.nerf, titel: Houtnerfintensiteit, prompt: "Wood grain: {}"}
+  - {<<: *schaal5, sleutel: vloer.kleurvariatie, titel: Kleurvariatie tussen planken of tegels, prompt: "Colour variation between boards or tiles: {}"}
+  - {<<: *schaal5, sleutel: vloer.reflectie, titel: Reflectie, prompt: "Reflections on the floor: {}"}
+  - {<<: *schaal5, sleutel: vloer.veroudering, titel: Veroudering, prompt: "Ageing and wear: {}"}
+  - sleutel: vloer.matheid
+    titel: Matheid
+    sturing: ai
+    modus: expert
+    prompt: "Floor finish: {}"
+    opties:
+      mat: {nl: Mat, en: matte}
+      zijdeglans: {nl: Zijdeglans, en: satin}
+      glans: {nl: Glans, en: glossy}
+
+- id: keuken
+  titel: Keuken
+  instellingen:
+  - sleutel: keuken.fronten_kleur
+    titel: Kleur keukenfronten
+    sturing: indicatief
+    modus: snel
+    vrij: true
+    keuzeblad: keuken
+    prompt: "Kitchen fronts colour: {}"
+    opties:
+      zandkleur: {nl: Zandkleur, en: sand, kleur: "#cdbfa8"}
+      gebroken_wit: {nl: Gebroken wit, en: off-white, kleur: "#ece7dc"}
+      mat_zwart: {nl: Mat zwart, en: matte black, kleur: "#2a2a2a"}
+      antraciet: {nl: Antraciet, en: anthracite, kleur: "#43464b"}
+      naturel_eiken: {nl: Naturel eiken, en: natural oak veneer, kleur: "#c9a97c"}
+      walnoot: {nl: Walnoot, en: walnut veneer, kleur: "#6b4a33"}
+      donkergroen: {nl: Donkergroen, en: dark green, kleur: "#3c4a3e"}
+  - {sleutel: keuken.fronten_materiaal, titel: Materiaal keukenfronten, sturing: ai, modus: expert, type: tekst, prompt: "Kitchen fronts material: {}"}
+  - sleutel: keuken.werkblad
+    titel: Werkblad
+    sturing: ai
+    modus: snel
+    vrij: true
+    keuzeblad: keuken
+    prompt: "Kitchen worktop: {}"
+    opties:
+      licht_natuursteen: {nl: Licht natuursteen, en: honed light natural stone with faint veining, kleur: "#e7e1d6"}
+      wit_composiet: {nl: Wit composiet, en: white composite, kleur: "#f1efea"}
+      marmer: {nl: Marmer, en: white marble with grey veining, kleur: "#e9e6e1"}
+      travertin: {nl: Travertin, en: travertine, kleur: "#d8c8ae"}
+      kalksteen: {nl: Kalksteen, en: honed ivory limestone, kleur: "#ddd5c5"}
+      beton: {nl: Beton, en: concrete, kleur: "#a9a8a4"}
+      keramiek: {nl: Keramiek, en: matte ceramic slab, kleur: "#c8c4bc"}
+      hout: {nl: Hout, en: solid oak, kleur: "#b98f5e"}
+      donker_natuursteen: {nl: Donker natuursteen, en: dark honed natural stone, kleur: "#3b3a38"}
+  - {sleutel: keuken.werkblad_kleur, titel: Werkbladkleur, sturing: indicatief, modus: expert, type: tekst, prompt: "Worktop colour: {}"}
+  - {sleutel: keuken.spoelbak, titel: Spoelbak, sturing: ai, modus: expert, type: tekst, prompt: "Sink: {}"}
+  - {sleutel: keuken.kraan, titel: Kraan, sturing: ai, modus: expert, type: tekst, prompt: "Kitchen tap: {}"}
+  - {sleutel: keuken.kookplaat, titel: Kookplaat, sturing: ai, modus: expert, type: tekst, prompt: "Hob: {}"}
+  - {sleutel: keuken.apparatuur, titel: Apparatuur, sturing: ai, modus: expert, type: tekst, prompt: "Kitchen appliances: {}"}
+  - {sleutel: keuken.accessoires, titel: Accessoires, sturing: ai, modus: expert, type: tekst, prompt: "Kitchen accessories: {}"}
+  - {sleutel: keuken.barkrukken, titel: Barkrukken, sturing: ai, modus: expert, type: tekst, prompt: "Bar stools: {}"}
+  - {sleutel: keuken.open_schappen, titel: Open schappen, sturing: ai, modus: expert, type: aanuit, en_aan: "Show open shelves where wall cabinets are drawn.", en_uit: ""}
+  - {sleutel: keuken.ontwerpmodus, titel: Alternatieve keukenopstelling toestaan, sturing: ai, modus: expert, type: aanuit, en_aan: "A different kitchen layout may be designed inside the kitchen zone, with true appliance sizes and free working space.", en_uit: "Keep the drawn kitchen layout exactly: same run, same island or no island, hob and sink at the drawn positions."}
+
+- id: badkamer
+  titel: Badkamer en natte ruimtes
+  instellingen:
+  - sleutel: badkamer.tegel_materiaal
+    titel: Tegelmateriaal
+    sturing: ai
+    modus: snel
+    vrij: true
+    prompt: "Wet room floor: {}"
+    opties:
+      keramisch: {nl: Keramische tegels, en: ceramic tiles, kleur: "#b9b1a5"}
+      natuursteen: {nl: Natuursteen, en: natural stone tiles, kleur: "#bdb6aa"}
+      travertin: {nl: Travertin, en: travertine tiles, kleur: "#d8c8ae"}
+      marmer: {nl: Marmer, en: marble tiles, kleur: "#e6e2dc"}
+      beton: {nl: Betonlook, en: concrete-look tiles, kleur: "#a9a8a4"}
+  - {sleutel: badkamer.tegel_kleur, titel: Tegelkleur, sturing: indicatief, modus: snel, type: tekst, prompt: "Wet room tile colour: {}"}
+  - {sleutel: badkamer.tegel_formaat, titel: Tegelformaat, sturing: indicatief, modus: interactief, type: tekst, prompt: "Wet room tile size: {}"}
+  - {sleutel: badkamer.voegkleur, titel: Voegkleur, sturing: indicatief, modus: expert, type: tekst, prompt: "Wet room joint colour: {}"}
+  - {sleutel: badkamer.sanitair_kleur, titel: Sanitairkleur, sturing: ai, modus: expert, type: tekst, prompt: "Sanitary ware colour: {}"}
+  - {sleutel: badkamer.wastafelmeubel, titel: Wastafelmeubel, sturing: ai, modus: expert, type: tekst, prompt: "Vanity unit: {}"}
+  - {sleutel: badkamer.houtsoort, titel: Houtsoort, sturing: ai, modus: expert, type: tekst, prompt: "Bathroom wood: {}"}
+  - {sleutel: badkamer.kranen, titel: Kleur kranen, sturing: ai, modus: expert, type: tekst, prompt: "Bathroom taps: {}"}
+  - {sleutel: badkamer.doucheglas, titel: Doucheglas, sturing: ai, modus: expert, type: tekst, prompt: "Shower glass: {}"}
+  - {sleutel: badkamer.accessoires, titel: Accessoires, sturing: ai, modus: expert, type: tekst, prompt: "Bathroom accessories: {}"}
+  - {sleutel: badkamer.handdoeken, titel: Handdoeken, sturing: ai, modus: expert, type: tekst, prompt: "Towels: {}"}
+  - {sleutel: badkamer.badmatten, titel: Badmatten, sturing: ai, modus: expert, type: tekst, prompt: "Bath mats: {}"}
+  - {sleutel: badkamer.indeling_wijzigen, titel: Sanitaire indeling mag wijzigen, sturing: ai, modus: expert, type: aanuit, en_aan: "The sanitary layout may be redesigned inside the wet rooms.", en_uit: "Keep every sanitary fixture exactly as drawn: same type, same position, same number. A bathtub stays a bathtub, a shower stays a shower."}
+
+- id: aankleding
+  titel: Planten, personen en accessoires
+  instellingen:
+  - sleutel: aankleding.planten
+    titel: Planten
+    sturing: ai
+    modus: snel
+    prompt: "Plants: {}"
+    opties:
+      geen: {nl: Geen, en: "none, remove drawn plants"}
+      minimaal: {nl: Minimaal, en: "only the plants that are drawn"}
+      subtiel: {nl: Subtiel, en: "the drawn plants plus at most two small plants on existing furniture"}
+      normaal: {nl: Normaal, en: "a few plants in natural places, never in walking routes"}
+      veel: {nl: Veel, en: "many plants of different sizes"}
+      weelderig: {nl: Weelderig, en: "lush planting throughout, still leaving routes free"}
+  - sleutel: aankleding.personen
+    titel: Personen
+    sturing: ai
+    modus: snel
+    vrij: true
+    prompt: "People: {}"
+    opties:
+      geen: {nl: Geen, en: "none. Draw no people"}
+      een_persoon: {nl: Eén persoon, en: one adult}
+      stel: {nl: Stel, en: a couple}
+      gezin: {nl: Gezin, en: a family}
+      gezin_kinderen: {nl: Gezin met kinderen, en: a family with young children}
+      senioren: {nl: Senioren, en: one or two seniors}
+      zorgbewoners: {nl: Zorgbewoners, en: "care residents, one using a walker"}
+  - {sleutel: aankleding.personen_omschrijving, titel: Locatie en activiteit van personen, sturing: ai, modus: interactief, type: tekst, prompt: "Position and activity of people: {}. People look natural, seen from straight above, at true scale"}
+  - sleutel: aankleding.accessoires
+    titel: Accessoires
+    sturing: ai
+    modus: snel
+    prompt: "Accessories: {}"
+    opties:
+      geen: {nl: Geen, en: none}
+      minimalistisch: {nl: Minimalistisch, en: "one or two objects in total"}
+      gestyled: {nl: Gestyled en terughoudend, en: "styled but restrained: cushions, a throw, a few objects on tables, only on furniture that is drawn"}
+      bewoond: {nl: Bewoond, en: "lived-in: books, laptop, cups, cushions"}
+      levendig: {nl: Levendig, en: "lively: many everyday objects, still tidy"}
+  - {sleutel: aankleding.huisdieren, titel: Huisdieren, sturing: ai, modus: expert, type: tekst, prompt: "Pets: {}"}
+
+- id: buiten
+  titel: Buitenruimte
+  instellingen:
+  - sleutel: buiten.verharding
+    titel: Verharding of ondergrond
+    sturing: ai
+    modus: interactief
+    vrij: true
+    prompt: "Outdoor surface inside the drawn limits: {}"
+    opties:
+      terrastegels: {nl: Terrastegels, en: pale stone pavers}
+      vlonders: {nl: Houten vlonders, en: timber decking}
+      gras: {nl: Gras, en: lawn}
+      grind: {nl: Grind, en: gravel}
+      halfverharding: {nl: Halfverharding, en: compacted fine gravel}
+  - {sleutel: buiten.groen, titel: "Groen (hagen, bomen, siergrassen, borders, plantenbakken)", sturing: ai, modus: interactief, type: tekst, prompt: "Outdoor planting: {}"}
+  - {sleutel: buiten.meubilair, titel: "Buitenmeubilair (ligbedden, parasols en dergelijke)", sturing: ai, modus: interactief, type: tekst, prompt: "Outdoor furniture: {}"}
+  - {sleutel: buiten.extra, titel: "Overig (schuttingen, fietsen, auto's)", sturing: ai, modus: expert, type: tekst, prompt: "Other outdoor elements: {}"}
+  - sleutel: buiten.tuinstijl
+    titel: Tuinstijl
+    sturing: ai
+    modus: interactief
+    vrij: true
+    prompt: "Garden style: {}"
+    opties:
+      onderhoudsarm: {nl: Onderhoudsarm, en: low maintenance}
+      modern: {nl: Modern, en: modern}
+      natuurlijk: {nl: Natuurlijk, en: natural}
+      klimaatadaptief: {nl: Klimaatadaptief, en: "climate adaptive with much planting and permeable surfaces"}
+      gezinstuin: {nl: Gezinstuin, en: family garden with lawn and play space}
+      stadstuin: {nl: Stadstuin, en: compact city garden}
+      luxe: {nl: Luxe tuin, en: luxury garden}
+      nieuwbouw: {nl: Eenvoudige nieuwbouwtuin, en: simple new-build garden with terrace and lawn}
+
+- id: grafisch
+  titel: Grafische weergave
+  instellingen:
+  - sleutel: grafisch.wandkleur
+    titel: Wandkleur
+    sturing: indicatief
+    modus: snel
+    vrij: true
+    keuzeblad: wand
+    prompt: "Colour of all cut walls: {}"
+    opties:
+      zwart: {nl: Zwart, en: black, kleur: "#111111"}
+      antraciet: {nl: Antraciet, en: anthracite, kleur: "#33363a"}
+      warm_donkergrijs: {nl: Warm donkergrijs, en: warm dark grey, kleur: "#4d4a46"}
+      middengrijs: {nl: Middengrijs, en: mid grey, kleur: "#8a8885"}
+      lichtgrijs: {nl: Lichtgrijs, en: light grey, kleur: "#c3c1bd"}
+      donkerbruin: {nl: Donkerbruin, en: dark brown, kleur: "#3e3129"}
+      wit: {nl: Wit, en: "white with a thin dark outline", kleur: "#ffffff"}
+  - sleutel: grafisch.lijnwerk
+    titel: Lijnwerk
+    sturing: ai
+    modus: interactief
+    prompt: "Line work: {}"
+    opties:
+      origineel: {nl: Origineel technisch, en: "keep the original technical line work visible and unchanged"}
+      verfijnd: {nl: Verfijnd technisch, en: "refined thin technical lines"}
+      subtiel: {nl: Subtiel, en: "subtle, only fine outlines where needed"}
+      zonder_meubelcontouren: {nl: Zonder meubelcontouren, en: "no outlines around furniture"}
+      zonder_technische_lijnen: {nl: Zonder aanvullende technische lijnen, en: "no additional technical lines beyond walls, doors and windows"}
+  - sleutel: grafisch.achtergrond
+    titel: Achtergrond
+    sturing: programmatisch
+    modus: interactief
+    vrij: true
+    opties:
+      wit: {nl: Wit, kleur: "#ffffff"}
+      gebroken_wit: {nl: Gebroken wit, kleur: "#f6f3ec"}
+      warm_lichtgrijs: {nl: Warm lichtgrijs, kleur: "#e9e6e1"}
+      transparant: {nl: Transparant}
+  - {sleutel: grafisch.deurdraairichtingen, titel: Deurdraairichtingen, sturing: ai, modus: snel, type: aanuit, en_aan: "Show every drawn door swing arc exactly as drawn. Sliding doors stay sliding doors and get no swing arc.", en_uit: "Do not draw door swing arcs. Show doors as open gaps with the door leaf only."}
+  - {sleutel: grafisch.raamdraairichtingen, titel: Raamdraairichtingen, sturing: ai, modus: expert, type: aanuit, en_aan: "Keep drawn window opening symbols.", en_uit: "Remove window opening symbols."}
+  - {sleutel: grafisch.isolatiearcering, titel: Isolatiearceringen, sturing: ai, modus: snel, type: aanuit, en_aan: "Keep insulation hatching in walls.", en_uit: "No insulation hatching. Walls are evenly filled."}
+  - {sleutel: grafisch.constructiearcering, titel: Constructieve arceringen, sturing: ai, modus: expert, type: aanuit, en_aan: "Keep structural hatching in walls.", en_uit: "No structural hatching. Walls are evenly filled."}
+  - {sleutel: grafisch.installatiesymbolen, titel: Installatiesymbolen, sturing: ai, modus: expert, type: aanuit, en_aan: "Keep drawn installation symbols.", en_uit: "Remove installation symbols such as sockets, switches and ventilation symbols."}
+  - {sleutel: grafisch.ruimtenamen, titel: Ruimtenamen, sturing: programmatisch, modus: snel, type: aanuit}
+  - {sleutel: grafisch.oppervlaktes, titel: Oppervlaktes, sturing: programmatisch, modus: snel, type: aanuit}
+  - {sleutel: grafisch.maatvoering, titel: Maatvoering (uit de originele tekening), sturing: vector, modus: snel, type: aanuit}
+  - {sleutel: grafisch.noordpijl, titel: Noordpijl, sturing: programmatisch, modus: interactief, type: aanuit}
+  - {sleutel: grafisch.schaalbalk, titel: Schaalbalk, sturing: programmatisch, modus: interactief, type: aanuit}
+  - {sleutel: grafisch.bouwnummer, titel: Bouwnummer, sturing: programmatisch, modus: interactief, type: tekst}
+  - {sleutel: grafisch.projectnaam, titel: Projectnaam op het beeld, sturing: programmatisch, modus: interactief, type: tekst}
+  - {sleutel: grafisch.logo, titel: Logo (pad naar afbeelding), sturing: programmatisch, modus: interactief, type: tekst}
+  - {sleutel: grafisch.kader, titel: Plattegrondkader, sturing: programmatisch, modus: interactief, type: aanuit}
+  - {sleutel: grafisch.tekstkleur, titel: Tekstkleur, sturing: programmatisch, modus: expert, type: tekst}
+  - {sleutel: grafisch.lijnwerk_overlay, titel: Origineel lijnwerk over het beeld leggen (%), sturing: vector, modus: expert, type: getal, min: 0, max: 100}
+
+- id: uitvoer
+  titel: Uitvoer
+  instellingen:
+  - {sleutel: uitvoer.vergelijkingsblad, titel: Vergelijkingsblad, sturing: programmatisch, modus: snel, type: aanuit}
+  - {sleutel: uitvoer.modus, titel: Bedieningsmodus, sturing: programmatisch, modus: snel, opties: {snel: {nl: Snel}, interactief: {nl: Interactief}, expert: {nl: Expert}}}
+
+# Meubels en ruimtefuncties voor individuele objectkeuzes (nl: en).
+objecttypen:
+  rechte_bank: straight sofa
+  hoekbank: corner sofa
+  loungebank: lounge sofa with chaise
+  modulaire_bank: modular sofa
+  twee_banken: two separate sofas facing each other
+  fauteuil: armchair
+  ronde_salontafel: round coffee table
+  organische_salontafel: organic shaped coffee table
+  rechthoekige_salontafel: rectangular coffee table
+  vloerkleed: rug
+  televisiemeubel: media unit
+  boekenkast: bookcase
+  piano: upright piano
+  speelhoek: children's play corner
+  ronde_tafel: round dining table
+  ovale_tafel: oval dining table
+  rechthoekige_tafel: rectangular dining table
+  organische_tafel: organic shaped dining table
+  eetkamerbank: dining bench
+  eetkamerstoel: dining chair
+  eenpersoonsbed: single bed
+  tweepersoonsbed: double bed
+  boxspring: box spring bed
+  kinderbed: child's bed
+  babybed: cot
+  stapelbed: bunk bed
+  zorgbed: care bed
+  nachtkastje: bedside table
+  kledingkast: wardrobe
+  inloopkast: walk-in wardrobe
+  bureau: desk
+  kaptafel: dressing table
+  thuiswerkplek: home office desk with chair
+  hobbyruimte: hobby room furniture
+  speelkamer: playroom furniture
+  logeerkamer: guest room furniture
+  fitnessruimte: home gym equipment
+  wasruimte: washing machine and dryer
+  berging: storage shelving
+  fietsenstalling: bicycles in a rack
+  scootmobielstalling: mobility scooter parking place
+  barkruk: bar stool
+  ligbed: sun lounger
+  parasol: parasol
+  plantenbak: planter
+  buitentafel: outdoor table
+  plant: potted plant
