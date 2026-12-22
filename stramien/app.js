@@ -241,12 +241,16 @@
       var pt = s.perType[t.id];
       if (!pt.aantal) return;
       row('<span class="sw" style="display:inline-block;background:' + TYPE_COLORS[t.id] + '"></span> ' + t.naam,
-        pt.aantal * s.bouwlagen + ' · ' + nf(pt.aantal / s.woningenLaag * 100) + '% · gem. ' + nf(pt.opp / pt.aantal) + ' m²');
+        nf(pt.aantal / s.woningenLaag * 100) + '% · ' + pt.aantal * s.bouwlagen + ' st. · gem. ' + nf(pt.opp / pt.aantal) + ' m²');
     });
     $('stats').innerHTML = rows.join('');
+    // doel (genormaliseerd naar 100%) naast wat de vorm nu oplevert
+    var mixSum = P.types.reduce(function (a, t) { return a + t.mix; }, 0);
     P.types.forEach(function (t) {
-      var el = $('cnt-' + t.id);
-      if (el) el.textContent = s.perType[t.id].aantal * s.bouwlagen;
+      var el = $('cnt-' + t.id), dl = $('doel-' + t.id);
+      if (!el) return;
+      dl.textContent = mixSum ? nf(t.mix / mixSum * 100) + '%' : '–';
+      el.textContent = s.woningenLaag ? nf(s.perType[t.id].aantal / s.woningenLaag * 100) + '%' : '–';
     });
     var w = $('warn');
     w.hidden = !result.warnings.length;
@@ -301,7 +305,7 @@
       return '<div class="mixrow"><span class="t"><span class="sw" style="background:' + TYPE_COLORS[t.id] + '"></span>' + t.naam + '</span>' +
         '<input type="number" id="opp-' + t.id + '" min="20" max="250" step="1" aria-label="Oppervlakte ' + t.naam + '">' +
         '<input type="range" id="mix-' + t.id + '" min="0" max="100" step="5" aria-label="Aandeel ' + t.naam + '">' +
-        '<span class="cnt" id="cnt-' + t.id + '">0</span></div>';
+        '<span class="cnt doel" id="doel-' + t.id + '"></span><span class="cnt" id="cnt-' + t.id + '"></span></div>';
     }).join('');
     state.P.types.forEach(function (t) {
       $('opp-' + t.id).addEventListener('input', function (e) {

@@ -84,10 +84,11 @@ h3::before { content: ''; display: inline-block; width: 8px; height: 8px; backgr
 .ctl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--blauw); margin: 2px 0 0; }
 
 .mixhead, .mixrow {
-  display: grid; grid-template-columns: 78px 46px 1fr 34px; gap: 6px; align-items: center;
+  display: grid; grid-template-columns: 70px 42px 1fr 34px 34px; gap: 5px; align-items: center;
 }
 .mixhead { font-size: 11px; color: var(--grijs); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
-.mixhead span:last-child, .mixrow .cnt { text-align: right; }
+.mixhead span:nth-child(n+4), .mixrow .cnt { text-align: right; }
+.mixrow .cnt.doel { color: var(--blauw); }
 .mixrow { margin: 5px 0; }
 .mixrow .t { display: flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
 .sw { width: 11px; height: 11px; border: 1px solid rgba(0, 0, 0, .25); flex: none; }
