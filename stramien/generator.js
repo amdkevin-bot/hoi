@@ -1,0 +1,553 @@
+/*
+ * STRAMIEN — generator
+ * Zet een gebouwvorm (orthogonale as + diepte) om in een verdiepingsplattegrond:
+ * kernen, ontsluiting, woningen en kamerindelingen. Geen afhankelijkheden;
+ * draait in de browser (window.Stramien) en in Node (module.exports).
+ *
+ * Alle maten in meters. Schermcoördinaten: x naar rechts, y naar beneden.
+ */
+(function (root) {
+  'use strict';
+
+  var EPS = 1e-6;
+
+  var DEFAULT_TYPES = [
+    { id: 'studio', naam: 'Studio', slk: 0, opp: 35, mix: 10 },
+    { id: 'k2', naam: '2-kamer', slk: 1, opp: 52, mix: 30 },
+    { id: 'k3', naam: '3-kamer', slk: 2, opp: 72, mix: 40 },
+    { id: 'k4', naam: '4-kamer', slk: 3, opp: 92, mix: 20 },
+    { id: 'k5', naam: '5-kamer', slk: 4, opp: 115, mix: 0 }
+  ];
+
+  var PRESETS = {
+    strook: [{ x: 0, y: 0 }, { x: 60, y: 0 }],
+    l: [{ x: 0, y: 0 }, { x: 54, y: 0 }, { x: 54, y: 36 }],
+    u: [{ x: 0, y: 36 }, { x: 0, y: 0 }, { x: 60, y: 0 }, { x: 60, y: 36 }],
+    z: [{ x: 0, y: 0 }, { x: 36, y: 0 }, { x: 36, y: 30 }, { x: 72, y: 30 }]
+  };
+
+  function defaults() {
+    return {
+      spine: PRESETS.l.map(function (p) { return { x: p.x, y: p.y }; }),
+      depth: 14.4,
+      access: 'corridor', // 'corridor' | 'galerij' | 'portiek'
+      flip: false,        // spiegelt galerij-/entreezijde of de kernzijde
+      corridorW: 1.8,
+      galleryW: 1.5,
+      coreW: 5.4,
+      portiekW: 3.0,
+      maxDist: 30,        // max. loopafstand tot een kern
+      floors: 5,
+      floorH: 3.0,
+      balkons: true,
+      types: DEFAULT_TYPES.map(function (t) { return Object.assign({}, t); })
+    };
+  }
+
+  // ---------- kleine helpers ----------
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function sign(v) { return v > EPS ? 1 : v < -EPS ? -1 : 0; }
+
+  function toWorld(bar, x, y) {
+    return { x: bar.o.x + bar.a.x * x + bar.n.x * y, y: bar.o.y + bar.a.y * x + bar.n.y * y };
+  }
+
+  function rect(bar, x0, x1, y0, y1) {
+    var xa = Math.min(x0, x1), xb = Math.max(x0, x1);
+    var ya = Math.min(y0, y1), yb = Math.max(y0, y1);
+    return {
+      bar: bar.i, x0: xa, x1: xb, y0: ya, y1: yb,
+      area: (xb - xa) * (yb - ya),
+      poly: [toWorld(bar, xa, ya), toWorld(bar, xb, ya), toWorld(bar, xb, yb), toWorld(bar, xa, yb)]
+    };
+  }
+
+  // ---------- vorm → stroken ("bars") ----------
+  // Oneven segmenten lopen door over de hoek, even segmenten sluiten er haaks op aan.
+  function buildBars(spine, D) {
+    var n = spine.length - 1, bars = [], i;
+    for (i = 0; i < n; i++) {
+      var p = spine[i], q = spine[i + 1];
+      var len = Math.hypot(q.x - p.x, q.y - p.y);
+      var a = len > EPS ? { x: (q.x - p.x) / len, y: (q.y - p.y) / len } : { x: 1, y: 0 };
+      var owner = i % 2 === 1;
+      var startCorner = i > 0, endCorner = i < n - 1;
+      var s0 = startCorner ? (owner ? -D / 2 : D / 2) : 0;
+      var s1 = endCorner ? (owner ? D / 2 : -D / 2) : 0;
+      var L = len - s0 + s1;
+      bars.push({
+        i: i, a: a, n: { x: -a.y, y: a.x },
+        o: { x: p.x + a.x * s0, y: p.y + a.y * s0 },
+        L: L, D: D, owner: owner,
+        free0: !startCorner || owner, free1: !endCorner || owner,
+        attached0: startCorner && !owner, attached1: endCorner && !owner,
+        junctions: []
+      });
+    }
+    for (i = 0; i < n; i++) {
+      var b = bars[i];
+      if (!b.owner) continue;
+      if (i > 0) {
+        var prev = bars[i - 1];
+        b.junctions.push({ xc: D / 2, side: sign(-(prev.a.x * b.n.x + prev.a.y * b.n.y)) });
+      }
+      if (i < n - 1) {
+        var next = bars[i + 1];
+        b.junctions.push({ xc: b.L - D / 2, side: sign(next.a.x * b.n.x + next.a.y * b.n.y) });
+      }
+      b.junctions = b.junctions.filter(function (j) { return j.side !== 0; });
+    }
+    bars.forEach(function (b) {
+      b.poly = [toWorld(b, 0, -D / 2), toWorld(b, b.L, -D / 2), toWorld(b, b.L, D / 2), toWorld(b, 0, D / 2)];
+    });
+    return bars;
+  }
+
+  // ---------- kernposities langs een strook ----------
+  function corePositions(L, fixed, maxDist) {
+    var out = [], k, n;
+    fixed = fixed.slice().sort(function (a, b) { return a - b; });
+    if (!fixed.length) {
+      n = Math.max(1, Math.ceil(L / (2 * maxDist) - EPS));
+      for (k = 1; k <= n; k++) out.push(L * (2 * k - 1) / (2 * n));
+      return out;
+    }
+    function endStretch(len, from, dir) {
+      var m = Math.max(0, Math.ceil((len / maxDist - 1) / 2 - EPS));
+      for (var q = 1; q <= m; q++) out.push(from + dir * len * (2 * q) / (2 * m + 1));
+    }
+    endStretch(fixed[0], fixed[0], -1);
+    endStretch(L - fixed[fixed.length - 1], fixed[fixed.length - 1], 1);
+    for (k = 0; k < fixed.length - 1; k++) {
+      var gap = fixed[k + 1] - fixed[k];
+      n = Math.max(0, Math.ceil(gap / (2 * maxDist) - EPS) - 1);
+      for (var q = 1; q <= n; q++) out.push(fixed[k] + gap * q / (n + 1));
+    }
+    return out;
+  }
+
+  function freeIntervals(L, blocked) {
+    var bs = blocked.slice().sort(function (a, b) { return a[0] - b[0]; });
+    var out = [], x = 0;
+    bs.forEach(function (b) {
+      if (b[0] - x > EPS) out.push([x, b[0]]);
+      x = Math.max(x, b[1]);
+    });
+    if (L - x > EPS) out.push([x, L]);
+    return out;
+  }
+
+  // ---------- woningbreedtes en verdeling ----------
+  var DUAL_MIN = [4.2, 4.8, 5.4, 6.6, 7.8];
+  function minWidth(t, dual) {
+    if (dual) return DUAL_MIN[Math.min(t.slk, DUAL_MIN.length - 1)];
+    return t.slk === 0 ? 4.2 : 3.6 + 2.4 * t.slk;
+  }
+  function widthFor(t, depth, dual) { return Math.max(t.opp / depth, minWidth(t, dual)); }
+
+  // Vult een lengte met woningen volgens de gevraagde mix (globale tellers in ctx).
+  function pack(len, depth, dual, portiekW, ctx) {
+    var types = ctx.types, items = [], rem = len, overhead = 0, guard = 0;
+    var ws = types.map(function (t) { return widthFor(t, depth, dual); });
+    function score(ti) { return ctx.share[ti] * (ctx.total + 1) - ctx.counts[ti]; }
+    while (guard++ < 500) {
+      var oh = portiekW && items.length % 2 === 0 ? portiekW : 0;
+      var best = -1;
+      for (var ti = 0; ti < types.length; ti++) {
+        if (ws[ti] * 0.92 + oh > rem + EPS) continue;
+        if (best < 0 || score(ti) > score(best) + EPS) best = ti;
+      }
+      if (best < 0) break;
+      items.push(best); rem -= ws[best] + oh; overhead += oh;
+      ctx.counts[best]++; ctx.total++;
+    }
+    if (!items.length) return null;
+    var avail = len - overhead;
+    function sum() { return items.reduce(function (s, ti) { return s + ws[ti]; }, 0); }
+    // restlengte: woningen opwaarderen naar een groter type i.p.v. alles uitrekken
+    guard = 0;
+    while (avail / sum() > 1.12 && guard++ < 50) {
+      var pick = -1, pickScore = -Infinity, s = sum();
+      for (var k = 0; k < items.length; k++) {
+        var up = items[k] + 1;
+        if (up >= types.length) continue;
+        if (avail / (s - ws[items[k]] + ws[up]) < 0.92) continue;
+        var sc = ctx.share[up] * ctx.total - ctx.counts[up];
+        if (sc > pickScore) { pickScore = sc; pick = k; }
+      }
+      if (pick < 0) break;
+      ctx.counts[items[pick]]--; items[pick]++; ctx.counts[items[pick]]++;
+    }
+    var f = avail / sum();
+    return items.map(function (ti) { return { ti: ti, w: ws[ti] * f }; });
+  }
+
+  // grootste woningen op de kop
+  function arrange(items, free0, free1) {
+    var s = items.slice().sort(function (a, b) { return b.w - a.w; });
+    if (free0 && free1) {
+      var left = [], right = [];
+      s.forEach(function (it, k) { (k % 2 ? right : left).push(it); });
+      return left.concat(right.reverse());
+    }
+    if (free0) return s;
+    if (free1) return s.reverse();
+    return items;
+  }
+
+  // ---------- kamerindeling ----------
+  // Lokale woningcoördinaten: u over de breedte, v over de diepte (v=0 entreezijde, v=d gevel).
+  function layoutSingle(w, d, n) {
+    var rooms = [];
+    var ds = clamp(d * 0.36, 2.1, 3.0);
+    if (d - ds < 3.3) ds = Math.max(1.2, d - 3.3);
+    var k = Math.max(0, Math.min(n, Math.floor((w - 3.3) / 2.4 + EPS)));
+    var bw = k ? clamp((w - Math.max(3.6, w * 0.42)) / k, 2.4, 3.4) : 0;
+    var lw = w - k * bw;
+    for (var i = 0; i < k; i++) rooms.push(['slaap', 'Slaapkamer ' + (i + 1), lw + i * bw, lw + (i + 1) * bw, ds, d]);
+    var hw = clamp(w * 0.25, 1.3, 2.2), bath = clamp(w * 0.3, 1.8, 2.7);
+    var rest = w - hw - bath;
+    if (rest < 0.9) { bath += rest; rest = 0; }
+    // brede woning: het overschot wordt een inpandige keuken i.p.v. een te grote berging
+    var extra = rest > 3.4 ? rest - 2.8 : 0;
+    rooms.push(['woon', extra ? 'Woonkamer' : 'Woonkamer / keuken', 0, lw, ds, d]);
+    rooms.push(['hal', 'Hal', 0, hw, 0, ds]);
+    var x = hw;
+    if (extra) { rooms.push(['keuken', 'Keuken', x, x + extra, 0, ds]); x += extra; rest -= extra; }
+    rooms.push(['bad', 'Badkamer', x, x + bath, 0, ds]);
+    x += bath;
+    if (rest >= 1.9) { rooms.push(['wc', 'Toilet', x, x + 1.0, 0, ds]); x += 1.0; }
+    if (w - x > EPS) rooms.push(['berging', 'Berging', x, w, 0, ds]);
+    return { rooms: rooms, slk: k, door: { u: hw / 2, v: 0, side: 'v0' }, living: [0, lw] };
+  }
+
+  function layoutDual(w, d, n, sideDoor) {
+    var rooms = [], i;
+    var df = clamp(d * 0.32, 2.7, 4.2), dm = clamp(d * 0.2, 1.6, 2.6);
+    if (d - df - dm < 3.6) { df = d * 0.36; dm = d * 0.2; }
+    var hw = clamp(w * 0.2, 1.2, 1.6), fw = w - hw;
+    var kf = Math.max(0, Math.min(n, Math.floor(fw / 2.4 + EPS)));
+    var kitchen = false;
+    if (kf === 0) {
+      rooms.push(['keuken', 'Keuken', hw, w, 0, df]); kitchen = true;
+    } else {
+      var bwf = fw / kf;
+      if (bwf > 3.6 && fw - kf * 3.0 >= 1.8) { bwf = 3.0; kitchen = true; }
+      for (i = 0; i < kf; i++) rooms.push(['slaap', 'Slaapkamer ' + (i + 1), hw + i * bwf, hw + (i + 1) * bwf, 0, df]);
+      if (kitchen) rooms.push(['keuken', 'Keuken', hw + kf * bwf, w, 0, df]);
+    }
+    var bath = clamp(fw * 0.5, 1.8, 2.8), rest = fw - bath;
+    if (rest < 0.9) { bath = fw; rest = 0; }
+    rooms.push(['bad', 'Badkamer', hw, hw + bath, df, df + dm]);
+    var x = hw + bath;
+    if (rest >= 1.9) { rooms.push(['wc', 'Toilet', x, x + 1.0, df, df + dm]); x += 1.0; }
+    if (w - x > EPS) rooms.push(['berging', 'Berging', x, w, df, df + dm]);
+    var r = n - kf;
+    var kb = Math.max(0, Math.min(r, Math.floor((w - 3.6) / 2.4 + EPS)));
+    var bwb = kb ? clamp((w - Math.max(3.9, w * 0.5)) / kb, 2.4, 3.3) : 0;
+    var lw = w - kb * bwb;
+    rooms.push(['woon', kitchen ? 'Woonkamer' : 'Woonkamer / keuken', 0, lw, df + dm, d]);
+    for (i = 0; i < kb; i++) rooms.push(['slaap', 'Slaapkamer ' + (kf + i + 1), lw + i * bwb, lw + (i + 1) * bwb, df + dm, d]);
+    rooms.push(['hal', 'Hal', 0, hw, 0, df + dm]);
+    var door = sideDoor ? { u: 0, v: df + dm / 2, side: 'u0' } : { u: hw / 2, v: 0, side: 'v0' };
+    return { rooms: rooms, slk: kf + kb, door: door, living: [0, lw] };
+  }
+
+  var WINDOW_KINDS = { woon: 1, slaap: 1, keuken: 1 };
+
+  function makeUnit(bar, x0, x1, yE, yF, ti, o, ctx) {
+    var t = ctx.types[ti], w = x1 - x0, d = Math.abs(yF - yE), sg = yF > yE ? 1 : -1;
+    var lay = o.dual ? layoutDual(w, d, t.slk, o.sideDoor) : layoutSingle(w, d, t.slk);
+    var mirror = o.mirror;
+    function P(u, v) { return toWorld(bar, mirror ? x1 - u : x0 + u, yE + sg * v); }
+    var fU0 = mirror ? o.fx1 : o.fx0, fU1 = mirror ? o.fx0 : o.fx1;
+    function win(a, b, axisU) {
+      var len = axisU ? b.u - a.u : b.v - a.v, m = Math.max(0.35, len * 0.2);
+      if (len - 2 * m < 0.5) return null;
+      return axisU ? [P(a.u + m, a.v), P(b.u - m, b.v)] : [P(a.u, a.v + m), P(b.u, b.v - m)];
+    }
+    var rooms = lay.rooms.map(function (r) {
+      var u0 = r[2], u1 = r[3], v0 = r[4], v1 = r[5], wins = [];
+      if (WINDOW_KINDS[r[0]]) {
+        if (Math.abs(v1 - d) < EPS) wins.push(win({ u: u0, v: d }, { u: u1, v: d }, true));
+        if (o.dual && v0 < EPS) wins.push(win({ u: u0, v: 0 }, { u: u1, v: 0 }, true));
+        if (fU0 && u0 < EPS) wins.push(win({ u: 0, v: v0 }, { u: 0, v: v1 }, false));
+        if (fU1 && Math.abs(u1 - w) < EPS) wins.push(win({ u: w, v: v0 }, { u: w, v: v1 }, false));
+      }
+      return {
+        kind: r[0], naam: r[1], area: (u1 - u0) * (v1 - v0),
+        poly: [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)],
+        windows: wins.filter(Boolean)
+      };
+    });
+    var dr = lay.door, dp = P(dr.u, dr.v);
+    var din = dr.side === 'v0' ? P(dr.u, dr.v + 0.7) : P(dr.u + 0.7, dr.v);
+    var unit = {
+      id: ++ctx.uid, type: t.id, naam: t.naam, bar: bar.i,
+      area: w * d, breedte: w, diepte: d, slk: lay.slk,
+      poly: rect(bar, x0, x1, yE, yF).poly,
+      center: toWorld(bar, (x0 + x1) / 2, (yE + yF) / 2),
+      rooms: rooms, door: { p: dp, inward: din }, balkon: null
+    };
+    if (ctx.P.balkons && o.balkon !== false) {
+      var b0 = lay.living[0] + 0.3, b1 = Math.min(lay.living[1] - 0.3, b0 + 3.6);
+      if (b1 - b0 >= 1.8) unit.balkon = [P(b0, d), P(b1, d), P(b1, d + 1.5), P(b0, d + 1.5)];
+    }
+    ctx.units.push(unit);
+    return unit;
+  }
+
+  function addCore(bar, x0, x1, y0, y1, kind, ctx) {
+    var r = rect(bar, x0, x1, y0, y1);
+    r.kind = kind;
+    var w = r.x1 - r.x0, h = r.y1 - r.y0, lines = [], k, m;
+    // schematisch: lift (vierkant met kruis) + trap (treden)
+    if (w >= h) {
+      var lw = Math.min(2.1, w * 0.36);
+      r.lift = rect(bar, r.x0 + 0.25, r.x0 + lw, r.y0 + 0.25, r.y1 - 0.25).poly;
+      m = Math.max(3, Math.round((w - lw - 0.5) / 0.5));
+      for (k = 0; k <= m; k++) {
+        var xx = r.x0 + lw + 0.25 + (w - lw - 0.5) * k / m;
+        lines.push([toWorld(bar, xx, r.y0 + 0.25), toWorld(bar, xx, r.y1 - 0.25)]);
+      }
+      lines.push([toWorld(bar, r.x0 + lw + 0.25, (r.y0 + r.y1) / 2), toWorld(bar, r.x1 - 0.25, (r.y0 + r.y1) / 2)]);
+    } else {
+      var lh = Math.min(2.1, h * 0.36);
+      r.lift = rect(bar, r.x0 + 0.25, r.x1 - 0.25, r.y0 + 0.25, r.y0 + lh).poly;
+      m = Math.max(3, Math.round((h - lh - 0.5) / 0.5));
+      for (k = 0; k <= m; k++) {
+        var yy = r.y0 + lh + 0.25 + (h - lh - 0.5) * k / m;
+        lines.push([toWorld(bar, r.x0 + 0.25, yy), toWorld(bar, r.x1 - 0.25, yy)]);
+      }
+      lines.push([toWorld(bar, (r.x0 + r.x1) / 2, r.y0 + lh + 0.25), toWorld(bar, (r.x0 + r.x1) / 2, r.y1 - 0.25)]);
+    }
+    r.treads = lines;
+    ctx.cores.push(r);
+    return r;
+  }
+  function addCirc(bar, x0, x1, y0, y1, kind, ctx) {
+    if (Math.abs(x1 - x0) < EPS || Math.abs(y1 - y0) < EPS) return;
+    var r = rect(bar, x0, x1, y0, y1); r.kind = kind; ctx.circ.push(r);
+  }
+  function addService(bar, x0, x1, y0, y1, ctx) {
+    if (Math.abs(x1 - x0) < EPS || Math.abs(y1 - y0) < EPS) return;
+    ctx.service.push(rect(bar, x0, x1, y0, y1));
+  }
+
+  // Vult een strook [a,b] met woningen (en portieken) of, als er niets past, met bergingen.
+  function addUnitsStrip(bar, a, b, yE, yF, o, ctx) {
+    var depth = Math.abs(yF - yE), P = ctx.P;
+    var pw = o.portiek ? P.portiekW : 0;
+    var items = pack(b - a, depth, o.dual, pw, ctx);
+    if (!items) { addService(bar, a, b, yE, yF, ctx); return; }
+    var free0 = a < EPS && bar.free0, free1 = Math.abs(b - bar.L) < EPS && bar.free1;
+    items = arrange(items, free0, free1);
+    var x = a, sg = yF > yE ? 1 : -1;
+    items.forEach(function (it, k) {
+      var x1 = x + it.w, last = k === items.length - 1;
+      var fx0 = k === 0 && free0, fx1 = last && free1 && !(o.portiek && k % 2 === 0);
+      var mirror;
+      if (o.portiek) mirror = k % 2 === 0;       // hal aan de portiekzijde
+      else if (fx1 && !fx0) mirror = true;        // woonkamer op de kop
+      else if (fx0) mirror = false;
+      else mirror = k % 2 === 1;
+      makeUnit(bar, x, x1, yE, yF, it.ti, { dual: o.dual, fx0: fx0, fx1: fx1, mirror: mirror, sideDoor: !!o.portiek }, ctx);
+      x = x1;
+      if (o.portiek && k % 2 === 0) {
+        var cd = Math.min(depth, 5.6);
+        addCore(bar, x, x + pw, yE, yE + sg * cd, 'portiek', ctx);
+        addService(bar, x, x + pw, yE + sg * cd, yF, ctx);
+        x += pw;
+      }
+    });
+  }
+
+  // Knoop waar een haakse vleugel aansluit (galerij- en portiekontsluiting).
+  function junctionBlock(bar, j, mode, galSide, ctx) {
+    var P = ctx.P, D = bar.D, s = j.side;
+    var x0 = Math.max(0, j.xc - D / 2), x1 = Math.min(bar.L, j.xc + D / 2);
+    var yHall;
+    if (mode === 'galerij' && galSide === s) {
+      yHall = s * (D / 2 - P.galleryW);
+    } else {
+      addCirc(bar, x0, x1, s * (D / 2 - P.corridorW), s * D / 2, 'hal', ctx);
+      yHall = s * (D / 2 - P.corridorW);
+    }
+    var galOuter = mode === 'galerij' && galSide === -s;
+    var yOut = galOuter ? -s * (D / 2 - P.galleryW) : -s * D / 2;
+    var avail = Math.abs(yOut - yHall), band = Math.min(5.4, avail);
+    var units = !galOuter && avail - band >= 4.2;
+    if (!units) band = avail;
+    var yBand = yHall - s * band;
+    var cw = Math.min(P.coreW, x1 - x0);
+    addCore(bar, j.xc - cw / 2, j.xc + cw / 2, yHall, yBand, 'kern', ctx);
+    addService(bar, x0, j.xc - cw / 2, yHall, yBand, ctx);
+    addService(bar, j.xc + cw / 2, x1, yHall, yBand, ctx);
+    if (units) addUnitsStrip(bar, x0, x1, yBand, yOut, { dual: false }, ctx);
+    return [x0, x1];
+  }
+
+  function layoutBar(bar, ctx) {
+    var P = ctx.P, D = bar.D, L = bar.L, c = P.corridorW, mode = P.access;
+    if (L < 1) return;
+    var fixed = bar.junctions.map(function (j) { return j.xc; });
+    if (bar.attached0) fixed.push(0);
+    if (bar.attached1) fixed.push(L);
+    var extra = mode === 'portiek' ? [] : corePositions(L, fixed, P.maxDist);
+    var cw = Math.min(P.coreW, L);
+    function coreInterval(xk) {
+      var a = clamp(xk - cw / 2, 0, L - cw);
+      return [a, a + cw];
+    }
+    function overlaps(iv, list) {
+      return list.some(function (b) { return iv[0] < b[1] - EPS && iv[1] > b[0] + EPS; });
+    }
+
+    if (mode === 'corridor') {
+      addCirc(bar, 0, L, -c / 2, c / 2, 'gang', ctx);
+      var coreSide = P.flip ? 1 : -1;
+      [1, -1].forEach(function (s) {
+        var blocked = [];
+        bar.junctions.forEach(function (j) {
+          if (j.side !== s) return;
+          var x0 = Math.max(0, j.xc - D / 2), x1 = Math.min(L, j.xc + D / 2);
+          var coreLeft = j.xc >= L / 2; // kern aan de binnenzijde van de strook
+          var ka = [x0, j.xc - c / 2], kb = [j.xc + c / 2, x1];
+          var core = coreLeft ? ka : kb, serv = coreLeft ? kb : ka;
+          addCore(bar, core[0], core[1], s * c / 2, s * D / 2, 'kern', ctx);
+          addService(bar, serv[0], serv[1], s * c / 2, s * D / 2, ctx);
+          addCirc(bar, j.xc - c / 2, j.xc + c / 2, s * c / 2, s * D / 2, 'gang', ctx);
+          blocked.push([x0, x1]);
+        });
+        if (s === coreSide) {
+          extra.forEach(function (xk) {
+            var iv = coreInterval(xk);
+            if (overlaps(iv, blocked)) return;
+            addCore(bar, iv[0], iv[1], s * c / 2, s * D / 2, 'kern', ctx);
+            blocked.push(iv);
+          });
+        }
+        freeIntervals(L, blocked).forEach(function (iv) {
+          addUnitsStrip(bar, iv[0], iv[1], s * c / 2, s * D / 2, { dual: false }, ctx);
+        });
+      });
+      return;
+    }
+
+    var side = P.flip ? 1 : -1; // galerij- of entreezijde
+    var blocked = [];
+    var yE, yF = -side * D / 2;
+    if (mode === 'galerij') {
+      addCirc(bar, 0, L, side * (D / 2 - P.galleryW), side * D / 2, 'galerij', ctx);
+      yE = side * (D / 2 - P.galleryW);
+    } else {
+      yE = side * D / 2;
+    }
+    bar.junctions.forEach(function (j) { blocked.push(junctionBlock(bar, j, mode, side, ctx)); });
+    extra.forEach(function (xk) {
+      var iv = coreInterval(xk);
+      if (overlaps(iv, blocked)) return;
+      var du = Math.abs(yF - yE), cd = Math.min(du, 5.6);
+      addCore(bar, iv[0], iv[1], yE, yE - side * cd, 'kern', ctx);
+      addService(bar, iv[0], iv[1], yE - side * cd, yF, ctx);
+      blocked.push(iv);
+    });
+    freeIntervals(L, blocked).forEach(function (iv) {
+      addUnitsStrip(bar, iv[0], iv[1], yE, yF, { dual: true, portiek: mode === 'portiek' }, ctx);
+    });
+  }
+
+  function bbox(poly) {
+    var xs = poly.map(function (p) { return p.x; }), ys = poly.map(function (p) { return p.y; });
+    return [Math.min.apply(0, xs), Math.min.apply(0, ys), Math.max.apply(0, xs), Math.max.apply(0, ys)];
+  }
+
+  // Controleert of de vorm bruikbaar is (haaks, vleugels lang genoeg).
+  function validSpine(spine, D) {
+    if (!spine || spine.length < 2) return false;
+    for (var i = 0; i < spine.length - 1; i++) {
+      var dx = spine[i + 1].x - spine[i].x, dy = spine[i + 1].y - spine[i].y;
+      if (Math.abs(dx) > EPS && Math.abs(dy) > EPS) return false;
+      var len = Math.abs(dx) + Math.abs(dy);
+      var corners = (i > 0 ? 1 : 0) + (i < spine.length - 2 ? 1 : 0);
+      if (len < D / 2 * corners + 6) return false;
+      if (i > 0) {
+        var px = spine[i].x - spine[i - 1].x, py = spine[i].y - spine[i - 1].y;
+        if (Math.abs(px * dx + py * dy) > EPS) return false; // moet haaks zijn
+      }
+    }
+    return true;
+  }
+
+  function generate(P) {
+    var types = P.types.filter(function (t) { return t.mix > 0; });
+    if (!types.length) types = P.types.slice();
+    types = types.slice().sort(function (a, b) { return a.opp - b.opp; });
+    var mixSum = types.reduce(function (s, t) { return s + (t.mix > 0 ? t.mix : 1); }, 0);
+    var ctx = {
+      P: P, types: types, uid: 0, total: 0,
+      counts: types.map(function () { return 0; }),
+      share: types.map(function (t) { return (t.mix > 0 ? t.mix : 1) / mixSum; }),
+      units: [], cores: [], circ: [], service: []
+    };
+    var bars = buildBars(P.spine, P.depth);
+    bars.forEach(function (b) { layoutBar(b, ctx); });
+
+    var warnings = [];
+    for (var i = 0; i < bars.length; i++) {
+      for (var j = i + 2; j < bars.length; j++) {
+        var A = bbox(bars[i].poly), B = bbox(bars[j].poly);
+        if (A[0] < B[2] - 0.01 && A[2] > B[0] + 0.01 && A[1] < B[3] - 0.01 && A[3] > B[1] + 0.01) {
+          warnings.push('Vleugel ' + (i + 1) + ' en ' + (j + 1) + ' overlappen elkaar.');
+        }
+      }
+    }
+
+    var bvo = bars.reduce(function (s, b) { return s + Math.max(0, b.L) * b.D; }, 0);
+    var go = ctx.units.reduce(function (s, u) { return s + u.area; }, 0);
+    var perType = {};
+    P.types.forEach(function (t) { perType[t.id] = { aantal: 0, opp: 0 }; });
+    ctx.units.forEach(function (u) { perType[u.type].aantal++; perType[u.type].opp += u.area; });
+    var floors = Math.max(1, P.floors | 0);
+    var stats = {
+      bvoLaag: bvo, goLaag: go, woningenLaag: ctx.units.length,
+      kernen: ctx.cores.length,
+      verkeerLaag: ctx.circ.reduce(function (s, r) { return s + r.area; }, 0) +
+        ctx.cores.reduce(function (s, r) { return s + r.area; }, 0),
+      bergingLaag: ctx.service.reduce(function (s, r) { return s + r.area; }, 0),
+      vormfactor: bvo > 0 ? go / bvo : 0,
+      gemOpp: ctx.units.length ? go / ctx.units.length : 0,
+      slaapkamersLaag: ctx.units.reduce(function (s, u) { return s + u.slk; }, 0),
+      perType: perType, bouwlagen: floors,
+      bvo: bvo * floors, go: go * floors, woningen: ctx.units.length * floors,
+      hoogte: floors * P.floorH
+    };
+    return {
+      bars: bars, units: ctx.units, cores: ctx.cores, circ: ctx.circ, service: ctx.service,
+      stats: stats, warnings: warnings
+    };
+  }
+
+  // Voorstellen: dezelfde vorm met verschillende ontsluitingsprincipes.
+  function variants(P) {
+    var defs = [
+      { access: 'corridor', flip: false, naam: 'Corridor', sub: 'middengang, kernen zijde A' },
+      { access: 'corridor', flip: true, naam: 'Corridor', sub: 'middengang, kernen zijde B' },
+      { access: 'galerij', flip: false, naam: 'Galerij', sub: 'galerij zijde A, doorzonwoningen' },
+      { access: 'galerij', flip: true, naam: 'Galerij', sub: 'galerij zijde B, doorzonwoningen' },
+      { access: 'portiek', flip: false, naam: 'Portiek', sub: 'entrees zijde A, 2 woningen per portiek' },
+      { access: 'portiek', flip: true, naam: 'Portiek', sub: 'entrees zijde B, 2 woningen per portiek' }
+    ];
+    return defs.map(function (d) {
+      var Q = Object.assign({}, P, { access: d.access, flip: d.flip });
+      return { def: d, params: Q, result: generate(Q) };
+    });
+  }
+
+  var api = {
+    defaults: defaults, generate: generate, variants: variants, validSpine: validSpine,
+    PRESETS: PRESETS, DEFAULT_TYPES: DEFAULT_TYPES
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Stramien = api;
+})(typeof window !== 'undefined' ? window : this);

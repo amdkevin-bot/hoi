@@ -1,0 +1,496 @@
+/* STRAMIEN — interface: tekenvlak, bediening, voorstellen, 3D en export. */
+(function () {
+  'use strict';
+  var S = window.Stramien;
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'stramien.v1';
+  var GRID = 0.6; // snap in meters
+
+  var TYPE_COLORS = { studio: '#f3f4fc', k2: '#d5d9f5', k3: '#aab2ea', k4: '#7c88dc', k5: '#4f5dcb' };
+  var TYPE_INK = { studio: '#1d1d1f', k2: '#1d1d1f', k3: '#1d1d1f', k4: '#ffffff', k5: '#ffffff' };
+  var ROOM_COLORS = { woon: '#ffffff', slaap: '#dfe3f7', keuken: '#f4efe2', bad: '#bcc5ef', wc: '#bcc5ef', berging: '#e6e6ea', hal: '#f1f1f4' };
+  var ROOM_SHORT = { woon: 'Woon', slaap: 'Slk', keuken: 'Keuken', bad: 'Bad', wc: 'WC', berging: 'Berg.', hal: 'Hal' };
+
+  var state = { P: S.defaults(), view: '2d', color: 'type', labels: true };
+  var vb = null;          // viewBox {x,y,w,h}
+  var result = null, vars = [];
+  var svg = $('canvas');
+  var downloads = null;
+
+  // ---------- opslag ----------
+  function load(saved) {
+    try {
+      var d = saved && saved.P ? saved : JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (d && d.P && S.validSpine(d.P.spine, d.P.depth)) {
+        var def = S.defaults();
+        state.P = Object.assign(def, d.P);
+        state.view = d.view || '2d'; state.color = d.color || 'type'; state.labels = d.labels !== false;
+      }
+    } catch (e) { /* zonder opslag werkt alles ook */ }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* idem */ }
+  }
+
+  // ---------- getallen ----------
+  function nf(v, d) { return v.toLocaleString('nl-NL', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function pts(poly) { return poly.map(function (p) { return r2(p.x) + ',' + r2(p.y); }).join(' '); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function bboxOf(polys) {
+    var b = [Infinity, Infinity, -Infinity, -Infinity];
+    polys.forEach(function (poly) {
+      poly.forEach(function (p) {
+        b[0] = Math.min(b[0], p.x); b[1] = Math.min(b[1], p.y); b[2] = Math.max(b[2], p.x); b[3] = Math.max(b[3], p.y);
+      });
+    });
+    return b;
+  }
+
+  // ---------- plattegrond als SVG ----------
+  function planSvg(res, o) {
+    var out = [], color = o.color, labels = o.labels;
+    res.service.forEach(function (r) {
+      out.push('<polygon points="' + pts(r.poly) + '" fill="#e6e6ea" stroke="#1d1d1f" stroke-width=".05"/>');
+    });
+    res.circ.forEach(function (r) {
+      out.push('<polygon points="' + pts(r.poly) + '" fill="' + (r.kind === 'galerij' ? '#fbfbfd' : '#ffffff') + '" stroke="#1d1d1f" stroke-width=".05"' +
+        (r.kind === 'galerij' ? ' stroke-dasharray=".4 .25"' : '') + '/>');
+    });
+    res.units.forEach(function (u) {
+      if (u.balkon) out.push('<polygon points="' + pts(u.balkon) + '" fill="#ffffff" stroke="#6b6b70" stroke-width=".07"/>');
+    });
+    res.units.forEach(function (u) {
+      if (color === 'type') out.push('<polygon points="' + pts(u.poly) + '" fill="' + TYPE_COLORS[u.type] + '"/>');
+      u.rooms.forEach(function (rm) {
+        out.push('<polygon points="' + pts(rm.poly) + '" fill="' + (color === 'type' ? 'none' : ROOM_COLORS[rm.kind]) +
+          '" stroke="#1d1d1f" stroke-opacity="' + (color === 'type' ? '.35' : '.8') + '" stroke-width=".06"/>');
+      });
+    });
+    res.cores.forEach(function (c) {
+      out.push('<polygon points="' + pts(c.poly) + '" fill="#000f9f"/>');
+      out.push('<polygon points="' + pts(c.lift) + '" fill="none" stroke="#fff" stroke-width=".07"/>');
+      out.push('<path d="M' + r2(c.lift[0].x) + ' ' + r2(c.lift[0].y) + 'L' + r2(c.lift[2].x) + ' ' + r2(c.lift[2].y) +
+        'M' + r2(c.lift[1].x) + ' ' + r2(c.lift[1].y) + 'L' + r2(c.lift[3].x) + ' ' + r2(c.lift[3].y) + '" stroke="#fff" stroke-width=".07"/>');
+      out.push('<path d="' + c.treads.map(function (l) {
+        return 'M' + r2(l[0].x) + ' ' + r2(l[0].y) + 'L' + r2(l[1].x) + ' ' + r2(l[1].y);
+      }).join('') + '" stroke="#fff" stroke-width=".06" fill="none"/>');
+    });
+    // woningscheidende wanden, kozijnen, voordeuren
+    var wins = [], doors = [];
+    res.units.forEach(function (u) {
+      out.push('<polygon points="' + pts(u.poly) + '" fill="none" stroke="#1d1d1f" stroke-width=".2" stroke-linejoin="miter"/>');
+      u.rooms.forEach(function (rm) {
+        rm.windows.forEach(function (w) { wins.push('M' + r2(w[0].x) + ' ' + r2(w[0].y) + 'L' + r2(w[1].x) + ' ' + r2(w[1].y)); });
+      });
+      var d = u.door, dx = d.inward.x - d.p.x, dy = d.inward.y - d.p.y, len = Math.hypot(dx, dy) || 1;
+      var nx = -dy / len * 0.35, ny = dx / len * 0.35;
+      doors.push('M' + r2(d.p.x + nx) + ' ' + r2(d.p.y + ny) + 'L' + r2(d.p.x - nx) + ' ' + r2(d.p.y - ny) + 'L' + r2(d.inward.x) + ' ' + r2(d.inward.y) + 'Z');
+    });
+    res.bars.forEach(function (b) {
+      out.push('<polygon points="' + pts(b.poly) + '" fill="none" stroke="#1d1d1f" stroke-width=".3"/>');
+    });
+    out.push('<path d="' + wins.join('') + '" stroke="#fff" stroke-width=".34" fill="none"/>');
+    out.push('<path d="' + wins.join('') + '" stroke="#000f9f" stroke-width=".12" fill="none"/>');
+    out.push('<path d="' + doors.join('') + '" fill="#000f9f"/>');
+
+    if (labels) {
+      res.units.forEach(function (u) {
+        var b = bboxOf([u.poly]), w = b[2] - b[0], h = b[3] - b[1];
+        if (color === 'type') {
+          var fs = Math.max(0.55, Math.min(1.15, Math.min(w / 5.2, h / 3)));
+          out.push('<text x="' + r2(u.center.x) + '" y="' + r2(u.center.y - fs * 0.15) + '" font-size="' + r2(fs) + '" font-weight="600" text-anchor="middle" fill="' + TYPE_INK[u.type] + '">' + esc(u.naam) + '</text>');
+          out.push('<text x="' + r2(u.center.x) + '" y="' + r2(u.center.y + fs * 0.95) + '" font-size="' + r2(fs * 0.8) + '" text-anchor="middle" fill="' + TYPE_INK[u.type] + '">' + nf(u.area) + ' m²</text>');
+        } else {
+          u.rooms.forEach(function (rm) {
+            var rb = bboxOf([rm.poly]), rw = rb[2] - rb[0], rh = rb[3] - rb[1];
+            var txt = rm.kind === 'woon' ? u.naam + ' · ' + nf(u.area) + ' m²' : ROOM_SHORT[rm.kind];
+            var fs2 = Math.min(0.62, rh / 1.6, rw / (txt.length * 0.52));
+            if (fs2 < 0.3) { txt = ROOM_SHORT[rm.kind]; fs2 = Math.min(0.62, rh / 1.6, rw / (txt.length * 0.52)); }
+            if (fs2 < 0.28) return;
+            out.push('<text x="' + r2((rb[0] + rb[2]) / 2) + '" y="' + r2((rb[1] + rb[3]) / 2 + fs2 * 0.35) + '" font-size="' + r2(fs2) + '" text-anchor="middle" fill="#1d1d1f">' + esc(txt) + '</text>');
+          });
+        }
+      });
+    }
+    return out.join('');
+  }
+
+  function dimsSvg(res) {
+    var out = [];
+    res.bars.forEach(function (b) {
+      var m = { x: (b.poly[0].x + b.poly[1].x) / 2, y: (b.poly[0].y + b.poly[1].y) / 2 };
+      var off = 2.2, p = { x: m.x - b.n.x * off, y: m.y - b.n.y * off };
+      var vert = Math.abs(b.a.y) > 0.5;
+      out.push('<text x="' + r2(p.x) + '" y="' + r2(p.y + 0.3) + '" font-size=".95" fill="#6b6b70" text-anchor="middle"' +
+        (vert ? ' transform="rotate(-90 ' + r2(p.x) + ' ' + r2(p.y) + ')"' : '') + '>' + nf(b.L, 1) + ' m</text>');
+    });
+    return out.join('');
+  }
+
+  function handlesSvg() {
+    var sp = state.P.spine, out = [];
+    out.push('<polyline points="' + pts(sp) + '" fill="none" stroke="#000f9f" stroke-width=".12" stroke-dasharray=".5 .4" opacity=".55" pointer-events="none"/>');
+    sp.forEach(function (p, i) {
+      out.push('<circle class="handle" data-i="' + i + '" cx="' + p.x + '" cy="' + p.y + '" r="1.1" fill="#fff" stroke="#000f9f" stroke-width=".35"/>');
+    });
+    return out.join('');
+  }
+
+  // ---------- 3D (axonometrie) ----------
+  var CX = 0.866, CY = 0.5;
+  function iso(p, z) { return { x: (p.x - p.y) * CX, y: (p.x + p.y) * CY - z }; }
+  function view3d(res) {
+    var P = state.P, n = Math.max(1, P.floors | 0), h = P.floorH, out = [];
+    for (var k = 0; k < n - 1; k++) {
+      var z0 = k * h, z1 = (k + 1) * h, walls = [];
+      res.bars.forEach(function (b) {
+        var c = { x: (b.poly[0].x + b.poly[2].x) / 2, y: (b.poly[0].y + b.poly[2].y) / 2 };
+        for (var e = 0; e < 4; e++) {
+          var p = b.poly[e], q = b.poly[(e + 1) % 4];
+          var mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, nx = mx - c.x, ny = my - c.y;
+          if (nx + ny <= 0.01) continue;
+          walls.push({ d: mx + my, xface: Math.abs(nx) > Math.abs(ny), poly: [iso(p, z0), iso(q, z0), iso(q, z1), iso(p, z1)] });
+        }
+      });
+      walls.sort(function (a, b) { return a.d - b.d; });
+      walls.forEach(function (w) {
+        out.push('<polygon points="' + pts(w.poly) + '" fill="' + (w.xface ? '#c3c8ea' : '#dcdff3') + '" stroke="#fff" stroke-width=".12" stroke-linejoin="round"/>');
+      });
+      res.bars.forEach(function (b) {
+        out.push('<polygon points="' + pts(b.poly.map(function (p) { return iso(p, z1); })) + '" fill="#eef0fa" stroke="#eef0fa" stroke-width=".1"/>');
+      });
+    }
+    var zt = (n - 1) * h;
+    out.push('<g transform="matrix(' + CX + ' ' + CY + ' ' + (-CX) + ' ' + CY + ' 0 ' + (-zt) + ')">' +
+      planSvg(res, { color: state.color, labels: false }) + '</g>');
+    return out.join('');
+  }
+  function bbox3d(res) {
+    var P = state.P, zt = (Math.max(1, P.floors | 0) - 1) * P.floorH, polys = [];
+    res.bars.forEach(function (b) {
+      polys.push(b.poly.map(function (p) { return iso(p, 0); }));
+      polys.push(b.poly.map(function (p) { return iso(p, zt); }));
+    });
+    return bboxOf(polys);
+  }
+
+  // ---------- tekenen ----------
+  function fit() {
+    if (!result) return;
+    var b = state.view === '3d' ? bbox3d(result) : bboxOf(result.bars.map(function (x) { return x.poly; }));
+    var pad = 7, w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad;
+    var r = svg.getBoundingClientRect(), ar = r.width > 0 && r.height > 0 ? r.width / r.height : 1.5;
+    if (w / h < ar) { var nw = h * ar; vb = { x: b[0] - pad - (nw - w) / 2, y: b[1] - pad, w: nw, h: h }; }
+    else { var nh = w / ar; vb = { x: b[0] - pad, y: b[1] - pad - (nh - h) / 2, w: w, h: nh }; }
+    applyVb();
+  }
+  function applyVb() { svg.setAttribute('viewBox', [vb.x, vb.y, vb.w, vb.h].map(r2).join(' ')); }
+
+  function draw() {
+    var inner;
+    if (state.view === '3d') {
+      inner = view3d(result);
+    } else {
+      inner = '<defs><pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#e2e2e6" stroke-width=".06"/></pattern></defs>' +
+        '<rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#grid)"/>' +
+        planSvg(result, state) + (state.labels ? dimsSvg(result) : '') + handlesSvg();
+    }
+    svg.innerHTML = inner;
+  }
+
+  function thumb(res) {
+    var b = bboxOf(res.bars.map(function (x) { return x.poly; })), pad = 3, out = [];
+    res.circ.forEach(function (r) { out.push('<polygon points="' + pts(r.poly) + '" fill="#fff"/>'); });
+    res.service.forEach(function (r) { out.push('<polygon points="' + pts(r.poly) + '" fill="#d9d9de"/>'); });
+    res.units.forEach(function (u) { out.push('<polygon points="' + pts(u.poly) + '" fill="' + TYPE_COLORS[u.type] + '" stroke="#1d1d1f" stroke-width=".25"/>'); });
+    res.cores.forEach(function (c) { out.push('<polygon points="' + pts(c.poly) + '" fill="#000f9f"/>'); });
+    return '<svg viewBox="' + [b[0] - pad, b[1] - pad, b[2] - b[0] + 2 * pad, b[3] - b[1] + 2 * pad].map(r2).join(' ') + '" aria-hidden="true">' + out.join('') + '</svg>';
+  }
+
+  function renderVariants() {
+    var P = state.P;
+    $('variants').innerHTML = vars.map(function (v, i) {
+      var s = v.result.stats, on = v.def.access === P.access && v.def.flip === P.flip;
+      return '<button class="card' + (on ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + on + '">' + thumb(v.result) +
+        '<b>' + v.def.naam + '</b><small>' + v.def.sub + '</small>' +
+        '<span class="kpi"><strong>' + s.woningen + '</strong> woningen · ' + nf(s.vormfactor * 100) + '% GO/BVO</span></button>';
+    }).join('');
+  }
+
+  function renderStats() {
+    var s = result.stats, P = state.P, rows = [];
+    function row(a, b) { rows.push('<tr><td>' + a + '</td><td>' + b + '</td></tr>'); }
+    function sep(a) { rows.push('<tr class="sep"><td colspan="2">' + a + '</td></tr>'); }
+    sep('Gebouw · ' + s.bouwlagen + ' bouwlagen');
+    row('Woningen', nf(s.woningen));
+    row('BVO', nf(s.bvo) + ' m²');
+    row('GO woningen', nf(s.go) + ' m²');
+    row('GO / BVO', nf(s.vormfactor * 100) + '%');
+    row('Bouwhoogte', nf(s.hoogte, 1) + ' m');
+    sep('Per bouwlaag');
+    row('Woningen', nf(s.woningenLaag));
+    row('Gem. woninggrootte', nf(s.gemOpp) + ' m²');
+    row('Slaapkamers', nf(s.slaapkamersLaag));
+    row('Kernen / portieken', nf(s.kernen));
+    row('Verkeersruimte', nf(s.verkeerLaag) + ' m²');
+    row('Bergingen / techniek', nf(s.bergingLaag) + ' m²');
+    sep('Woningmix (gerealiseerd)');
+    P.types.forEach(function (t) {
+      var pt = s.perType[t.id];
+      if (!pt.aantal) return;
+      row('<span class="sw" style="display:inline-block;background:' + TYPE_COLORS[t.id] + '"></span> ' + t.naam,
+        pt.aantal * s.bouwlagen + ' · ' + nf(pt.aantal / s.woningenLaag * 100) + '% · gem. ' + nf(pt.opp / pt.aantal) + ' m²');
+    });
+    $('stats').innerHTML = rows.join('');
+    P.types.forEach(function (t) {
+      var el = $('cnt-' + t.id);
+      if (el) el.textContent = s.perType[t.id].aantal * s.bouwlagen;
+    });
+    var w = $('warn');
+    w.hidden = !result.warnings.length;
+    w.textContent = result.warnings.join(' ');
+  }
+
+  var pending = false;
+  function update(refit) {
+    vars = S.variants(state.P);
+    var cur = vars.filter(function (v) { return v.def.access === state.P.access && v.def.flip === state.P.flip; })[0];
+    result = cur ? cur.result : S.generate(state.P);
+    if (refit || !vb) fit();
+    draw(); renderVariants(); renderStats(); save();
+  }
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; update(false); });
+  }
+
+  // ---------- bediening ----------
+  var CONTROLS = {
+    ctlVorm: [{ k: 'depth', label: 'Gebouwdiepte', min: 9, max: 21, step: 0.3, unit: ' m', d: 1 }],
+    ctlGebouw: [
+      { k: 'floors', label: 'Bouwlagen', min: 1, max: 20, step: 1, unit: '', d: 0 },
+      { k: 'floorH', label: 'Verdiepingshoogte', min: 2.7, max: 3.6, step: 0.05, unit: ' m', d: 2 }
+    ],
+    ctlOntsluiting: [
+      { k: 'corridorW', label: 'Gangbreedte', min: 1.2, max: 2.4, step: 0.1, unit: ' m', d: 1 },
+      { k: 'galleryW', label: 'Galerijbreedte', min: 1.2, max: 2.4, step: 0.1, unit: ' m', d: 1 },
+      { k: 'maxDist', label: 'Max. loopafstand tot kern', min: 15, max: 45, step: 1, unit: ' m', d: 0 }
+    ]
+  };
+
+  function buildControls() {
+    Object.keys(CONTROLS).forEach(function (box) {
+      $(box).innerHTML = CONTROLS[box].map(function (c) {
+        return '<div class="ctl"><label for="in-' + c.k + '">' + c.label + '</label><output id="out-' + c.k + '"></output>' +
+          '<input type="range" id="in-' + c.k + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '"></div>';
+      }).join('');
+      CONTROLS[box].forEach(function (c) {
+        $('in-' + c.k).addEventListener('input', function (e) {
+          var v = parseFloat(e.target.value), old = state.P[c.k];
+          state.P[c.k] = v;
+          if (c.k === 'depth' && !S.validSpine(state.P.spine, v)) { state.P[c.k] = old; e.target.value = old; }
+          $('out-' + c.k).textContent = nf(state.P[c.k], c.d) + c.unit;
+          if (c.k === 'floors' || c.k === 'floorH') { update(state.view === '3d'); } else schedule();
+        });
+      });
+    });
+    $('mix').innerHTML = state.P.types.map(function (t) {
+      return '<div class="mixrow"><span class="t"><span class="sw" style="background:' + TYPE_COLORS[t.id] + '"></span>' + t.naam + '</span>' +
+        '<input type="number" id="opp-' + t.id + '" min="20" max="250" step="1" aria-label="Oppervlakte ' + t.naam + '">' +
+        '<input type="range" id="mix-' + t.id + '" min="0" max="100" step="5" aria-label="Aandeel ' + t.naam + '">' +
+        '<span class="cnt" id="cnt-' + t.id + '">0</span></div>';
+    }).join('');
+    state.P.types.forEach(function (t) {
+      $('opp-' + t.id).addEventListener('input', function (e) {
+        var v = parseFloat(e.target.value);
+        if (v >= 20 && v <= 250) { t.opp = v; schedule(); }
+      });
+      $('mix-' + t.id).addEventListener('input', function (e) { t.mix = parseFloat(e.target.value); schedule(); });
+    });
+  }
+  function syncControls() {
+    Object.keys(CONTROLS).forEach(function (box) {
+      CONTROLS[box].forEach(function (c) {
+        $('in-' + c.k).value = state.P[c.k];
+        $('out-' + c.k).textContent = nf(state.P[c.k], c.d) + c.unit;
+      });
+    });
+    state.P.types.forEach(function (t) { $('opp-' + t.id).value = t.opp; $('mix-' + t.id).value = t.mix; });
+    $('chkBalkons').checked = state.P.balkons;
+    $('chkLabels').checked = state.labels;
+    setSeg('segView', state.view); setSeg('segColor', state.color);
+  }
+  function setSeg(id, v) {
+    Array.prototype.forEach.call($(id).children, function (b) { b.classList.toggle('on', b.dataset.v === v); });
+  }
+
+  function trySpine(sp) {
+    if (!S.validSpine(sp, state.P.depth)) return false;
+    state.P.spine = sp; return true;
+  }
+  function addWing(atEnd) {
+    var sp = state.P.spine.map(function (p) { return { x: p.x, y: p.y }; });
+    var a = atEnd ? sp[sp.length - 2] : sp[1], b = atEnd ? sp[sp.length - 1] : sp[0];
+    var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), wing = 30;
+    var nx = -dy / len, ny = dx / len;
+    var opts = [{ x: b.x + nx * wing, y: b.y + ny * wing }, { x: b.x - nx * wing, y: b.y - ny * wing }];
+    for (var i = 0; i < 2; i++) {
+      var cand = atEnd ? sp.concat([opts[i]]) : [opts[i]].concat(sp);
+      if (trySpine(cand) && !S.generate(state.P).warnings.length) { update(true); return; }
+    }
+    trySpine(sp);
+    if (trySpine(atEnd ? sp.concat([opts[0]]) : [opts[0]].concat(sp))) update(true);
+  }
+
+  function bind() {
+    $('presets').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var sp = S.PRESETS[b.dataset.p].map(function (p) { return { x: p.x, y: p.y }; });
+      if (!trySpine(sp)) { state.P.depth = 14.4; state.P.spine = sp; syncControls(); }
+      update(true);
+    });
+    $('btnAddStart').addEventListener('click', function () { addWing(false); });
+    $('btnAddEnd').addEventListener('click', function () { addWing(true); });
+    $('btnRemove').addEventListener('click', function () {
+      if (state.P.spine.length > 2 && trySpine(state.P.spine.slice(0, -1))) update(true);
+    });
+    $('btnReset').addEventListener('click', function () {
+      state.P = S.defaults(); buildControls(); syncControls(); update(true);
+    });
+    $('chkBalkons').addEventListener('change', function (e) { state.P.balkons = e.target.checked; update(false); });
+    $('chkLabels').addEventListener('change', function (e) { state.labels = e.target.checked; update(false); });
+    $('segView').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      state.view = b.dataset.v; setSeg('segView', state.view); update(true);
+    });
+    $('segColor').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      state.color = b.dataset.v; setSeg('segColor', state.color); update(false);
+    });
+    $('variants').addEventListener('click', function (e) {
+      var b = e.target.closest('.card'); if (!b) return;
+      var v = vars[+b.dataset.i];
+      state.P.access = v.def.access; state.P.flip = v.def.flip; update(false);
+    });
+    $('btnFit').addEventListener('click', fit);
+    $('btnSvg').addEventListener('click', function () { saveFile('stramien-plattegrond.svg', exportSvg(), 'image/svg+xml'); });
+    $('btnDxf').addEventListener('click', function () { saveFile('stramien-plattegrond.dxf', exportDxf(), 'application/dxf'); });
+    window.addEventListener('resize', function () { if (result) fit(); });
+
+    // slepen, verschuiven, zoomen
+    var drag = null;
+    function world(e) {
+      var r = svg.getBoundingClientRect();
+      return { x: vb.x + (e.clientX - r.left) / r.width * vb.w, y: vb.y + (e.clientY - r.top) / r.height * vb.h };
+    }
+    svg.addEventListener('pointerdown', function (e) {
+      var h = e.target.closest ? e.target.closest('.handle') : null;
+      svg.setPointerCapture(e.pointerId);
+      if (h && state.view === '2d') {
+        var sp = state.P.spine;
+        drag = { i: +h.dataset.i, hor: sp.slice(0, -1).map(function (p, k) { return Math.abs(sp[k + 1].x - p.x) >= Math.abs(sp[k + 1].y - p.y); }) };
+      } else {
+        drag = { pan: true, cx: e.clientX, cy: e.clientY, x: vb.x, y: vb.y };
+        svg.classList.add('pan');
+      }
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (drag.pan) {
+        var r = svg.getBoundingClientRect();
+        vb.x = drag.x - (e.clientX - drag.cx) / r.width * vb.w;
+        vb.y = drag.y - (e.clientY - drag.cy) / r.height * vb.h;
+        applyVb(); return;
+      }
+      var w = world(e), i = drag.i;
+      var sp = state.P.spine.map(function (p) { return { x: p.x, y: p.y }; });
+      var x = Math.round(w.x / GRID) * GRID, y = Math.round(w.y / GRID) * GRID;
+      // een eindpunt van een enkele strook schuift alleen in de lengterichting
+      if (sp.length === 2) { if (drag.hor[0]) y = sp[i].y; else x = sp[i].x; }
+      sp[i].x = x; sp[i].y = y;
+      if (i > 0) { if (drag.hor[i - 1]) sp[i - 1].y = y; else sp[i - 1].x = x; }
+      if (i < sp.length - 1) { if (drag.hor[i]) sp[i + 1].y = y; else sp[i + 1].x = x; }
+      if (trySpine(sp)) schedule();
+    });
+    function end() { drag = null; svg.classList.remove('pan'); }
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+    svg.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var w = world(e), f = Math.pow(1.0015, e.deltaY);
+      var nw = Math.max(15, Math.min(1500, vb.w * f)); f = nw / vb.w;
+      vb.x = w.x - (w.x - vb.x) * f; vb.y = w.y - (w.y - vb.y) * f; vb.w *= f; vb.h *= f;
+      applyVb();
+    }, { passive: false });
+  }
+
+  // ---------- export ----------
+  function exportSvg() {
+    var b = bboxOf(result.bars.map(function (x) { return x.poly; })), pad = 5;
+    var w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad;
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
+      [b[0] - pad, b[1] - pad, w, h].map(r2).join(' ') + '" width="' + r2(w * 10) + 'mm" height="' + r2(h * 10) + 'mm" font-family="Barlow, Arial, sans-serif">' +
+      '<!-- Stramien · schaal 1:100 -->' + planSvg(result, { color: state.color, labels: state.labels }) + dimsSvg(result) + '</svg>';
+  }
+
+  function exportDxf() {
+    var e = [];
+    function line(layer, p, q) {
+      e.push('0', 'LINE', '8', layer, '10', Math.round(p.x * 1000), '20', Math.round(-p.y * 1000), '11', Math.round(q.x * 1000), '21', Math.round(-q.y * 1000));
+    }
+    function poly(layer, pl) { for (var i = 0; i < pl.length; i++) line(layer, pl[i], pl[(i + 1) % pl.length]); }
+    function text(layer, p, hgt, s) {
+      e.push('0', 'TEXT', '8', layer, '10', Math.round(p.x * 1000), '20', Math.round(-p.y * 1000), '40', hgt, '1', s);
+    }
+    result.bars.forEach(function (b) { poly('A-GEVEL', b.poly); });
+    result.circ.forEach(function (r) { poly('A-VERKEER', r.poly); });
+    result.service.forEach(function (r) { poly('A-BERGING', r.poly); });
+    result.cores.forEach(function (c) {
+      poly('A-KERN', c.poly); poly('A-KERN', c.lift);
+      c.treads.forEach(function (l) { line('A-KERN', l[0], l[1]); });
+    });
+    result.units.forEach(function (u) {
+      poly('A-WONINGSCHEIDEND', u.poly);
+      if (u.balkon) poly('A-BALKON', u.balkon);
+      u.rooms.forEach(function (rm) {
+        poly('A-BINNENWAND', rm.poly);
+        rm.windows.forEach(function (w) { line('A-KOZIJN', w[0], w[1]); });
+      });
+      text('A-TEKST', { x: u.center.x - 2, y: u.center.y }, 400, u.naam + ' ' + Math.round(u.area) + ' m2');
+    });
+    return ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES']
+      .concat(e, ['0', 'ENDSEC', '0', 'EOF']).join('\n') + '\n';
+  }
+
+  function saveFile(name, text, mime) {
+    if (downloads) {
+      // binnen Claude is .dxf geen toegestane extensie: als .txt bewaren en hernoemen
+      var fn = /\.dxf$/.test(name) ? name + '.txt' : name;
+      downloads.save({ filename: fn, data: text }).catch(function () { /* geweigerd of niet beschikbaar */ });
+      return;
+    }
+    try {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+      a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    } catch (err) { /* download niet mogelijk in deze omgeving */ }
+  }
+
+  // ---------- start ----------
+  function start(saved) {
+    load(saved);
+    buildControls(); syncControls(); bind();
+    update(true);
+    if (window.claude && window.claude.use) {
+      window.claude.use('downloads').then(function (d) { downloads = d; }, function () { });
+    }
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
+      window.claude.hot.snapshot(function () { return state; });
+    }
+  }
+  if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+  else start(window.claude && window.claude.hot && window.claude.hot.data || null);
+})();

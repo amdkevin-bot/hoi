@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stramien · live plattegrondgenerator</title>
+  <meta name="claude:search" content="Stramien is een generatieve plattegrondtool voor woongebouwen. Je sleept een gebouwvorm (strook, L, U of Z) en het programma verdeelt die live in kernen, gangen of galerijen, woningen en kamers volgens een instelbare woningmix. Het toont zes ontsluitingsvoorstellen naast elkaar, een 2D-plattegrond en een 3D-opbouw met kengetallen zoals BVO, GO en aantal woningen, en exporteert naar SVG en DXF.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="#000f9f" fill-rule="evenodd" d="M50 0a50 50 0 1 0 .01 0Z M61 100 73.5 62 86 100Z"/></svg>
+      <div>
+        <div class="name">STRAMIEN</div>
+        <div class="tag">live plattegrondgenerator · Archikon</div>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="seg" id="segView" role="group" aria-label="Weergave">
+        <button data-v="2d" class="on">2D</button><button data-v="3d">3D</button>
+      </div>
+      <div class="seg" id="segColor" role="group" aria-label="Kleur">
+        <button data-v="type" class="on">Woningtypes</button><button data-v="kamers">Kamers</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="chkLabels" checked> Labels</label>
+      <button class="btn" id="btnFit">Passend</button>
+      <button class="btn" id="btnSvg">SVG</button>
+      <button class="btn" id="btnDxf">DXF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" id="left">
+      <h3>Vorm</h3>
+      <div class="presets" id="presets">
+        <button data-p="strook" title="Strook"><svg viewBox="0 0 24 24"><path d="M2 9h20v6H2z"/></svg>Strook</button>
+        <button data-p="l" title="L-vorm"><svg viewBox="0 0 24 24"><path d="M2 4h20v16h-6V10H2z"/></svg>L-vorm</button>
+        <button data-p="u" title="U-vorm"><svg viewBox="0 0 24 24"><path d="M2 4h20v16h-6V10H8v10H2z"/></svg>U-vorm</button>
+        <button data-p="z" title="Z-vorm"><svg viewBox="0 0 24 24"><path d="M2 4h12v10h8v6H8V10H2z"/></svg>Z-vorm</button>
+      </div>
+      <div class="row3">
+        <button class="btn sm" id="btnAddStart">+ vleugel begin</button>
+        <button class="btn sm" id="btnAddEnd">+ vleugel eind</button>
+        <button class="btn sm" id="btnRemove">− vleugel</button>
+      </div>
+      <div id="ctlVorm"></div>
+
+      <h3>Gebouw</h3>
+      <div id="ctlGebouw"></div>
+
+      <h3>Ontsluiting</h3>
+      <div id="ctlOntsluiting"></div>
+      <label class="chk block"><input type="checkbox" id="chkBalkons" checked> Balkons tekenen</label>
+
+      <h3>Woningmix</h3>
+      <div class="mixhead"><span>Type</span><span>m²</span><span>Aandeel</span><span>Aantal</span></div>
+      <div id="mix"></div>
+      <button class="btn sm ghost" id="btnReset">Alles terugzetten</button>
+    </aside>
+
+    <section class="stage">
+      <svg id="canvas" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="warn" id="warn" hidden></div>
+      <div class="hint">Sleep de blauwe punten om de vorm te veranderen · scrollen = zoomen · slepen op het vlak = verschuiven</div>
+    </section>
+
+    <aside class="panel" id="right">
+      <h3>Voorstellen</h3>
+      <div id="variants"></div>
+      <h3>Kengetallen</h3>
+      <table class="stats" id="stats"></table>
+      <p class="note">Oppervlakten zijn hart-op-hart en dus indicatief; alle bouwlagen zijn gelijk verondersteld.</p>
+    </aside>
+  </main>
+
+  <script src="generator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
