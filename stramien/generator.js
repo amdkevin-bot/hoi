@@ -119,6 +119,10 @@
     return bars;
   }
 
+  function bbox(poly) {
+    var xs = poly.map(function (p) { return p.x; }), ys = poly.map(function (p) { return p.y; });
+    return [Math.min.apply(0, xs), Math.min.apply(0, ys), Math.max.apply(0, xs), Math.max.apply(0, ys)];
+  }
   function polyArea(poly) {
     var s = 0;
     for (var i = 0; i < poly.length; i++) {
@@ -128,26 +132,168 @@
     return Math.abs(s) / 2;
   }
 
-  // Wigvormige hoekknoop bij een vrije hoek: verkeersruimte loopt door, de rest is berging/techniek.
+  function centroid(poly) {
+    var x = 0, y = 0;
+    poly.forEach(function (p) { x += p.x; y += p.y; });
+    return { x: x / poly.length, y: y / poly.length };
+  }
+  // Houdt het deel van een veelhoek (lokale u,v) links van de schuine lijn u = u0 + (u1-u0)*v/d.
+  function clipSlant(poly, u0, u1, d) {
+    function inside(p) { return p.u <= u0 + (u1 - u0) * p.v / d + EPS; }
+    function cut(p, q) {
+      var fp = p.u - (u0 + (u1 - u0) * p.v / d), fq = q.u - (u0 + (u1 - u0) * q.v / d), r = fp / (fp - fq);
+      return { u: p.u + (q.u - p.u) * r, v: p.v + (q.v - p.v) * r };
+    }
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var p = poly[i], q = poly[(i + 1) % poly.length], ip = inside(p), iq = inside(q);
+      if (ip) out.push(p);
+      if (ip !== iq) out.push(cut(p, q));
+    }
+    return out;
+  }
+  // Kiest het woningtype dat qua oppervlak het best bij een restvorm past (null = past niet).
+  function typeForArea(area, ctx) {
+    var best = -1;
+    ctx.types.forEach(function (t, ti) {
+      if (best < 0 || Math.abs(t.opp - area) < Math.abs(ctx.types[best].opp - area)) best = ti;
+    });
+    if (best < 0 || area < 0.75 * ctx.types[best].opp) return -1;
+    return best;
+  }
+
+  // Trapeziumvormige helft van een hoekwoning: u langs de gevel vanaf het strookeinde,
+  // v van de entreezijde (v=0) naar de gevel (v=d); de schuine zijde is de deellijn van de hoek.
+  function trapRooms(org, du, dv, d, u0, u1, n, facade) {
+    function W(p) { return { x: org.x + du.x * p.u + dv.x * p.v, y: org.y + du.y * p.u + dv.y * p.v }; }
+    var lay = layoutSingle(u1, d, n), rooms = [], slk = 0;
+    lay.rooms.forEach(function (r) {
+      var pl = clipSlant([{ u: r[2], v: r[4] }, { u: r[3], v: r[4] }, { u: r[3], v: r[5] }, { u: r[2], v: r[5] }], u0, u1, d);
+      if (pl.length < 3) return;
+      var poly = pl.map(W), area = polyArea(poly), wins = [];
+      if (area < 1.5) return;
+      if (r[0] === 'slaap') { if (area < 5) return; slk++; }
+      if (facade && WINDOW_KINDS[r[0]] && Math.abs(r[5] - d) < EPS) {
+        var a = r[2], b = Math.min(r[3], u1), m = Math.max(0.35, (b - a) * 0.2);
+        if (b - a - 2 * m >= 0.5) wins.push([W({ u: a + m, v: d }), W({ u: b - m, v: d })]);
+      }
+      rooms.push({ kind: r[0], naam: r[1], area: area, poly: poly, windows: wins });
+    });
+    var du0 = Math.min(lay.door.u, u0 / 2);
+    return { rooms: rooms, slk: slk, door: { p: W({ u: du0, v: 0 }), inward: W({ u: du0, v: 0.7 }) }, W: W };
+  }
+
+  function pushCornerUnit(ti, poly, rooms, slk, door, ctx) {
+    var t = ctx.types[ti];
+    ctx.counts[ti]++; ctx.total++;
+    var b = bbox(poly);
+    var u = {
+      id: ++ctx.uid, type: t.id, naam: t.naam, bar: -1, hoek: true,
+      area: polyArea(poly), breedte: b[2] - b[0], diepte: b[3] - b[1], slk: slk,
+      poly: poly, center: centroid(poly), rooms: rooms, door: door, balkon: null
+    };
+    ctx.units.push(u);
+    return u.area;
+  }
+
+  // Hoekknoop bij een vrije hoek: verkeersruimte loopt door, de wig wordt met hoekwoningen
+  // gevuld. Past er geen woningtype, dan blijft de wig grijs (berging/techniek).
   function addKnot(k, D, ctx) {
-    var P = ctx.P, C = k.C, t = k.t, so = k.sOut;
+    var P = ctx.P, C = k.C, t = k.t, so = k.sOut, H = D / 2;
     var nA = { x: -k.aA.y * so, y: k.aA.x * so }, nB = { x: -k.aB.y * so, y: k.aB.x * so };
+    var mB = { x: -k.aB.x, y: -k.aB.y };
     function PA(s) { return { x: C.x - k.aA.x * t + nA.x * s, y: C.y - k.aA.y * t + nA.y * s }; }
     function PB(s) { return { x: C.x + k.aB.x * t + nB.x * s, y: C.y + k.aB.y * t + nB.y * s }; }
-    var O = { x: C.x + k.aA.x * t + nA.x * D / 2, y: C.y + k.aA.y * t + nA.y * D / 2 };
-    function M(s) { var f = s / (D / 2); return { x: C.x + (O.x - C.x) * f, y: C.y + (O.y - C.y) * f }; }
-    var kite = [PA(-D / 2), PA(D / 2), O, PB(D / 2)];
-    var circ = null, side = P.flip ? 1 : -1;
+    var O = { x: C.x + k.aA.x * t + nA.x * H, y: C.y + k.aA.y * t + nA.y * H };
+    function M(s) { var f = s / H; return { x: C.x + (O.x - C.x) * f, y: C.y + (O.y - C.y) * f }; }
+    function len(s) { return t * (1 + s / H); } // lengte van een helft, gemeten op afstand s uit de as
+    var kite = [PA(-H), PA(H), O, PB(H)], kiteArea = polyArea(kite), usedArea = 0;
+    var side = P.flip ? 1 : -1;
     function strip(s1, s2, kind) {
       var poly = [PA(s1), M(s1), PB(s1), PB(s2), M(s2), PA(s2)];
-      circ = { poly: poly, area: polyArea(poly), kind: kind };
+      var c = { poly: poly, area: polyArea(poly), kind: kind };
+      ctx.circ.push(c); usedArea += c.area;
     }
-    if (P.access === 'corridor') strip(-P.corridorW / 2, P.corridorW / 2, 'gang');
-    else if (P.access === 'galerij') strip(so * side * (D / 2 - P.galleryW), so * side * D / 2, 'galerij');
-    var area = polyArea(kite);
-    ctx.service.push({ poly: kite, area: area - (circ ? circ.area : 0) });
-    if (circ) ctx.circ.push(circ);
-    ctx.knots.push({ poly: kite, area: area });
+    // woningen tussen entreelijn s1 en de buitengevel
+    function outerUnits(s1) {
+      var d = H - s1, u0 = len(s1), u1 = 2 * t, half = (u0 + u1) / 2 * d;
+      var ti = typeForArea(half, ctx);
+      if (ti >= 0) {
+        var maxOpp = ctx.types[ctx.types.length - 1].opp;
+        // te groot voor één woning: elke helft splitsen in een rechte woning en een hoekwoning
+        var um = half > 1.35 * maxOpp ? Math.min(half / (2 * d), u0 * 0.9) : 0;
+        var t1 = um ? typeForArea(um * d, ctx) : -1, t2 = um ? typeForArea(half - um * d, ctx) : -1;
+        if (t1 < 0 || t2 < 0) um = 0;
+        [[PA(s1), k.aA, nA], [PB(s1), mB, nB]].forEach(function (h) {
+          var org = h[0], du = h[1], dv = h[2];
+          function W(u, v) { return { x: org.x + du.x * u + dv.x * v, y: org.y + du.y * u + dv.y * v }; }
+          var tr;
+          if (um) {
+            tr = trapRooms(org, du, dv, d, um, um, ctx.types[t1].slk, true);
+            usedArea += pushCornerUnit(t1, [W(0, 0), W(um, 0), W(um, d), W(0, d)], tr.rooms, tr.slk, tr.door, ctx);
+          }
+          var tj = um ? t2 : ti;
+          tr = trapRooms(W(um, 0), du, dv, d, u0 - um, u1 - um, ctx.types[tj].slk, true);
+          usedArea += pushCornerUnit(tj, [W(um, 0), W(u0, 0), W(u1, d), W(um, d)], tr.rooms, tr.slk, tr.door, ctx);
+        });
+        return true;
+      }
+      ti = typeForArea(2 * half, ctx);
+      if (ti < 0) return false;
+      // één hoekwoning over beide helften: wonen aan de ene, slapen aan de andere zijde
+      var trA = trapRooms(PA(s1), k.aA, nA, d, u0, u1, 0, true);
+      var polyB = [PB(s1), PB(H), O, M(s1)], bed = ctx.types[ti].slk > 0;
+      var m = 0.2, w0 = PB(H), wv = { x: O.x - w0.x, y: O.y - w0.y };
+      trA.rooms.push({
+        kind: bed ? 'slaap' : 'woon', naam: bed ? 'Slaapkamer 1' : 'Woonkamer', area: polyArea(polyB), poly: polyB,
+        windows: [[{ x: w0.x + wv.x * m, y: w0.y + wv.y * m }, { x: w0.x + wv.x * (1 - m), y: w0.y + wv.y * (1 - m) }]]
+      });
+      usedArea += pushCornerUnit(ti, [PA(s1), PA(H), O, PB(H), PB(s1), M(s1)], trA.rooms, bed ? 1 : 0, trA.door, ctx);
+      return true;
+    }
+    // woningen aan de binnenzijde van de bocht, met alleen ramen aan de galerij
+    function innerUnits(s1) {
+      var half = len(s1) * (s1 + H) / 2;
+      function one(ti, poly, e0, e1) {
+        var mid = { x: (e0.x + e1.x) / 2, y: (e0.y + e1.y) / 2 }, cc = centroid(poly);
+        var l = Math.hypot(cc.x - mid.x, cc.y - mid.y) || 1;
+        var w = [{ x: e0.x + (e1.x - e0.x) * 0.2, y: e0.y + (e1.y - e0.y) * 0.2 }, { x: e0.x + (e1.x - e0.x) * 0.8, y: e0.y + (e1.y - e0.y) * 0.8 }];
+        var room = { kind: 'woon', naam: 'Woonkamer / keuken', area: polyArea(poly), poly: poly, windows: [w] };
+        usedArea += pushCornerUnit(ti, poly, [room], 0,
+          { p: e0.x === e1.x && e0.y === e1.y ? mid : { x: e0.x + (e1.x - e0.x) * 0.1, y: e0.y + (e1.y - e0.y) * 0.1 }, inward: { x: mid.x + (cc.x - mid.x) / l * 0.7, y: mid.y + (cc.y - mid.y) / l * 0.7 } }, ctx);
+      }
+      var ti = typeForArea(half, ctx);
+      if (ti >= 0) {
+        one(ti, [PA(-H), PA(s1), M(s1)], PA(s1), M(s1));
+        one(ti, [PB(-H), M(s1), PB(s1)], M(s1), PB(s1));
+        return;
+      }
+      ti = typeForArea(2 * half, ctx);
+      if (ti >= 0) one(ti, [PA(-H), PA(s1), M(s1), PB(s1)], PA(s1), M(s1));
+    }
+
+    if (P.access === 'corridor') {
+      strip(-P.corridorW / 2, P.corridorW / 2, 'gang');
+      outerUnits(P.corridorW / 2);
+    } else if (P.access === 'galerij') {
+      var g = H - P.galleryW;
+      if (so * side > 0) { strip(g, H, 'galerij'); innerUnits(g); }
+      else { strip(-H, -g, 'galerij'); outerUnits(-g); }
+    } else {
+      // portiek / binnenkern: een hoekportiek aan de binnenzijde ontsluit de hoekwoningen
+      var h = Math.sqrt(22 * D / (2 * t)), sK = h - H;
+      if (h <= 0.55 * D) {
+        var snapU = ctx.units.length;
+        if (outerUnits(sK)) {
+          var cp = [PA(-H), PA(sK), M(sK), PB(sK)], cc = centroid(cp);
+          var core = { poly: cp, area: polyArea(cp), kind: 'portiek', treads: [],
+            lift: cp.map(function (p) { return { x: cc.x + (p.x - cc.x) * 0.4, y: cc.y + (p.y - cc.y) * 0.4 }; }) };
+          ctx.cores.push(core); usedArea += core.area;
+        } else ctx.units.length = snapU;
+      }
+    }
+    ctx.service.push({ poly: kite, area: Math.max(0, kiteArea - usedArea) });
+    ctx.knots.push({ poly: kite, area: kiteArea });
   }
 
   // ---------- kernposities langs een strook ----------

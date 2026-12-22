@@ -33,8 +33,11 @@ Geen installatie nodig: open `index.html` in een browser.
 ## Wat het (nog) niet doet
 
 - Vormen zijn opgebouwd uit rechte vleugels met één diepte; geen torens of
-  gebogen vormen. Bij een niet-haakse hoek wordt de wig in de knik nu berging
-  en verkeersruimte, nog geen hoekwoning of kern.
+  gebogen vormen.
+- Hoekwoningen in een niet-haakse knik krijgen het type dat qua oppervlak het
+  best past, los van de mix. Past er niets, dan blijft de wig grijs. Bij een
+  scherpe knik en grote diepte worden ze nog te groot, en aan de binnenzijde
+  van de bocht krijgen ze geen kamerindeling.
 - Nog geen bibliotheek met referentieplattegronden: de kamerindeling komt uit
   vaste regels in `generator.js`.
 - Alle bouwlagen zijn gelijk; geen afwijkende begane grond of plint.

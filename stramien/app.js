@@ -61,7 +61,7 @@
       if (u.balkon) out.push('<polygon points="' + pts(u.balkon) + '" fill="#ffffff" stroke="#6b6b70" stroke-width=".07"/>');
     });
     res.units.forEach(function (u) {
-      if (color === 'type') out.push('<polygon points="' + pts(u.poly) + '" fill="' + TYPE_COLORS[u.type] + '"/>');
+      out.push('<polygon points="' + pts(u.poly) + '" fill="' + (color === 'type' ? TYPE_COLORS[u.type] : ROOM_COLORS.hal) + '"/>');
       u.rooms.forEach(function (rm) {
         out.push('<polygon points="' + pts(rm.poly) + '" fill="' + (color === 'type' ? 'none' : ROOM_COLORS[rm.kind]) +
           '" stroke="#1d1d1f" stroke-opacity="' + (color === 'type' ? '.35' : '.8') + '" stroke-width=".06"/>');
