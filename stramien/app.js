@@ -11,7 +11,7 @@
   var ROOM_COLORS = { woon: '#ffffff', slaap: '#dfe3f7', keuken: '#f4efe2', bad: '#bcc5ef', wc: '#bcc5ef', berging: '#e6e6ea', hal: '#f1f1f4' };
   var ROOM_SHORT = { woon: 'Woon', slaap: 'Slk', keuken: 'Keuken', bad: 'Bad', wc: 'WC', berging: 'Berg.', hal: 'Hal' };
 
-  var state = { P: S.defaults(), view: '2d', color: 'type', labels: true };
+  var state = { P: S.defaults(), view: '2d', color: 'type', labels: true, vrij: false };
   var vb = null;          // viewBox {x,y,w,h}
   var result = null, vars = [];
   var svg = $('canvas');
@@ -24,7 +24,7 @@
       if (d && d.P && S.validSpine(d.P.spine, d.P.depth)) {
         var def = S.defaults();
         state.P = Object.assign(def, d.P);
-        state.view = d.view || '2d'; state.color = d.color || 'type'; state.labels = d.labels !== false;
+        state.view = d.view || '2d'; state.color = d.color || 'type'; state.labels = d.labels !== false; state.vrij = !!d.vrij;
       }
     } catch (e) { /* zonder opslag werkt alles ook */ }
   }
@@ -87,8 +87,8 @@
       var nx = -dy / len * 0.35, ny = dx / len * 0.35;
       doors.push('M' + r2(d.p.x + nx) + ' ' + r2(d.p.y + ny) + 'L' + r2(d.p.x - nx) + ' ' + r2(d.p.y - ny) + 'L' + r2(d.inward.x) + ' ' + r2(d.inward.y) + 'Z');
     });
-    res.bars.forEach(function (b) {
-      out.push('<polygon points="' + pts(b.poly) + '" fill="none" stroke="#1d1d1f" stroke-width=".3"/>');
+    res.footprints.forEach(function (fp) {
+      out.push('<polygon points="' + pts(fp) + '" fill="none" stroke="#1d1d1f" stroke-width=".3" stroke-linejoin="round"/>');
     });
     out.push('<path d="' + wins.join('') + '" stroke="#fff" stroke-width=".34" fill="none"/>');
     out.push('<path d="' + wins.join('') + '" stroke="#000f9f" stroke-width=".12" fill="none"/>');
@@ -121,9 +121,10 @@
     res.bars.forEach(function (b) {
       var m = { x: (b.poly[0].x + b.poly[1].x) / 2, y: (b.poly[0].y + b.poly[1].y) / 2 };
       var off = 2.2, p = { x: m.x - b.n.x * off, y: m.y - b.n.y * off };
-      var vert = Math.abs(b.a.y) > 0.5;
+      var ang = Math.atan2(b.a.y, b.a.x) * 180 / Math.PI;
+      if (ang > 90) ang -= 180; else if (ang <= -90) ang += 180;
       out.push('<text x="' + r2(p.x) + '" y="' + r2(p.y + 0.3) + '" font-size=".95" fill="#6b6b70" text-anchor="middle"' +
-        (vert ? ' transform="rotate(-90 ' + r2(p.x) + ' ' + r2(p.y) + ')"' : '') + '>' + nf(b.L, 1) + ' m</text>');
+        (Math.abs(ang) > 0.5 ? ' transform="rotate(' + r2(ang) + ' ' + r2(p.x) + ' ' + r2(p.y) + ')"' : '') + '>' + nf(b.L, 1) + ' m</text>');
     });
     return out.join('');
   }
@@ -144,10 +145,10 @@
     var P = state.P, n = Math.max(1, P.floors | 0), h = P.floorH, out = [];
     for (var k = 0; k < n - 1; k++) {
       var z0 = k * h, z1 = (k + 1) * h, walls = [];
-      res.bars.forEach(function (b) {
-        var c = { x: (b.poly[0].x + b.poly[2].x) / 2, y: (b.poly[0].y + b.poly[2].y) / 2 };
+      res.footprints.forEach(function (fp) {
+        var c = { x: (fp[0].x + fp[2].x) / 2, y: (fp[0].y + fp[2].y) / 2 };
         for (var e = 0; e < 4; e++) {
-          var p = b.poly[e], q = b.poly[(e + 1) % 4];
+          var p = fp[e], q = fp[(e + 1) % 4];
           var mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, nx = mx - c.x, ny = my - c.y;
           if (nx + ny <= 0.01) continue;
           walls.push({ d: mx + my, xface: Math.abs(nx) > Math.abs(ny), poly: [iso(p, z0), iso(q, z0), iso(q, z1), iso(p, z1)] });
@@ -157,8 +158,8 @@
       walls.forEach(function (w) {
         out.push('<polygon points="' + pts(w.poly) + '" fill="' + (w.xface ? '#c3c8ea' : '#dcdff3') + '" stroke="#fff" stroke-width=".12" stroke-linejoin="round"/>');
       });
-      res.bars.forEach(function (b) {
-        out.push('<polygon points="' + pts(b.poly.map(function (p) { return iso(p, z1); })) + '" fill="#eef0fa" stroke="#eef0fa" stroke-width=".1"/>');
+      res.footprints.forEach(function (fp) {
+        out.push('<polygon points="' + pts(fp.map(function (p) { return iso(p, z1); })) + '" fill="#eef0fa" stroke="#eef0fa" stroke-width=".1"/>');
       });
     }
     var zt = (n - 1) * h;
@@ -168,9 +169,9 @@
   }
   function bbox3d(res) {
     var P = state.P, zt = (Math.max(1, P.floors | 0) - 1) * P.floorH, polys = [];
-    res.bars.forEach(function (b) {
-      polys.push(b.poly.map(function (p) { return iso(p, 0); }));
-      polys.push(b.poly.map(function (p) { return iso(p, zt); }));
+    res.footprints.forEach(function (fp) {
+      polys.push(fp.map(function (p) { return iso(p, 0); }));
+      polys.push(fp.map(function (p) { return iso(p, zt); }));
     });
     return bboxOf(polys);
   }
@@ -178,7 +179,7 @@
   // ---------- tekenen ----------
   function fit() {
     if (!result) return;
-    var b = state.view === '3d' ? bbox3d(result) : bboxOf(result.bars.map(function (x) { return x.poly; }));
+    var b = state.view === '3d' ? bbox3d(result) : bboxOf(result.footprints);
     var pad = 7, w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad;
     var r = svg.getBoundingClientRect(), ar = r.width > 0 && r.height > 0 ? r.width / r.height : 1.5;
     if (w / h < ar) { var nw = h * ar; vb = { x: b[0] - pad - (nw - w) / 2, y: b[1] - pad, w: nw, h: h }; }
@@ -200,7 +201,7 @@
   }
 
   function thumb(res) {
-    var b = bboxOf(res.bars.map(function (x) { return x.poly; })), pad = 3, out = [];
+    var b = bboxOf(res.footprints), pad = 3, out = [];
     res.circ.forEach(function (r) { out.push('<polygon points="' + pts(r.poly) + '" fill="#fff"/>'); });
     res.service.forEach(function (r) { out.push('<polygon points="' + pts(r.poly) + '" fill="#d9d9de"/>'); });
     res.units.forEach(function (u) { out.push('<polygon points="' + pts(u.poly) + '" fill="' + TYPE_COLORS[u.type] + '" stroke="#1d1d1f" stroke-width=".25"/>'); });
@@ -320,6 +321,8 @@
     state.P.types.forEach(function (t) { $('opp-' + t.id).value = t.opp; $('mix-' + t.id).value = t.mix; });
     $('chkBalkons').checked = state.P.balkons;
     $('chkLabels').checked = state.labels;
+    $('chkVrij').checked = state.vrij;
+    setSeg('segAccess', state.P.access); setSeg('segSide', state.P.flip ? 'b' : 'a');
     setSeg('segView', state.view); setSeg('segColor', state.color);
   }
   function setSeg(id, v) {
@@ -357,9 +360,18 @@
       if (state.P.spine.length > 2 && trySpine(state.P.spine.slice(0, -1))) update(true);
     });
     $('btnReset').addEventListener('click', function () {
-      state.P = S.defaults(); buildControls(); syncControls(); update(true);
+      state.P = S.defaults(); state.vrij = false; buildControls(); syncControls(); update(true);
     });
     $('chkBalkons').addEventListener('change', function (e) { state.P.balkons = e.target.checked; update(false); });
+    $('chkVrij').addEventListener('change', function (e) { state.vrij = e.target.checked; save(); });
+    $('segAccess').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      state.P.access = b.dataset.v; setSeg('segAccess', state.P.access); update(false);
+    });
+    $('segSide').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      state.P.flip = b.dataset.v === 'b'; setSeg('segSide', b.dataset.v); update(false);
+    });
     $('chkLabels').addEventListener('change', function (e) { state.labels = e.target.checked; update(false); });
     $('segView').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -372,7 +384,7 @@
     $('variants').addEventListener('click', function (e) {
       var b = e.target.closest('.card'); if (!b) return;
       var v = vars[+b.dataset.i];
-      state.P.access = v.def.access; state.P.flip = v.def.flip; update(false);
+      state.P.access = v.def.access; state.P.flip = v.def.flip; syncControls(); update(false);
     });
     $('btnFit').addEventListener('click', fit);
     $('btnSvg').addEventListener('click', function () { saveFile('stramien-plattegrond.svg', exportSvg(), 'image/svg+xml'); });
@@ -390,7 +402,11 @@
       svg.setPointerCapture(e.pointerId);
       if (h && state.view === '2d') {
         var sp = state.P.spine;
-        drag = { i: +h.dataset.i, hor: sp.slice(0, -1).map(function (p, k) { return Math.abs(sp[k + 1].x - p.x) >= Math.abs(sp[k + 1].y - p.y); }) };
+        // per segment: 'h' of 'v' als het recht ligt, anders null (vrije hoek)
+        drag = { i: +h.dataset.i, ax: sp.slice(0, -1).map(function (p, k) {
+          var dx = Math.abs(sp[k + 1].x - p.x), dy = Math.abs(sp[k + 1].y - p.y);
+          return dy < 0.01 ? 'h' : dx < 0.01 ? 'v' : null;
+        }) };
       } else {
         drag = { pan: true, cx: e.clientX, cy: e.clientY, x: vb.x, y: vb.y };
         svg.classList.add('pan');
@@ -407,11 +423,19 @@
       var w = world(e), i = drag.i;
       var sp = state.P.spine.map(function (p) { return { x: p.x, y: p.y }; });
       var x = Math.round(w.x / GRID) * GRID, y = Math.round(w.y / GRID) * GRID;
-      // een eindpunt van een enkele strook schuift alleen in de lengterichting
-      if (sp.length === 2) { if (drag.hor[0]) y = sp[i].y; else x = sp[i].x; }
-      sp[i].x = x; sp[i].y = y;
-      if (i > 0) { if (drag.hor[i - 1]) sp[i - 1].y = y; else sp[i - 1].x = x; }
-      if (i < sp.length - 1) { if (drag.hor[i]) sp[i + 1].y = y; else sp[i + 1].x = x; }
+      if (state.vrij) {
+        // vrije hoek: richting klikt vast op stappen van 15 graden t.o.v. het buurpunt
+        var nb = sp[i > 0 ? i - 1 : i + 1], ddx = w.x - nb.x, ddy = w.y - nb.y, len = Math.hypot(ddx, ddy);
+        var ang = Math.atan2(ddy, ddx), step = Math.PI / 12, sn = Math.round(ang / step) * step;
+        if (Math.abs(ang - sn) < 0.07) { len = Math.round(len / GRID) * GRID; x = nb.x + Math.cos(sn) * len; y = nb.y + Math.sin(sn) * len; }
+        sp[i].x = x; sp[i].y = y;
+      } else {
+        // haaks: rechte buursegmenten blijven recht, een enkele strook schuift in de lengterichting
+        if (sp.length === 2) { if (drag.ax[0] === 'h') y = sp[i].y; else if (drag.ax[0] === 'v') x = sp[i].x; }
+        sp[i].x = x; sp[i].y = y;
+        if (i > 0) { if (drag.ax[i - 1] === 'h') sp[i - 1].y = y; else if (drag.ax[i - 1] === 'v') sp[i - 1].x = x; }
+        if (i < sp.length - 1) { if (drag.ax[i] === 'h') sp[i + 1].y = y; else if (drag.ax[i] === 'v') sp[i + 1].x = x; }
+      }
       if (trySpine(sp)) schedule();
     });
     function end() { drag = null; svg.classList.remove('pan'); }
@@ -428,7 +452,7 @@
 
   // ---------- export ----------
   function exportSvg() {
-    var b = bboxOf(result.bars.map(function (x) { return x.poly; })), pad = 5;
+    var b = bboxOf(result.footprints), pad = 5;
     var w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad;
     return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
       [b[0] - pad, b[1] - pad, w, h].map(r2).join(' ') + '" width="' + r2(w * 10) + 'mm" height="' + r2(h * 10) + 'mm" font-family="Barlow, Arial, sans-serif">' +
@@ -444,7 +468,7 @@
     function text(layer, p, hgt, s) {
       e.push('0', 'TEXT', '8', layer, '10', Math.round(p.x * 1000), '20', Math.round(-p.y * 1000), '40', hgt, '1', s);
     }
-    result.bars.forEach(function (b) { poly('A-GEVEL', b.poly); });
+    result.footprints.forEach(function (fp) { poly('A-GEVEL', fp); });
     result.circ.forEach(function (r) { poly('A-VERKEER', r.poly); });
     result.service.forEach(function (r) { poly('A-BERGING', r.poly); });
     result.cores.forEach(function (c) {

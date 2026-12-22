@@ -10,10 +10,14 @@ Geen installatie nodig: open `index.html` in een browser.
 
 ## Wat het doet
 
-- **Vorm**: strook, L, U of Z als startpunt; sleep de blauwe punten, voeg
-  vleugels toe of haal ze weg, stel de gebouwdiepte in. Alles snapt op 0,6 m.
-- **Voorstellen**: zes varianten naast elkaar (corridor, galerij, portiek, elk
-  met twee zijden), met aantal woningen en GO/BVO. Klik om te wisselen.
+- **Vorm**: strook, L, U, Z of een geknikte strook als startpunt; sleep de
+  blauwe punten, voeg vleugels toe of haal ze weg, stel de gebouwdiepte in.
+  Met *Vrije hoeken* aan versleep je een punt los van de rest en maak je een
+  beuk of arm onder een hoek (klikt op stappen van 15°, tot 120° knik).
+- **Ontsluiting**: kies zelf middengang, galerij, portiek of binnenkern en de
+  zijde van kern, galerij of entree.
+- **Voorstellen**: dezelfde acht combinaties naast elkaar, met aantal woningen
+  en GO/BVO. Klik om te wisselen.
 - **Kernen**: op de knopen waar vleugels aansluiten, en extra kernen zodra de
   loopafstand groter wordt dan de ingestelde maximale afstand.
 - **Woningmix**: per type een streefoppervlak en aandeel. De generator vult
@@ -28,8 +32,11 @@ Geen installatie nodig: open `index.html` in een browser.
 
 ## Wat het (nog) niet doet
 
-- Alleen haakse vormen opgebouwd uit vleugels met één diepte; geen torens,
-  schuine of gebogen vormen.
+- Vormen zijn opgebouwd uit rechte vleugels met één diepte; geen torens of
+  gebogen vormen. Bij een niet-haakse hoek wordt de wig in de knik nu berging
+  en verkeersruimte, nog geen hoekwoning of kern.
+- Nog geen bibliotheek met referentieplattegronden: de kamerindeling komt uit
+  vaste regels in `generator.js`.
 - Alle bouwlagen zijn gelijk; geen afwijkende begane grond of plint.
 - Oppervlakten zijn hart-op-hart en dus indicatief, geen NEN 2580.
 - Geen toets aan het Bbl (vluchtwegen, daglicht, bergingen). De maximale

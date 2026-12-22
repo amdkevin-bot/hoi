@@ -46,6 +46,10 @@ button, input { font: inherit; color: inherit; }
 .btn.ghost { border-color: var(--lijn); color: var(--grijs); margin-top: 14px; width: 100%; }
 .seg { display: inline-flex; }
 .seg button + button { border-left: 0; }
+.seg.wide { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-bottom: 6px; }
+.seg.wide button { padding: 7px 4px; letter-spacing: .08em; }
+.seg.wide.two button:nth-child(n+3) { border-top: 0; }
+.seg.wide.two button:nth-child(3) { border-left: 1.5px solid var(--blauw); }
 .seg button.on { background: var(--blauw); color: var(--wit); }
 .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
 .chk.block { display: flex; margin-top: 8px; }
@@ -66,7 +70,7 @@ h3 {
 }
 h3::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--blauw); margin-right: 9px; }
 
-.presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
 .presets button {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 6px 2px; font-size: 10px; letter-spacing: .04em; border-color: var(--lijn); color: var(--ink);

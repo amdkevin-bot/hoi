@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stramien · live plattegrondgenerator</title>
-  <meta name="claude:search" content="Stramien is een generatieve plattegrondtool voor woongebouwen. Je sleept een gebouwvorm (strook, L, U of Z) en het programma verdeelt die live in kernen, gangen of galerijen, woningen en kamers volgens een instelbare woningmix. Het toont zes ontsluitingsvoorstellen naast elkaar, een 2D-plattegrond en een 3D-opbouw met kengetallen zoals BVO, GO en aantal woningen, en exporteert naar SVG en DXF.">
+  <meta name="claude:search" content="Stramien is een generatieve plattegrondtool voor woongebouwen. Je sleept een gebouwvorm (strook, L, U, Z of met een vrije hoek) en het programma verdeelt die live in kernen, gangen of galerijen, woningen en kamers volgens een instelbare woningmix. Het toont acht ontsluitingsvoorstellen (middengang, galerij, portiek, binnenkern) naast elkaar, een 2D-plattegrond en een 3D-opbouw met kengetallen zoals BVO, GO en aantal woningen, en exporteert naar SVG en DXF.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -41,18 +41,26 @@
         <button data-p="l" title="L-vorm"><svg viewBox="0 0 24 24"><path d="M2 4h20v16h-6V10H2z"/></svg>L-vorm</button>
         <button data-p="u" title="U-vorm"><svg viewBox="0 0 24 24"><path d="M2 4h20v16h-6V10H8v10H2z"/></svg>U-vorm</button>
         <button data-p="z" title="Z-vorm"><svg viewBox="0 0 24 24"><path d="M2 4h12v10h8v6H8V10H2z"/></svg>Z-vorm</button>
+        <button data-p="knik" title="Geknikte strook"><svg viewBox="0 0 24 24"><path d="M1 6h12.6l9.4 5.4-3 5.2-8-4.6H1z"/></svg>Knik</button>
       </div>
       <div class="row3">
         <button class="btn sm" id="btnAddStart">+ vleugel begin</button>
         <button class="btn sm" id="btnAddEnd">+ vleugel eind</button>
         <button class="btn sm" id="btnRemove">− vleugel</button>
       </div>
+      <label class="chk block" title="Aan: een punt vrij verslepen, de richting klikt op stappen van 15°. Uit: rechte vleugels blijven haaks."><input type="checkbox" id="chkVrij"> Vrije hoeken (niet haaks)</label>
       <div id="ctlVorm"></div>
 
       <h3>Gebouw</h3>
       <div id="ctlGebouw"></div>
 
       <h3>Ontsluiting</h3>
+      <div class="seg wide two" id="segAccess" role="group" aria-label="Type ontsluiting">
+        <button data-v="corridor">Middengang</button><button data-v="galerij">Galerij</button><button data-v="portiek">Portiek</button><button data-v="binnenkern">Binnenkern</button>
+      </div>
+      <div class="seg wide" id="segSide" role="group" aria-label="Zijde van kern, galerij of entree">
+        <button data-v="a">Zijde A</button><button data-v="b">Zijde B</button>
+      </div>
       <div id="ctlOntsluiting"></div>
       <label class="chk block"><input type="checkbox" id="chkBalkons" checked> Balkons tekenen</label>
 
