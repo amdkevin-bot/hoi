@@ -16,12 +16,13 @@
   var result = null, vars = [];
   var svg = $('canvas');
   var downloads = null;
+  var selected = -1;      // gekozen contourpunt
 
   // ---------- opslag ----------
   function load(saved) {
     try {
       var d = saved && saved.P ? saved : JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (d && d.P && S.validSpine(d.P.spine, d.P.depth)) {
+      if (d && d.P && S.validSpine(d.P.spine, d.P.depth) && (d.P.mode !== 'contour' || !S.generate(Object.assign(S.defaults(), d.P)).invalid)) {
         var def = S.defaults();
         state.P = Object.assign(def, d.P);
         state.view = d.view || '2d'; state.color = d.color || 'type'; state.labels = d.labels !== false; state.vrij = !!d.vrij; state.meubels = d.meubels !== false;
@@ -50,13 +51,13 @@
   // ---------- plattegrond als SVG ----------
   function planSvg(res, o) {
     var out = [], color = o.color, labels = o.labels;
-    res.service.forEach(function (r) {
-      out.push('<polygon points="' + pts(r.poly) + '" fill="#e6e6ea" stroke="#1d1d1f" stroke-width=".05"/>');
-    });
+    function serv(r) { out.push('<polygon points="' + pts(r.poly) + '" fill="#e6e6ea" stroke="#1d1d1f" stroke-width=".05"/>'); }
+    res.service.forEach(function (r) { if (!r.over) serv(r); });
     res.circ.forEach(function (r) {
       out.push('<polygon points="' + pts(r.poly) + '" fill="' + (r.kind === 'galerij' ? '#fbfbfd' : '#ffffff') + '" stroke="#1d1d1f" stroke-width=".05"' +
         (r.kind === 'galerij' ? ' stroke-dasharray=".4 .25"' : '') + '/>');
     });
+    res.service.forEach(function (r) { if (r.over) serv(r); });
     res.units.forEach(function (u) {
       if (u.balkon) out.push('<polygon points="' + pts(u.balkon) + '" fill="#ffffff" stroke="#6b6b70" stroke-width=".07"/>');
     });
@@ -179,7 +180,7 @@
 
   function dimsSvg(res) {
     var out = [];
-    res.bars.forEach(function (b) {
+    res.bars.concat(res.dimEdges || []).forEach(function (b) {
       var m = { x: (b.poly[0].x + b.poly[1].x) / 2, y: (b.poly[0].y + b.poly[1].y) / 2 };
       var off = 2.2, p = { x: m.x - b.n.x * off, y: m.y - b.n.y * off };
       var ang = Math.atan2(b.a.y, b.a.x) * 180 / Math.PI;
@@ -191,7 +192,19 @@
   }
 
   function handlesSvg() {
-    var sp = state.P.spine, out = [];
+    var out = [];
+    if (state.P.mode === 'contour') {
+      var c = state.P.contour;
+      c.forEach(function (p, i) {
+        var q = c[(i + 1) % c.length];
+        out.push('<circle class="handle mid" data-m="' + i + '" cx="' + r2((p.x + q.x) / 2) + '" cy="' + r2((p.y + q.y) / 2) + '" r=".75" fill="#fff" stroke="#000f9f" stroke-width=".18" stroke-dasharray=".3 .25"/>');
+      });
+      c.forEach(function (p, i) {
+        out.push('<circle class="handle" data-i="' + i + '" cx="' + p.x + '" cy="' + p.y + '" r="1.1" fill="' + (i === selected ? '#000f9f' : '#fff') + '" stroke="#000f9f" stroke-width=".35"/>');
+      });
+      return out.join('');
+    }
+    var sp = state.P.spine;
     out.push('<polyline points="' + pts(sp) + '" fill="none" stroke="#000f9f" stroke-width=".12" stroke-dasharray=".5 .4" opacity=".55" pointer-events="none"/>');
     sp.forEach(function (p, i) {
       out.push('<circle class="handle" data-i="' + i + '" cx="' + p.x + '" cy="' + p.y + '" r="1.1" fill="#fff" stroke="#000f9f" stroke-width=".35"/>');
@@ -207,10 +220,11 @@
     for (var k = 0; k < n - 1; k++) {
       var z0 = k * h, z1 = (k + 1) * h, walls = [];
       res.footprints.forEach(function (fp) {
-        var c = { x: (fp[0].x + fp[2].x) / 2, y: (fp[0].y + fp[2].y) / 2 };
-        for (var e = 0; e < 4; e++) {
-          var p = fp[e], q = fp[(e + 1) % 4];
-          var mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, nx = mx - c.x, ny = my - c.y;
+        var sa = 0, e;
+        for (e = 0; e < fp.length; e++) sa += fp[e].x * fp[(e + 1) % fp.length].y - fp[(e + 1) % fp.length].x * fp[e].y;
+        for (e = 0; e < fp.length; e++) {
+          var p = fp[e], q = fp[(e + 1) % fp.length], sg = sa > 0 ? 1 : -1;
+          var mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, nx = (q.y - p.y) * sg, ny = -(q.x - p.x) * sg;
           if (nx + ny <= 0.01) continue;
           walls.push({ d: mx + my, xface: Math.abs(nx) > Math.abs(ny), poly: [iso(p, z0), iso(q, z0), iso(q, z1), iso(p, z1)] });
         }
@@ -270,10 +284,14 @@
     return '<svg viewBox="' + [b[0] - pad, b[1] - pad, b[2] - b[0] + 2 * pad, b[3] - b[1] + 2 * pad].map(r2).join(' ') + '" aria-hidden="true">' + out.join('') + '</svg>';
   }
 
+  function isCurrent(def) {
+    var P = state.P;
+    return P.mode === 'contour' ? Math.abs(def.unitDepth - P.unitDepth) < 0.01 : def.access === P.access && def.flip === P.flip;
+  }
   function renderVariants() {
     var P = state.P;
     $('variants').innerHTML = vars.map(function (v, i) {
-      var s = v.result.stats, on = v.def.access === P.access && v.def.flip === P.flip;
+      var s = v.result.stats, on = isCurrent(v.def);
       return '<button class="card' + (on ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + on + '">' + thumb(v.result) +
         '<b>' + v.def.naam + '</b><small>' + v.def.sub + '</small>' +
         '<span class="kpi"><strong>' + s.woningen + '</strong> woningen · ' + nf(s.vormfactor * 100) + '% GO/BVO</span></button>';
@@ -321,7 +339,7 @@
   var pending = false;
   function update(refit) {
     vars = S.variants(state.P);
-    var cur = vars.filter(function (v) { return v.def.access === state.P.access && v.def.flip === state.P.flip; })[0];
+    var cur = vars.filter(function (v) { return isCurrent(v.def); })[0];
     result = cur ? cur.result : S.generate(state.P);
     if (refit || !vb) fit();
     draw(); renderVariants(); renderStats(); save();
@@ -335,6 +353,7 @@
   // ---------- bediening ----------
   var CONTROLS = {
     ctlVorm: [{ k: 'depth', label: 'Gebouwdiepte', min: 9, max: 21, step: 0.3, unit: ' m', d: 1 }],
+    ctlContour: [{ k: 'unitDepth', label: 'Woningdiepte (max.)', min: 5.4, max: 10.8, step: 0.3, unit: ' m', d: 1 }],
     ctlGebouw: [
       { k: 'floors', label: 'Bouwlagen', min: 1, max: 20, step: 1, unit: '', d: 0 },
       { k: 'floorH', label: 'Verdiepingshoogte', min: 2.7, max: 3.6, step: 0.05, unit: ' m', d: 2 }
@@ -387,6 +406,8 @@
     $('chkBalkons').checked = state.P.balkons;
     $('chkLabels').checked = state.labels;
     $('chkVrij').checked = state.vrij;
+    setSeg('segMode', state.P.mode);
+    document.body.className = 'mode-' + state.P.mode;
     $('chkMeubels').checked = state.meubels;
     setSeg('segAccess', state.P.access); setSeg('segSide', state.P.flip ? 'b' : 'a');
     setSeg('segView', state.view); setSeg('segColor', state.color);
@@ -395,6 +416,12 @@
     Array.prototype.forEach.call($(id).children, function (b) { b.classList.toggle('on', b.dataset.v === v); });
   }
 
+  function tryContour(c) {
+    var old = state.P.contour;
+    state.P.contour = c;
+    if (S.generate(state.P).invalid) { state.P.contour = old; return false; }
+    return true;
+  }
   function trySpine(sp) {
     if (!S.validSpine(sp, state.P.depth)) return false;
     state.P.spine = sp; return true;
@@ -419,6 +446,21 @@
       var sp = S.PRESETS[b.dataset.p].map(function (p) { return { x: p.x, y: p.y }; });
       if (!trySpine(sp)) { state.P.depth = 14.4; state.P.spine = sp; syncControls(); }
       update(true);
+    });
+    $('segMode').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      state.P.mode = b.dataset.v; selected = -1; syncControls(); update(true);
+    });
+    $('contours').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      state.P.contour = S.CONTOURS[b.dataset.p].map(function (p) { return { x: p.x, y: p.y }; });
+      selected = -1; update(true);
+    });
+    $('btnDelPoint').addEventListener('click', function () {
+      var c = state.P.contour;
+      if (selected < 0 || c.length <= 3) return;
+      var next = c.slice(); next.splice(selected, 1);
+      if (tryContour(next)) { selected = -1; update(false); }
     });
     $('btnAddStart').addEventListener('click', function () { addWing(false); });
     $('btnAddEnd').addEventListener('click', function () { addWing(true); });
@@ -451,7 +493,9 @@
     $('variants').addEventListener('click', function (e) {
       var b = e.target.closest('.card'); if (!b) return;
       var v = vars[+b.dataset.i];
-      state.P.access = v.def.access; state.P.flip = v.def.flip; syncControls(); update(false);
+      if (state.P.mode === 'contour') state.P.unitDepth = v.def.unitDepth;
+      else { state.P.access = v.def.access; state.P.flip = v.def.flip; }
+      syncControls(); update(false);
     });
     $('btnFit').addEventListener('click', fit);
     $('btnSvg').addEventListener('click', function () { saveFile('stramien-plattegrond.svg', exportSvg(), 'image/svg+xml'); });
@@ -467,7 +511,17 @@
     svg.addEventListener('pointerdown', function (e) {
       var h = e.target.closest ? e.target.closest('.handle') : null;
       svg.setPointerCapture(e.pointerId);
-      if (h && state.view === '2d') {
+      if (h && state.view === '2d' && state.P.mode === 'contour') {
+        var c = state.P.contour.slice();
+        if (h.dataset.m !== undefined) {
+          // nieuw punt midden op een gevelzijde
+          var mi = +h.dataset.m, a = c[mi], b2 = c[(mi + 1) % c.length];
+          c.splice(mi + 1, 0, { x: (a.x + b2.x) / 2, y: (a.y + b2.y) / 2 });
+          state.P.contour = c; selected = mi + 1;
+        } else selected = +h.dataset.i;
+        drag = { c: selected };
+        schedule();
+      } else if (h && state.view === '2d') {
         var sp = state.P.spine;
         // per segment: 'h' of 'v' als het recht ligt, anders null (vrije hoek)
         drag = { i: +h.dataset.i, ax: sp.slice(0, -1).map(function (p, k) {
@@ -486,6 +540,18 @@
         vb.x = drag.x - (e.clientX - drag.cx) / r.width * vb.w;
         vb.y = drag.y - (e.clientY - drag.cy) / r.height * vb.h;
         applyVb(); return;
+      }
+      if (drag.c !== undefined) {
+        var wc = world(e), cc = state.P.contour.map(function (p) { return { x: p.x, y: p.y }; }), n = cc.length;
+        var px = Math.round(wc.x / GRID) * GRID, py = Math.round(wc.y / GRID) * GRID;
+        // uitlijnen op de buurpunten, zodat rechte en haakse zijden makkelijk blijven
+        [cc[(drag.c + n - 1) % n], cc[(drag.c + 1) % n]].forEach(function (nb) {
+          if (Math.abs(px - nb.x) < 0.9) px = nb.x;
+          if (Math.abs(py - nb.y) < 0.9) py = nb.y;
+        });
+        cc[drag.c] = { x: px, y: py };
+        if (tryContour(cc)) schedule();
+        return;
       }
       var w = world(e), i = drag.i;
       var sp = state.P.spine.map(function (p) { return { x: p.x, y: p.y }; });
@@ -508,6 +574,12 @@
     function end() { drag = null; svg.classList.remove('pan'); }
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
+    svg.addEventListener('dblclick', function (e) {
+      var h = e.target.closest ? e.target.closest('.handle') : null;
+      if (!h || h.dataset.i === undefined || state.P.mode !== 'contour' || state.P.contour.length <= 3) return;
+      var next = state.P.contour.slice(); next.splice(+h.dataset.i, 1);
+      if (tryContour(next)) { selected = -1; update(false); }
+    });
     svg.addEventListener('wheel', function (e) {
       e.preventDefault();
       var w = world(e), f = Math.pow(1.0015, e.deltaY);

@@ -27,6 +27,13 @@
     knik: [{ x: 0, y: 0 }, { x: 45, y: 0 }, { x: 76.2, y: 18 }]
   };
 
+  var CONTOURS = {
+    blok: [{ x: 0, y: 0 }, { x: 36, y: 5.4 }, { x: 36, y: 27 }, { x: 0, y: 27 }],
+    taps: [{ x: 0, y: 0 }, { x: 54, y: 3 }, { x: 54, y: 21 }, { x: 0, y: 14.4 }],
+    hoek: [{ x: 0, y: 0 }, { x: 48, y: 0 }, { x: 48, y: 15 }, { x: 19.8, y: 15 }, { x: 13.2, y: 39 }, { x: -3, y: 36 }],
+    punt: [{ x: 0, y: 6 }, { x: 16.8, y: 0 }, { x: 33, y: 9 }, { x: 30, y: 30 }, { x: 6, y: 31.2 }]
+  };
+
   function defaults() {
     return {
       spine: PRESETS.l.map(function (p) { return { x: p.x, y: p.y }; }),
@@ -41,7 +48,10 @@
       floors: 5,
       floorH: 3.0,
       balkons: true,
-      types: DEFAULT_TYPES.map(function (t) { return Object.assign({}, t); })
+      types: DEFAULT_TYPES.map(function (t) { return Object.assign({}, t); }),
+      mode: 'contour',    // 'contour' (vrije contour) | 'wings' (vleugels)
+      contour: CONTOURS.blok.map(function (p) { return { x: p.x, y: p.y }; }),
+      unitDepth: 7.2      // gewenste woningdiepte bij een vrije contour
     };
   }
 
@@ -743,17 +753,337 @@
     return true;
   }
 
-  function generate(P) {
+
+  // =====================================================================
+  // VRIJE CONTOUR
+  // De gevel krimpt naar binnen (rechte-skeletmethode). De zone tussen gevel
+  // en binnenlijn wordt per gevelzijde in woningen verdeeld; binnenin komt
+  // de gang of ring, en bij een diepe vorm de kern met bergingen.
+  // =====================================================================
+  function cross(a, b) { return a.x * b.y - a.y * b.x; }
+  function signedArea(poly) {
+    var s = 0;
+    for (var i = 0; i < poly.length; i++) { var p = poly[i], q = poly[(i + 1) % poly.length]; s += p.x * q.y - q.x * p.y; }
+    return s / 2;
+  }
+  function segsCross(a, b, c, d) {
+    function o(p, q, r) { return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); }
+    var d1 = o(a, b, c), d2 = o(a, b, d), d3 = o(c, d, a), d4 = o(c, d, b);
+    return ((d1 > EPS && d2 < -EPS) || (d1 < -EPS && d2 > EPS)) && ((d3 > EPS && d4 < -EPS) || (d3 < -EPS && d4 > EPS));
+  }
+  function isSimple(poly) {
+    var n = poly.length;
+    for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) {
+      if (j === i || (j + 1) % n === i || (i + 1) % n === j) continue;
+      if (segsCross(poly[i], poly[(i + 1) % n], poly[j], poly[(j + 1) % n])) return false;
+    }
+    return true;
+  }
+  function pointIn(poly, p) {
+    var c = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var a = poly[i], b = poly[j];
+      if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c;
+    }
+    return c;
+  }
+  function areaCentroid(poly) {
+    var a = 0, x = 0, y = 0;
+    for (var i = 0; i < poly.length; i++) {
+      var p = poly[i], q = poly[(i + 1) % poly.length], f = p.x * q.y - q.x * p.y;
+      a += f; x += (p.x + q.x) * f; y += (p.y + q.y) * f;
+    }
+    return Math.abs(a) < EPS ? centroid(poly) : { x: x / (3 * a), y: y / (3 * a) };
+  }
+  // Houdt het deel van een veelhoek aan de binnenzijde van de lijn door (px,py) met normaal (nx,ny).
+  function clipHalf(poly, px, py, nx, ny) {
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var p = poly[i], q = poly[(i + 1) % poly.length];
+      var dp = (p.x - px) * nx + (p.y - py) * ny, dq = (q.x - px) * nx + (q.y - py) * ny;
+      if (dp >= -1e-9) out.push(p);
+      if ((dp > 1e-9 && dq < -1e-9) || (dp < -1e-9 && dq > 1e-9)) {
+        var r = dp / (dp - dq);
+        out.push({ x: p.x + (q.x - p.x) * r, y: p.y + (q.y - p.y) * r });
+      }
+    }
+    return out;
+  }
+  function clipX(poly, a, b) { return clipHalf(clipHalf(poly, a, 0, 1, 0), b, 0, -1, 0); }
+  function convexClip(subject, clip) {
+    var s = signedArea(clip) > 0 ? 1 : -1, out = subject;
+    for (var i = 0; i < clip.length && out.length; i++) {
+      var p = clip[i], q = clip[(i + 1) % clip.length];
+      out = clipHalf(out, p.x, p.y, -(q.y - p.y) * s, (q.x - p.x) * s);
+    }
+    return out;
+  }
+
+  function contourEdges(pts) {
+    var poly = pts.map(function (p) { return { x: p.x, y: p.y }; });
+    if (signedArea(poly) < 0) poly.reverse();
+    // samenvallende en in elkaars verlengde liggende punten weg
+    var clean = [], n = poly.length;
+    for (var i = 0; i < n; i++) {
+      var a = poly[(i + n - 1) % n], b = poly[i], c = poly[(i + 1) % n];
+      var l1 = Math.hypot(b.x - a.x, b.y - a.y), l2 = Math.hypot(c.x - b.x, c.y - b.y);
+      if (l1 < 0.05) continue;
+      if (l2 > 0.05 && Math.abs(cross({ x: b.x - a.x, y: b.y - a.y }, { x: c.x - b.x, y: c.y - b.y })) / (l1 * l2) < 0.003 &&
+        (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y) > 0) continue;
+      clean.push(b);
+    }
+    return clean.map(function (p, k) {
+      var q = clean[(k + 1) % clean.length], L = Math.hypot(q.x - p.x, q.y - p.y);
+      var a = { x: (q.x - p.x) / L, y: (q.y - p.y) / L };
+      return { i: k, V0: p, V1: q, a: a, n: { x: -a.y, y: a.x }, L: L };
+    });
+  }
+  function vertexAt(e, f, t) {
+    var den = cross(e.a, f.a);
+    if (Math.abs(den) < 1e-9) return null;
+    var p1 = { x: e.V0.x + e.n.x * t, y: e.V0.y + e.n.y * t }, p2 = { x: f.V0.x + f.n.x * t, y: f.V0.y + f.n.y * t };
+    var s = cross({ x: p2.x - p1.x, y: p2.y - p1.y }, f.a) / den;
+    return { x: p1.x + e.a.x * s, y: p1.y + e.a.y * s };
+  }
+  // Laat de gevel tot afstand tEnd naar binnen krimpen. Geeft per gevelzijde het vlak
+  // tussen gevel en binnenlijn (faces) en de binnenlijn zelf (wave).
+  function shrink(E, tEnd) {
+    var act = E.map(function (e) { return e.i; }), t = 0, guard = 0;
+    var Lt = E.map(function (e) { return [e.V0]; }), Rt = E.map(function (e) { return [e.V1]; });
+    var faces = E.map(function () { return null; });
+    while (guard++ < 500) {
+      var m = act.length;
+      if (m < 3) return { collapsed: true, T: t };
+      var best = -1, tm = Infinity, k;
+      for (k = 0; k < m; k++) {
+        var p = E[act[(k + m - 1) % m]], e = E[act[k]], q = E[act[(k + 1) % m]];
+        var A0 = vertexAt(p, e, t), B0 = vertexAt(e, q, t), A1 = vertexAt(p, e, t + 1), B1 = vertexAt(e, q, t + 1);
+        if (!A0 || !B0 || !A1 || !B1) return { collapsed: true, T: t };
+        var l0 = (B0.x - A0.x) * e.a.x + (B0.y - A0.y) * e.a.y, l1 = (B1.x - A1.x) * e.a.x + (B1.y - A1.y) * e.a.y;
+        if (l1 - l0 < -1e-9) { var tc = t + Math.max(0, l0) / (l0 - l1); if (tc < tm) { tm = tc; best = k; } }
+      }
+      if (best < 0 || tm >= tEnd) break;
+      var pe = act[(best + m - 1) % m], ee = act[best], qe = act[(best + 1) % m];
+      var X = vertexAt(E[pe], E[ee], tm);
+      faces[ee] = [E[ee].V0].concat(Rt[ee], [X], Lt[ee].slice(1).reverse());
+      Rt[pe].push(X); Lt[qe].push(X);
+      act.splice(best, 1); t = tm;
+    }
+    var wave = [], mm = act.length;
+    for (var w = 0; w < mm; w++) {
+      var pp = E[act[(w + mm - 1) % mm]], cur = E[act[w]], nn = E[act[(w + 1) % mm]];
+      var A = vertexAt(pp, cur, tEnd), B = vertexAt(cur, nn, tEnd);
+      if (!A || !B) return { collapsed: true, T: t };
+      faces[act[w]] = [cur.V0].concat(Rt[act[w]], [B, A], Lt[act[w]].slice(1).reverse());
+      wave.push(A);
+    }
+    return { collapsed: false, faces: faces, wave: wave };
+  }
+  function waveOk(E, t) {
+    var r = shrink(E, t);
+    return !r.collapsed && r.wave.length >= 3 && signedArea(r.wave) > 0.5 && isSimple(r.wave) ? r : null;
+  }
+  // Grootste afstand waarover de gevel kan krimpen zonder dat de vorm dichtloopt.
+  function maxShrink(E) {
+    var lo = 0, hi = 200, i;
+    var r = shrink(E, 1e6);
+    if (r.collapsed) hi = r.T;
+    if (waveOk(E, hi - 0.01)) return hi;
+    for (i = 0; i < 30; i++) { var mid = (lo + hi) / 2; if (waveOk(E, mid)) lo = mid; else hi = mid; }
+    return lo;
+  }
+
+  // Eén woning binnen een gevelvlak. Lokale coördinaten: x langs de gevel, y naar binnen.
+  function contourUnit(U, fr, dd, ti, mirror, ctx) {
+    var t = ctx.types[ti], bb = bbox(U), x0 = bb[0], x1 = bb[2], w = x1 - x0;
+    var lay = layoutSingle(w, dd, t.slk), rooms = [], slk = 0;
+    function W(p) { return { x: fr.o.x + fr.a.x * p.x + fr.n.x * p.y, y: fr.o.y + fr.a.y * p.x + fr.n.y * p.y }; }
+    lay.rooms.forEach(function (r) {
+      var a = mirror ? x1 - r[3] : x0 + r[2], b = mirror ? x1 - r[2] : x0 + r[3];
+      var rect = [{ x: a, y: dd - r[5] }, { x: b, y: dd - r[5] }, { x: b, y: dd - r[4] }, { x: a, y: dd - r[4] }];
+      var pl = convexClip(rect, U);
+      if (pl.length < 3) return;
+      var area = polyArea(pl), wins = [];
+      if (area < 1.5) return;
+      if (r[0] === 'slaap') { if (area < 5) return; slk++; }
+      if (WINDOW_KINDS[r[0]]) {
+        var xs = pl.filter(function (q) { return Math.abs(q.y) < 0.01 && q.x > -0.01 && q.x < fr.L + 0.01; }).map(function (q) { return q.x; });
+        if (xs.length >= 2) {
+          var f0 = Math.min.apply(0, xs), f1 = Math.max.apply(0, xs), m = Math.max(0.35, (f1 - f0) * 0.2);
+          if (f1 - f0 - 2 * m >= 0.5) wins.push([W({ x: f0 + m, y: 0 }), W({ x: f1 - m, y: 0 })]);
+        }
+      }
+      rooms.push({ kind: r[0], naam: r[1], area: area, poly: pl.map(W), windows: wins });
+    });
+    // voordeur aan de gangzijde
+    var deep = Math.max.apply(0, U.map(function (q) { return q.y; }));
+    var ix = U.filter(function (q) { return q.y > deep - 0.01; }).map(function (q) { return q.x; });
+    var i0 = Math.min.apply(0, ix), i1 = Math.max.apply(0, ix);
+    var dx = mirror ? x1 - lay.door.u : x0 + lay.door.u;
+    dx = i1 - i0 > 1 ? clamp(dx, i0 + 0.45, i1 - 0.45) : (i0 + i1) / 2;
+    var poly = U.map(W);
+    ctx.units.push({
+      id: ++ctx.uid, type: t.id, naam: t.naam, bar: -1,
+      area: polyArea(poly), breedte: w, diepte: dd, slk: slk,
+      poly: poly, center: areaCentroid(poly), rooms: rooms,
+      door: { p: W({ x: dx, y: deep }), inward: W({ x: dx, y: deep - 0.7 }) }, balkon: null
+    });
+  }
+
+  // Vult een deel van een gevelvlak met woningen volgens de mix, verdeeld op oppervlak.
+  function fillSegment(S, fr, dd, ctx, firstOfFace, lastOfFace) {
+    var area = polyArea(S), W = function (p) { return { x: fr.o.x + fr.a.x * p.x + fr.n.x * p.y, y: fr.o.y + fr.a.y * p.x + fr.n.y * p.y }; };
+    if (S.length < 3 || area < 1) return;
+    var items = area >= 0.75 * ctx.types[0].opp ? pack(area / dd, dd, false, 0, ctx) : null;
+    if (!items) { ctx.service.push({ poly: S.map(W), area: area }); return; }
+    var bb = bbox(S), lo = bb[0], hi = bb[2], acc = 0, prev = lo;
+    function left(x) { return polyArea(clipHalf(S, x, 0, -1, 0)); }
+    items.forEach(function (it, k) {
+      var x;
+      if (k === items.length - 1) x = hi;
+      else {
+        acc += it.w * dd;
+        var a = prev, b = hi;
+        for (var q = 0; q < 40; q++) { var mid = (a + b) / 2; if (left(mid) < acc) a = mid; else b = mid; }
+        x = (a + b) / 2;
+      }
+      var U = clipX(S, prev, x);
+      if (U.length >= 3 && polyArea(U) > 1) {
+        var mirror = k === items.length - 1 && lastOfFace ? true : k === 0 && firstOfFace ? false : k % 2 === 1;
+        contourUnit(U, fr, dd, it.ti, mirror, ctx);
+      }
+      prev = x;
+    });
+  }
+
+  function generateContour(P) {
+    var ctx = makeCtx(P), warnings = [], c = P.corridorW;
+    var E = contourEdges(P.contour || []);
+    var outline = E.map(function (e) { return e.V0; });
+    function fail(msg) {
+      warnings.push(msg);
+      return {
+        bars: [], knots: [], footprints: outline.length >= 3 ? [outline] : [], dimEdges: [], invalid: true,
+        units: [], cores: [], circ: [], service: [], stats: makeStats(P, 0, ctx), warnings: warnings
+      };
+    }
+    if (E.length < 3 || !isSimple(outline)) return fail('De contour kruist zichzelf.');
+    var bvo = signedArea(outline), T = maxShrink(E);
+    var dd = Math.min(P.unitDepth, T - c / 2);
+    if (dd < 3.6) return fail('De vorm is te smal voor woningen aan een gang.');
+    var band = waveOk(E, dd);
+    if (!band) return fail('De vorm is te smal voor woningen aan een gang.');
+    var inner = T > dd + c + 0.3 ? waveOk(E, dd + c) : null;
+    if (inner && signedArea(inner.wave) < 12) inner = null;
+    var ringLen = 0;
+    band.wave.forEach(function (p, i) { var q = band.wave[(i + 1) % band.wave.length]; ringLen += Math.hypot(q.x - p.x, q.y - p.y); });
+
+    // kernen
+    var slots = E.map(function () { return []; });
+    function pseudoBar(o, a, n) { return { i: -1, o: o, a: a, n: n }; }
+    if (inner) {
+      var R = inner.wave, n = Math.max(1, Math.round(ringLen / (4 * P.maxDist))), ax = { x: 1, y: 0 }, best = 0;
+      R.forEach(function (p, i) {
+        var q = R[(i + 1) % R.length], l = Math.hypot(q.x - p.x, q.y - p.y);
+        if (l > best) { best = l; ax = { x: (q.x - p.x) / l, y: (q.y - p.y) / l }; }
+      });
+      var nrm = { x: -ax.y, y: ax.x }, cen = areaCentroid(R);
+      var loc = R.map(function (p) { return { x: (p.x - cen.x) * ax.x + (p.y - cen.y) * ax.y, y: (p.x - cen.x) * nrm.x + (p.y - cen.y) * nrm.y }; });
+      var lb = bbox(loc), placed = 0;
+      for (var k = 1; k <= n; k++) {
+        var sx = lb[0] + (lb[2] - lb[0]) * (2 * k - 1) / (2 * n);
+        var col = clipX(loc, sx - 0.05, sx + 0.05);
+        if (col.length < 3) continue;
+        var cb = bbox(col), ch = Math.min(5.4, cb[3] - cb[1] - 0.2), cy = (cb[1] + cb[3]) / 2, done = false;
+        for (var cw = P.coreW; cw >= 3 && !done; cw -= 0.6) for (var hh = ch; hh >= 2.6 && !done; hh -= 0.4) {
+          var ok = [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(function (s) { return pointIn(loc, { x: sx + s[0] * cw / 2, y: cy + s[1] * hh / 2 }); });
+          if (ok) { addCore(pseudoBar(cen, ax, nrm), sx - cw / 2, sx + cw / 2, cy - hh / 2, cy + hh / 2, 'kern', ctx); done = true; placed++; }
+        }
+      }
+      var coreArea = ctx.cores.reduce(function (s, r) { return s + r.area; }, 0), ra = signedArea(R);
+      if (!placed && ra <= 90) {
+        var cc = areaCentroid(R);
+        ctx.cores.push({ poly: R, area: ra, kind: 'kern', treads: [], lift: R.map(function (p) { return { x: cc.x + (p.x - cc.x) * 0.35, y: cc.y + (p.y - cc.y) * 0.35 }; }) });
+      } else {
+        if (!placed) warnings.push('Geen plek gevonden voor een kern in het binnengebied.');
+        ctx.service.push({ poly: R, area: Math.max(0, ra - coreArea), over: true });
+      }
+      ctx.circ.push({ poly: band.wave, area: signedArea(band.wave) - ra, kind: 'gang' });
+    } else {
+      // smalle vorm: de kern neemt de plaats in van een stuk gevelzone
+      var nc = Math.max(1, Math.ceil(ringLen / 2 / (2 * P.maxDist) - EPS));
+      var order = E.slice().sort(function (a, b) { return b.L - a.L; }).filter(function (e) { return e.L >= P.coreW + 9; });
+      var per = {}, cnt = 0;
+      for (var g = 0; g < nc && order.length; g++) { var ed = order[g % order.length]; per[ed.i] = (per[ed.i] || 0) + 1; }
+      Object.keys(per).forEach(function (key) {
+        var e = E[+key], F = band.faces[e.i]; if (!F) return;
+        var Fl = F.map(function (p) { return { x: (p.x - e.V0.x) * e.a.x + (p.y - e.V0.y) * e.a.y, y: (p.x - e.V0.x) * e.n.x + (p.y - e.V0.y) * e.n.y }; });
+        for (var j = 1; j <= per[key]; j++) {
+          var uc = e.L * (2 * j - 1) / (2 * per[key]), half = P.coreW / 2;
+          var inside = [[uc - half, 0.05], [uc + half, 0.05], [uc + half, dd - 0.05], [uc - half, dd - 0.05]].every(function (q) { return pointIn(Fl, { x: q[0], y: q[1] }); });
+          if (!inside) continue;
+          slots[e.i].push([uc - half, uc + half]);
+          addCore(pseudoBar(e.V0, e.a, e.n), uc - half, uc + half, 0, dd, 'kern', ctx); cnt++;
+        }
+      });
+      if (!cnt) warnings.push('Geen gevelzijde lang genoeg voor een kern.');
+      ctx.circ.push({ poly: band.wave, area: signedArea(band.wave), kind: 'gang' });
+    }
+
+    // woningen per gevelzijde
+    E.forEach(function (e) {
+      var F = band.faces[e.i]; if (!F) return;
+      var Fl = F.map(function (p) { return { x: (p.x - e.V0.x) * e.a.x + (p.y - e.V0.y) * e.a.y, y: (p.x - e.V0.x) * e.n.x + (p.y - e.V0.y) * e.n.y }; });
+      var fr = { o: e.V0, a: e.a, n: e.n, L: e.L }, bb = bbox(Fl), x = bb[0];
+      var sl = slots[e.i].slice().sort(function (a, b) { return a[0] - b[0]; });
+      sl.forEach(function (s, k) { fillSegment(clipX(Fl, x, s[0]), fr, dd, ctx, k === 0, false); x = s[1]; });
+      fillSegment(clipX(Fl, x, bb[2]), fr, dd, ctx, sl.length === 0, true);
+    });
+
+    return {
+      bars: [], knots: [], footprints: [outline],
+      dimEdges: E.map(function (e) { return { poly: [e.V0, e.V1], a: e.a, n: e.n, L: e.L }; }),
+      units: ctx.units, cores: ctx.cores, circ: ctx.circ, service: ctx.service,
+      stats: makeStats(P, bvo, ctx), warnings: warnings, info: { dEff: dd, ring: !!inner }
+    };
+  }
+
+  function makeCtx(P) {
     var types = P.types.filter(function (t) { return t.mix > 0; });
     if (!types.length) types = P.types.slice();
     types = types.slice().sort(function (a, b) { return a.opp - b.opp; });
     var mixSum = types.reduce(function (s, t) { return s + (t.mix > 0 ? t.mix : 1); }, 0);
-    var ctx = {
+    return {
       P: P, types: types, uid: 0, total: 0,
       counts: types.map(function () { return 0; }),
       share: types.map(function (t) { return (t.mix > 0 ? t.mix : 1) / mixSum; }),
       units: [], cores: [], circ: [], service: [], knots: []
     };
+  }
+  function makeStats(P, bvo, ctx) {
+    var go = ctx.units.reduce(function (s, u) { return s + u.area; }, 0);
+    var perType = {};
+    P.types.forEach(function (t) { perType[t.id] = { aantal: 0, opp: 0 }; });
+    ctx.units.forEach(function (u) { perType[u.type].aantal++; perType[u.type].opp += u.area; });
+    var floors = Math.max(1, P.floors | 0);
+    return {
+      bvoLaag: bvo, goLaag: go, woningenLaag: ctx.units.length,
+      kernen: ctx.cores.length,
+      verkeerLaag: ctx.circ.reduce(function (s, r) { return s + r.area; }, 0) +
+        ctx.cores.reduce(function (s, r) { return s + r.area; }, 0),
+      bergingLaag: ctx.service.reduce(function (s, r) { return s + r.area; }, 0),
+      vormfactor: bvo > 0 ? go / bvo : 0,
+      gemOpp: ctx.units.length ? go / ctx.units.length : 0,
+      slaapkamersLaag: ctx.units.reduce(function (s, u) { return s + u.slk; }, 0),
+      perType: perType, bouwlagen: floors,
+      bvo: bvo * floors, go: go * floors, woningen: ctx.units.length * floors,
+      hoogte: floors * P.floorH
+    };
+  }
+
+  function generate(P) {
+    if (P.mode === 'contour') return generateContour(P);
+    var ctx = makeCtx(P);
     var bars = buildBars(P.spine, P.depth);
     bars.forEach(function (b) { layoutBar(b, ctx); });
     bars.knots.forEach(function (k) { addKnot(k, P.depth, ctx); });
@@ -769,24 +1099,7 @@
 
     var bvo = bars.reduce(function (s, b) { return s + Math.max(0, b.L) * b.D; }, 0) +
       ctx.knots.reduce(function (s, k) { return s + k.area; }, 0);
-    var go = ctx.units.reduce(function (s, u) { return s + u.area; }, 0);
-    var perType = {};
-    P.types.forEach(function (t) { perType[t.id] = { aantal: 0, opp: 0 }; });
-    ctx.units.forEach(function (u) { perType[u.type].aantal++; perType[u.type].opp += u.area; });
-    var floors = Math.max(1, P.floors | 0);
-    var stats = {
-      bvoLaag: bvo, goLaag: go, woningenLaag: ctx.units.length,
-      kernen: ctx.cores.length,
-      verkeerLaag: ctx.circ.reduce(function (s, r) { return s + r.area; }, 0) +
-        ctx.cores.reduce(function (s, r) { return s + r.area; }, 0),
-      bergingLaag: ctx.service.reduce(function (s, r) { return s + r.area; }, 0),
-      vormfactor: bvo > 0 ? go / bvo : 0,
-      gemOpp: ctx.units.length ? go / ctx.units.length : 0,
-      slaapkamersLaag: ctx.units.reduce(function (s, u) { return s + u.slk; }, 0),
-      perType: perType, bouwlagen: floors,
-      bvo: bvo * floors, go: go * floors, woningen: ctx.units.length * floors,
-      hoogte: floors * P.floorH
-    };
+    var stats = makeStats(P, bvo, ctx);
     return {
       bars: bars, knots: ctx.knots,
       footprints: bars.map(function (b) { return b.poly; }).concat(ctx.knots.map(function (k) { return k.poly; })),
@@ -797,6 +1110,12 @@
 
   // Voorstellen: dezelfde vorm met verschillende ontsluitingsprincipes.
   function variants(P) {
+    if (P.mode === 'contour') {
+      return [6.0, 7.2, 8.4, 9.6].map(function (d) {
+        var Q = Object.assign({}, P, { unitDepth: d });
+        return { def: { unitDepth: d, naam: 'Diepte ' + String(d.toFixed(1)).replace('.', ','), sub: 'woningdiepte tot ' + String(d.toFixed(1)).replace('.', ',') + ' m' }, params: Q, result: generate(Q) };
+      });
+    }
     var defs = [
       { access: 'corridor', flip: false, naam: 'Middengang', sub: 'kernen zijde A' },
       { access: 'corridor', flip: true, naam: 'Middengang', sub: 'kernen zijde B' },
@@ -815,7 +1134,7 @@
 
   var api = {
     defaults: defaults, generate: generate, variants: variants, validSpine: validSpine,
-    PRESETS: PRESETS, DEFAULT_TYPES: DEFAULT_TYPES
+    PRESETS: PRESETS, CONTOURS: CONTOURS, DEFAULT_TYPES: DEFAULT_TYPES
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Stramien = api;

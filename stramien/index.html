@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stramien · live plattegrondgenerator</title>
-  <meta name="claude:search" content="Stramien is een generatieve plattegrondtool voor woongebouwen. Je sleept een gebouwvorm (strook, L, U, Z of met een vrije hoek) en het programma verdeelt die live in kernen, gangen of galerijen, woningen en kamers volgens een instelbare woningmix. Het toont acht ontsluitingsvoorstellen (middengang, galerij, portiek, binnenkern) naast elkaar, een 2D-plattegrond en een 3D-opbouw met kengetallen zoals BVO, GO en aantal woningen, en exporteert naar SVG en DXF.">
+  <meta name="claude:search" content="Stramien is een generatieve plattegrondtool voor woongebouwen. Je tekent een vrije gebouwcontour of bouwt de vorm op uit vleugels (strook, L, U, Z of met een vrije hoek) en het programma verdeelt die live in kernen, gangen of galerijen, woningen en kamers volgens een instelbare woningmix. Het toont acht ontsluitingsvoorstellen (middengang, galerij, portiek, binnenkern) naast elkaar, een 2D-plattegrond en een 3D-opbouw met kengetallen zoals BVO, GO en aantal woningen, en exporteert naar SVG en DXF.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -37,6 +37,21 @@
   <main class="layout">
     <aside class="panel" id="left">
       <h3>Vorm</h3>
+      <div class="seg wide" id="segMode" role="group" aria-label="Manier van tekenen">
+        <button data-v="contour">Vrije contour</button><button data-v="wings">Vleugels</button>
+      </div>
+      <div class="only-contour">
+        <div class="presets" id="contours">
+          <button data-p="blok" title="Blok met schuine gevel"><svg viewBox="0 0 24 24"><path d="M2 4l20 3v13H2z"/></svg>Blok</button>
+          <button data-p="taps" title="Taps toelopende strook"><svg viewBox="0 0 24 24"><path d="M1 7l22 1.5v8L1 14z"/></svg>Taps</button>
+          <button data-p="hoek" title="Hoekvorm met schuine arm"><svg viewBox="0 0 24 24"><path d="M2 3h20v7H11.5L9 21l-7-1.5z"/></svg>Hoek</button>
+          <button data-p="punt" title="Vijfhoek"><svg viewBox="0 0 24 24"><path d="M3 6l8-3 9 5-2 12-13 .5z"/></svg>Vijfhoek</button>
+        </div>
+        <p class="note">Sleep een punt om de contour te vervormen. Sleep een gestippeld punt om een hoekpunt toe te voegen. Dubbelklik op een punt, of kies het en druk op de knop, om het te verwijderen.</p>
+        <button class="btn sm" id="btnDelPoint">− gekozen punt</button>
+        <div id="ctlContour"></div>
+      </div>
+      <div class="only-wings">
       <div class="presets" id="presets">
         <button data-p="strook" title="Strook"><svg viewBox="0 0 24 24"><path d="M2 9h20v6H2z"/></svg>Strook</button>
         <button data-p="l" title="L-vorm"><svg viewBox="0 0 24 24"><path d="M2 4h20v16h-6V10H2z"/></svg>L-vorm</button>
@@ -51,19 +66,23 @@
       </div>
       <label class="chk block" title="Aan: een punt vrij verslepen, de richting klikt op stappen van 15°. Uit: rechte vleugels blijven haaks."><input type="checkbox" id="chkVrij"> Vrije hoeken (niet haaks)</label>
       <div id="ctlVorm"></div>
+      </div>
 
       <h3>Gebouw</h3>
       <div id="ctlGebouw"></div>
 
       <h3>Ontsluiting</h3>
+      <p class="note only-contour">Bij een vrije contour kiest Stramien zelf: een middengang als de vorm smal is, een ring met binnenkern als hij diep is. Galerij, portiek en binnenkern-clusters werken nu alleen bij vleugels.</p>
+      <div class="only-wings">
       <div class="seg wide two" id="segAccess" role="group" aria-label="Type ontsluiting">
         <button data-v="corridor">Middengang</button><button data-v="galerij">Galerij</button><button data-v="portiek">Portiek</button><button data-v="binnenkern">Binnenkern</button>
       </div>
       <div class="seg wide" id="segSide" role="group" aria-label="Zijde van kern, galerij of entree">
         <button data-v="a">Zijde A</button><button data-v="b">Zijde B</button>
       </div>
+      </div>
       <div id="ctlOntsluiting"></div>
-      <label class="chk block"><input type="checkbox" id="chkBalkons" checked> Balkons tekenen</label>
+      <label class="chk block only-wings"><input type="checkbox" id="chkBalkons" checked> Balkons tekenen</label>
 
       <h3>Woningmix</h3>
       <div class="mixhead"><span>Type</span><span>m²</span><span>Aandeel</span><span title="Gevraagd aandeel, samen 100%">Doel</span><span title="Wat de huidige vorm oplevert">Nu</span></div>

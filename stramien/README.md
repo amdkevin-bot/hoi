@@ -10,10 +10,13 @@ Geen installatie nodig: open `index.html` in een browser.
 
 ## Wat het doet
 
-- **Vorm**: strook, L, U, Z of een geknikte strook als startpunt; sleep de
-  blauwe punten, voeg vleugels toe of haal ze weg, stel de gebouwdiepte in.
-  Met *Vrije hoeken* aan versleep je een punt los van de rest en maak je een
-  beuk of arm onder een hoek (klikt op stappen van 15°, tot 120° knik).
+- **Vrije contour**: teken een willekeurige gebouwvorm door hoekpunten te
+  verslepen, toe te voegen (gestippelde punten) of weg te halen. De gevelzone
+  wordt per gevelzijde in woningen verdeeld. Is de vorm smal, dan komt er een
+  middengang met de kern in de gevelzone; is hij diep, dan een ring met de
+  kern en bergingen in het midden. De voorstellen variëren de woningdiepte.
+- **Vleugels**: strook, L, U, Z of een geknikte strook, opgebouwd uit rechte
+  vleugels met één diepte. Met *Vrije hoeken* maak je een arm onder een hoek.
 - **Ontsluiting**: kies zelf middengang, galerij, portiek of binnenkern en de
   zijde van kern, galerij of entree.
 - **Voorstellen**: dezelfde acht combinaties naast elkaar, met aantal woningen
@@ -32,8 +35,12 @@ Geen installatie nodig: open `index.html` in een browser.
 
 ## Wat het (nog) niet doet
 
-- Vormen zijn opgebouwd uit rechte vleugels met één diepte; geen torens of
-  gebogen vormen.
+- Vrije contour: alleen middengang of ring met binnenkern; galerij, portiek en
+  binnenkern-clusters werken alleen bij vleugels. Geen binnenhof of gat in de
+  vorm. De woningdiepte volgt het smalste deel van de vorm, dus bij een vorm
+  met een smal en een breed deel blijft in het brede deel ruimte over. Een
+  korte gevelzijde waar geen woning past blijft grijs. Nog geen balkons.
+- Vleugels: geen torens of gebogen vormen.
 - Hoekwoningen in een niet-haakse knik krijgen het type dat qua oppervlak het
   best past, los van de mix. Past er niets, dan blijft de wig grijs. Bij een
   scherpe knik en grote diepte worden ze nog te groot, en aan de binnenzijde
