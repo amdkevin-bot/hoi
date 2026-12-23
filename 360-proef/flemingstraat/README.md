@@ -20,4 +20,4 @@ Assen: x langs de voorgevel, y van straat naar achter, z omhoog; nul is een hoek
 - De naad van het beeld op een rustige plek leggen, niet door een gevel.
 - Controleer elk standpunt naast het model: verzonnen gebouwen, hekken, kleuren van gevels, ondergrond.
 
-Kosten: $4,20 voor zes standpunten (25 aanroepen, inclusief mislukte pogingen en correcties).
+Kosten: $4,20 voor zes standpunten (22 aanroepen, inclusief mislukte pogingen en correcties).
