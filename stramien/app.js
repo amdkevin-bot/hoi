@@ -11,7 +11,7 @@
   var ROOM_COLORS = { woon: '#ffffff', slaap: '#dfe3f7', keuken: '#f4efe2', bad: '#bcc5ef', wc: '#bcc5ef', berging: '#e6e6ea', hal: '#f1f1f4' };
   var ROOM_SHORT = { woon: 'Woon', slaap: 'Slk', keuken: 'Keuken', bad: 'Bad', wc: 'WC', berging: 'Berg.', hal: 'Hal' };
 
-  var state = { P: S.defaults(), view: '2d', color: 'type', labels: true, vrij: false };
+  var state = { P: S.defaults(), view: '2d', color: 'type', labels: true, vrij: false, meubels: true };
   var vb = null;          // viewBox {x,y,w,h}
   var result = null, vars = [];
   var svg = $('canvas');
@@ -24,7 +24,7 @@
       if (d && d.P && S.validSpine(d.P.spine, d.P.depth)) {
         var def = S.defaults();
         state.P = Object.assign(def, d.P);
-        state.view = d.view || '2d'; state.color = d.color || 'type'; state.labels = d.labels !== false; state.vrij = !!d.vrij;
+        state.view = d.view || '2d'; state.color = d.color || 'type'; state.labels = d.labels !== false; state.vrij = !!d.vrij; state.meubels = d.meubels !== false;
       }
     } catch (e) { /* zonder opslag werkt alles ook */ }
   }
@@ -94,6 +94,8 @@
     out.push('<path d="' + wins.join('') + '" stroke="#000f9f" stroke-width=".12" fill="none"/>');
     out.push('<path d="' + doors.join('') + '" fill="#000f9f"/>');
 
+    if (color === 'kamers' && o.meubels) out.push(furnitureSvg(res));
+
     if (labels) {
       res.units.forEach(function (u) {
         var b = bboxOf([u.poly]), w = b[2] - b[0], h = b[3] - b[1];
@@ -114,6 +116,65 @@
       });
     }
     return out.join('');
+  }
+
+  // ---------- inrichting (schematisch, alleen in rechthoekige kamers) ----------
+  function furnitureSvg(res) {
+    var out = [];
+    res.units.forEach(function (u) {
+      u.rooms.forEach(function (rm) {
+        var pl = rm.poly;
+        if (pl.length !== 4) return;
+        var o = pl[0], ux = pl[1].x - o.x, uy = pl[1].y - o.y, vx = pl[3].x - o.x, vy = pl[3].y - o.y;
+        var w = Math.hypot(ux, uy), h = Math.hypot(vx, vy);
+        if (w < 0.8 || h < 0.8 || Math.abs(ux * vx + uy * vy) > 0.01 * w * h) return;
+        ux /= w; uy /= w; vx /= h; vy /= h;
+        function pt(a, b) { return r2(o.x + ux * a + vx * b) + ',' + r2(o.y + uy * a + vy * b); }
+        function R(a, b, c, d, fill) {
+          out.push('<polygon points="' + pt(a, b) + ' ' + pt(a + c, b) + ' ' + pt(a + c, b + d) + ' ' + pt(a, b + d) + '" fill="' + (fill || '#fff') + '"/>');
+        }
+        function L(a, b, c, d) { out.push('<path d="M' + pt(a, b).replace(',', ' ') + 'L' + pt(c, d).replace(',', ' ') + '"/>'); }
+        function C(a, b, r) { var q = pt(a, b).split(','); out.push('<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + r + '" fill="#fff"/>'); }
+        function counter(a, b, len, alongU) {
+          if (len < 1.5) return;
+          if (alongU) { R(a, b, len, 0.6); R(a + 0.2, b + 0.1, 0.5, 0.4); C(a + len - 0.55, b + 0.3, 0.13); C(a + len - 0.25, b + 0.3, 0.13); }
+          else { R(a, b, 0.6, len); R(a + 0.1, b + 0.2, 0.4, 0.5); C(a + 0.3, b + len - 0.55, 0.13); C(a + 0.3, b + len - 0.25, 0.13); }
+        }
+        function toilet(a, b) { R(a, b + 0.42, 0.4, 0.18); R(a + 0.03, b, 0.34, 0.42); }
+        if (rm.kind === 'slaap') {
+          var bw = w >= 2.8 && h >= 3 ? 1.6 : 0.9;
+          if (w >= 2.6 && h >= bw + 1.3) {
+            var b0 = h - bw - 0.6;
+            R(0.08, b0, 2.0, bw); R(0.14, b0 + 0.1, 0.4, bw - 0.2); L(0.75, b0, 0.75, b0 + bw);
+          } else if (h >= 2.6 && w >= bw + 0.8) {
+            R(0.08, h - 2.5, bw, 2.0); R(0.18, h - 0.96, bw - 0.2, 0.4); L(0.08, h - 1.2, 0.08 + bw, h - 1.2);
+          }
+          if (h >= 3.3 && w >= 2.4) R(w - 1.3, 0.08, 1.2, 0.6);
+        } else if (rm.kind === 'woon') {
+          if (w >= 2.8 && h >= 2.6) {
+            R(0.3, h - 1.3, 2.2, 0.9); L(0.3, h - 0.62, 2.5, h - 0.62);
+            if (h >= 3.4) R(0.9, h - 2.2, 1.0, 0.5);
+          }
+          if (w >= 4.6 && h >= 3) {
+            var tx = w - 1.7, ty = h - 2.5;
+            R(tx, ty, 0.9, 1.6);
+            [0.2, 1.0].forEach(function (d) { R(tx - 0.45, ty + d, 0.4, 0.4); R(tx + 0.95, ty + d, 0.4, 0.4); });
+          }
+          if (/keuken/.test(rm.naam) && h >= 3.6) counter(Math.max(0.08, w - 0.08 - Math.min(3, w * 0.55)), 0.08, Math.min(3, w * 0.55), true);
+        } else if (rm.kind === 'keuken') {
+          if (w >= h) counter(0.08, 0.08, w - 0.16, true); else counter(0.08, 0.08, h - 0.16, false);
+        } else if (rm.kind === 'bad') {
+          if (w >= 1.5 && h >= 1.5) {
+            R(0.06, 0.06, 0.9, 0.9); L(0.06, 0.06, 0.96, 0.96);
+            R(w - 0.7, 0.06, 0.6, 0.45);
+            if (h >= 2 && w >= 1.7) toilet(w - 0.5, h - 0.68);
+          }
+        } else if (rm.kind === 'wc') {
+          toilet(w / 2 - 0.2, h - 0.68);
+        }
+      });
+    });
+    return '<g stroke="#6b6b70" stroke-width=".04" fill="none" stroke-linejoin="round">' + out.join('') + '</g>';
   }
 
   function dimsSvg(res) {
@@ -164,7 +225,7 @@
     }
     var zt = (n - 1) * h;
     out.push('<g transform="matrix(' + CX + ' ' + CY + ' ' + (-CX) + ' ' + CY + ' 0 ' + (-zt) + ')">' +
-      planSvg(res, { color: state.color, labels: false }) + '</g>');
+      planSvg(res, { color: state.color, labels: false, meubels: state.meubels }) + '</g>');
     return out.join('');
   }
   function bbox3d(res) {
@@ -326,6 +387,7 @@
     $('chkBalkons').checked = state.P.balkons;
     $('chkLabels').checked = state.labels;
     $('chkVrij').checked = state.vrij;
+    $('chkMeubels').checked = state.meubels;
     setSeg('segAccess', state.P.access); setSeg('segSide', state.P.flip ? 'b' : 'a');
     setSeg('segView', state.view); setSeg('segColor', state.color);
   }
@@ -367,6 +429,7 @@
       state.P = S.defaults(); state.vrij = false; buildControls(); syncControls(); update(true);
     });
     $('chkBalkons').addEventListener('change', function (e) { state.P.balkons = e.target.checked; update(false); });
+    $('chkMeubels').addEventListener('change', function (e) { state.meubels = e.target.checked; update(false); });
     $('chkVrij').addEventListener('change', function (e) { state.vrij = e.target.checked; save(); });
     $('segAccess').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -460,7 +523,7 @@
     var w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad;
     return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
       [b[0] - pad, b[1] - pad, w, h].map(r2).join(' ') + '" width="' + r2(w * 10) + 'mm" height="' + r2(h * 10) + 'mm" font-family="Barlow, Arial, sans-serif">' +
-      '<!-- Stramien · schaal 1:100 -->' + planSvg(result, { color: state.color, labels: state.labels }) + dimsSvg(result) + '</svg>';
+      '<!-- Stramien · schaal 1:100 -->' + planSvg(result, { color: state.color, labels: state.labels, meubels: state.meubels }) + dimsSvg(result) + '</svg>';
   }
 
   function exportDxf() {
