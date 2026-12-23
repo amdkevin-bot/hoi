@@ -8,7 +8,7 @@ import base64, io, json, os, sys, time, urllib.request, urllib.error
 import numpy as np, cv2
 from PIL import Image
 
-MAX_USD = 1.00            # ruim onder EUR 1
+MAX_USD = float(os.environ.get('MAX_USD', 1.00))  # kostenrem per werkmap
 FLASH, PRO = 'gemini-3.1-flash-image', 'gemini-3-pro-image'
 # dollar per miljoen tokens: invoer, tekst/denken, beeld
 TARIEF = {FLASH: (.5, 3, 60), PRO: (2, 12, 120)}

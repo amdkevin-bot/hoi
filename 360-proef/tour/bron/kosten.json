@@ -1,0 +1,117 @@
+[
+ {
+  "naam": "p2",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2538,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 2298,
+   "candidatesTokenCount": 2418,
+   "totalTokenCount": 5062,
+   "cachedContentTokenCount": 512,
+   "thoughtsTokenCount": 346
+  }
+ },
+ {
+  "naam": "p2",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2509,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 2301,
+   "candidatesTokenCount": 2316,
+   "totalTokenCount": 4827,
+   "cachedContentTokenCount": 525,
+   "thoughtsTokenCount": 210
+  }
+ },
+ {
+  "naam": "p2b",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2534,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 2381,
+   "candidatesTokenCount": 2311,
+   "totalTokenCount": 5101,
+   "cachedContentTokenCount": 543,
+   "thoughtsTokenCount": 409
+  }
+ },
+ {
+  "naam": "p2_h_plant",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1396,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 661,
+   "candidatesTokenCount": 1272,
+   "totalTokenCount": 2103,
+   "thoughtsTokenCount": 170
+  }
+ },
+ {
+  "naam": "p2_h_keuken",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1396,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 660,
+   "candidatesTokenCount": 1279,
+   "totalTokenCount": 2106,
+   "thoughtsTokenCount": 167
+  }
+ },
+ {
+  "naam": "p3",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2603,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 2358,
+   "candidatesTokenCount": 2415,
+   "totalTokenCount": 5658,
+   "cachedContentTokenCount": 507,
+   "thoughtsTokenCount": 885
+  }
+ },
+ {
+  "naam": "p3_h_eethoek",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1408,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 958,
+   "candidatesTokenCount": 1302,
+   "totalTokenCount": 2449,
+   "thoughtsTokenCount": 189
+  }
+ },
+ {
+  "naam": "p3_h_bank",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1401,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 702,
+   "candidatesTokenCount": 1294,
+   "totalTokenCount": 2183,
+   "thoughtsTokenCount": 187
+  }
+ },
+ {
+  "naam": "p4",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0,
+  "status": "geweigerd 402"
+ }
+]

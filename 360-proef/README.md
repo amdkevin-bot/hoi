@@ -30,3 +30,19 @@ Op 19 meetpunten binnen ligt het beeld hooguit 1 pixel naast de basis (bij 3072 
 - `bron_hyper/`: tussenbeelden en `kosten.json` met alle aanroepen. Totaal van beide rondes: $0,96.
 
 Kozijnen, keuken en lamp: hooguit 1 pixel verschil met de basis (bij 3072 breed), de rechter keukenhoek 3. Losse meubels wijken meer af; de stoelen kregen een ander onderstel.
+
+## Tour met meerdere standpunten (map `tour/`)
+
+Standpunten: p1 midden (3,95 ; 2,75), p2 keuken (5,6 ; 3,4), p3 schuifpui (2,6 ; 1,1), p4 zithoek (1,2 ; 2,7), ooghoogte 1,6 m.
+
+- `testkamer.py <breedte> <samples> <uitvoer> <belichting> [x y [id]]`: met `x y` een ander standpunt; met `id` een vlakkenkaart (elk materiaal een grijswaarde).
+- `tour/pN_basis.jpg` (Blender), `tour/pN_id.png` (vlakkenkaart), `tour/pN_nano.jpg` (eindbeeld, 5504 x 2752).
+- `tour/tour.py vraag pN`: betaald, 4K. Voorbeelden uit standpunt 1 gaan mee als gewone uitsneden (een heel panorama als voorbeeld wordt nagetekend).
+- `tour/tour.py herstel pN <naam> <yaw> <pitch> <fov> "<opdracht>" [voorbeeldfoto's]`: betaald, losse uitsnede corrigeren.
+- `tour/tour.py afwerk pN`: gratis. Zet uitsneden terug, trekt wand, plafond, vloer en keuken gelijk met standpunt 1, maakt plafond en naad glad.
+- `tour/maak_tour.py <map>`: bouwt de tour (index.html + beelden). `tour/controleer_tour.js <map> <voorvoegsel>`: test op drie schermformaten.
+- Kostenrem: `MAX_USD=8.5` voor de map `tour/bron/`; daar staat ook `kosten.json`.
+
+Stand: p1, p2 en p3 zijn klaar. p4 is gerenderd in Blender maar nog niet door Nano Banana gehaald: het prepaid-tegoed van de Gemini-sleutel was op (HTTP 402).
+Na opwaarderen: `MAX_USD=8.5 python3 tour/tour.py vraag p4`, eventueel `herstel`, dan `afwerk p4` en `maak_tour.py`.
+Kosten tour tot nu toe: $1,58 (waarvan $0,51 aan twee mislukte pogingen voor p2). Totaal met de eerdere proeven: $2,54.

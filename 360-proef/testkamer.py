@@ -95,8 +95,13 @@ n.links.new(s.outputs[0],n.nodes['Background'].inputs[0]);n.nodes['Background'].
 for a,b,z0,z1 in((.6,3.6,0,2.4),(4.4,6.4,.9,2.4)):
     l=bpy.data.lights.new('p','AREA');l.shape='RECTANGLE';l.size=b-a;l.size_y=z1-z0;l.cycles.is_portal=True;o=bpy.data.objects.new('p',l);o.location=((a+b)/2,-.05,(z0+z1)/2);o.rotation_euler=(math.radians(90),0,0);sc.collection.objects.link(o)
 c=bpy.data.cameras.new('c');c.type='PANO';c.panorama_type='EQUIRECTANGULAR';c.clip_start=.01
-o=bpy.data.objects.new('c',c);o.location=(3.95,2.75,1.6);o.rotation_euler=(math.radians(90),0,math.radians(150));sc.collection.objects.link(o);sc.camera=o
+o=bpy.data.objects.new('c',c);o.location=(float(sys.argv[5]),float(sys.argv[6]),1.6) if len(sys.argv)>6 else (3.95,2.75,1.6);o.rotation_euler=(math.radians(90),0,math.radians(150));sc.collection.objects.link(o);sc.camera=o
 sc.render.engine='CYCLES';y=sc.cycles;y.device='CPU';y.samples=SP;y.use_adaptive_sampling=True;y.adaptive_threshold=.05;y.use_denoising=True;y.denoiser='OPENIMAGEDENOISE';y.max_bounces=10;y.diffuse_bounces=6;y.sample_clamp_indirect=8
 sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=float(sys.argv[4])
 sc.render.resolution_x=W;sc.render.resolution_y=W//2;sc.render.image_settings.file_format='JPEG' if OUT.endswith('jpg') else 'PNG';sc.render.image_settings.quality=93;sc.render.filepath=OUT
+if len(sys.argv)>7 and sys.argv[7]=='id':  # vlakkenkaart: elk materiaal een eigen grijswaarde, lucht zwart
+    for i,m in enumerate(bpy.data.materials):
+        t=m.node_tree;t.nodes.clear();e=t.nodes.new('ShaderNodeEmission');e.inputs[0].default_value=((i+1)/16,)*3+(1,);u=t.nodes.new('ShaderNodeOutputMaterial');t.links.new(e.outputs[0],u.inputs[0]);print('ID',i+1,m.name)
+    n.nodes['Background'].inputs[1].default_value=0
+    y.samples=1;y.use_adaptive_sampling=False;y.use_denoising=False;y.filter_width=.01;sc.view_settings.view_transform='Raw';sc.view_settings.look='None';sc.view_settings.exposure=0;sc.render.dither_intensity=0
 t0=time.time();bpy.ops.render.render(write_still=True);print('TIJD',time.time()-t0)
