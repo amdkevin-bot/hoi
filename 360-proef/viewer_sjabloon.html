@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>360-proef testkamer</title>
+<style>
+html,body{margin:0;height:100%;background:#1b1a18;overflow:hidden;font:15px/1.4 system-ui,sans-serif;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+p{position:fixed;left:16px;bottom:16px;margin:0;padding:8px 12px;background:rgba(20,19,17,.78);border-radius:6px;pointer-events:none;max-width:calc(100% - 56px)}
+</style></head><body>
+<canvas id="c" tabindex="0" role="img" aria-label="360-gradenbeeld van een testkamer met zithoek, eettafel en keuken"></canvas>
+<p id="m">Laden…</p>
+<script>
+const c=document.getElementById('c'),m=document.getElementById('m'),g=c.getContext('webgl');
+let yaw=.3,pitch=-.12,fov=1.35,raf=0;
+function draw(){raf=0;const r=Math.min(devicePixelRatio||1,2),w=c.clientWidth*r|0,h=c.clientHeight*r|0;
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ g.viewport(0,0,w,h);const k=Math.tan(fov/2),s=w>h?k/w:k/h;
+ g.uniform2f(U.s,w*s,h*s);g.uniform2f(U.a,yaw,pitch);g.drawArrays(g.TRIANGLES,0,3)}
+const ask=()=>{if(ready&&!raf)raf=requestAnimationFrame(draw)};let U={},ready=false;
+const img=new Image();
+img.onerror=()=>{m.textContent='Het beeld kon niet worden geladen.'};
+img.onload=()=>{
+ if(!g){m.textContent='Deze browser ondersteunt geen WebGL.';return}
+ const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x},p=g.createProgram();
+ g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}'));
+ g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 s,a;
+ void main(){vec3 d=normalize(vec3(v*s,1.));float c=cos(a.y),n=sin(a.y);d=vec3(d.x,d.y*c+d.z*n,d.z*c-d.y*n);
+ gl_FragColor=texture2D(t,vec2(fract((atan(d.x,d.z)+a.x)/6.2831853+.5),.5-asin(clamp(d.y,-1.,1.))/3.14159265));}`));
+ g.linkProgram(p);g.useProgram(p);
+ const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+ g.enableVertexAttribArray(0);g.bindAttribLocation(p,0,'p');g.vertexAttribPointer(g.getAttribLocation(p,'p'),2,g.FLOAT,false,0,0);
+ g.bindTexture(g.TEXTURE_2D,g.createTexture());
+ for(const[k,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);
+ g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,img);
+ U={s:g.getUniformLocation(p,'s'),a:g.getUniformLocation(p,'a')};ready=true;m.textContent='Sleep om rond te kijken, knijp of scroll om te zoomen';draw()};
+img.src='data:image/jpeg;base64,@@IMG@@';
+const lim=()=>{pitch=Math.max(-1.5,Math.min(1.5,pitch));fov=Math.max(.5,Math.min(1.9,fov));ask()};
+const P=new Map();let dist=0;
+c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);dist=0});
+c.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];P.set(e.pointerId,n);
+ if(P.size===1){const k=fov/Math.max(c.clientWidth,c.clientHeight);yaw-=(n[0]-o[0])*k;pitch+=(n[1]-o[1])*k}
+ else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(dist)fov*=dist/d;dist=d}
+ lim()});
+for(const t of['pointerup','pointercancel'])c.addEventListener(t,e=>{P.delete(e.pointerId);dist=0});
+c.addEventListener('wheel',e=>{e.preventDefault();fov*=Math.exp(e.deltaY*.001);lim()},{passive:false});
+c.addEventListener('keydown',e=>{const k={ArrowLeft:[-.1,0,1],ArrowRight:[.1,0,1],ArrowUp:[0,.1,1],ArrowDown:[0,-.1,1],'+':[0,0,.9],'-':[0,0,1.1]}[e.key];if(!k)return;e.preventDefault();yaw+=k[0];pitch+=k[1];fov*=k[2];lim()});
+addEventListener('resize',ask);
+</script></body></html>

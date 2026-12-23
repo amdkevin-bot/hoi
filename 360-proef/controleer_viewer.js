@@ -1,0 +1,3 @@
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1100,height:650}});p.on('console',m=>console.log(m.text()));p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(2500);await p.screenshot({path:process.argv[3]+'1.png'});
+for(let i=0;i<3;i++){await p.mouse.move(900,330);await p.mouse.down();await p.mouse.move(100,330,{steps:4});await p.mouse.up();await p.waitForTimeout(600);await p.screenshot({path:process.argv[3]+(i+2)+'.png'})}await b.close()})()
