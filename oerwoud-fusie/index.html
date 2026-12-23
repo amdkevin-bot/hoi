@@ -603,7 +603,7 @@ function setupLevel(){EN=makeEnemies(S.lvl);FB={};SHK=0;DY=[];BAN=null;phase='pr
 
 // ---------- geluid ----------
 let AC=null,lastHit=0;
-function snd(f,d=.12,type='sine',v=.05,to=0){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}}
+function snd(f,d=.12,type='sine',v=.05,to=0){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});const n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}}
 
 // ---------- muziek (eigen 8-bit nummer, in de browser gespeeld) ----------
 const NN={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
@@ -640,7 +640,7 @@ function bossPlay(st,t,q){
 const CHORD={Am:{r:45,t:[69,72,76]},F:{r:41,t:[65,69,72]},G:{r:43,t:[67,71,74]},E:{r:40,t:[64,68,71]}},BARS=['Am','F','G','E','F','G','Am','E'];
 const ac=()=>AC=AC||new(window.AudioContext||window.webkitAudioContext)();
 let MG=null,PW=null,NZ=null,mTimer=0,mStep=0,mNext=0,mMode='prep';
-function mInit(){const a=ac();if(!PW){const pw=d=>{const n=40,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)re[k]=2*Math.sin(Math.PI*k*d)/(Math.PI*k);return a.createPeriodicWave(re,im)};PW={p12:pw(.125),p25:pw(.25)};
+function mInit(){const a=ac();try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}if(!PW){const pw=d=>{const n=40,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)re[k]=2*Math.sin(Math.PI*k*d)/(Math.PI*k);return a.createPeriodicWave(re,im)};PW={p12:pw(.125),p25:pw(.25)};
  NZ=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=NZ.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  if(!MG){MG=a.createGain();MG.gain.value=.5;MG.connect(a.destination)}return a}
 const hz=m=>440*2**((m-69)/12);
@@ -688,7 +688,7 @@ function mPlay(st,t,q){
  if(bt&&st===0)noise(t,.6,.1,'highpass',5000);
  if(sg.fx)sg.fx(x,bar,st,t,q,bt,L,ch);
 }
-function mTick(){while(mNext<AC.currentTime+.15){const bs=mMode.startsWith('boss'),sg=song(),q=60/(bs?(mMode==='boss'?150:92):sg.bpm[mMode==='battle'?1:0])/4;mPlay(mStep,mNext,q);mNext+=q;mStep=(mStep+1)%(bs?64:sg.L.length)}}
+function mTick(){if(mNext<AC.currentTime-.25)mNext=AC.currentTime+.05;while(mNext<AC.currentTime+.15){const bs=mMode.startsWith('boss'),sg=song(),q=60/(bs?(mMode==='boss'?150:92):sg.bpm[mMode==='battle'?1:0])/4;mPlay(mStep,mNext,q);mNext+=q;mStep=(mStep+1)%(bs?64:sg.L.length)}}
 function mStart(reset){if(!S.mus)return;try{const a=mInit();if(a.state==='suspended')a.resume();if(reset)mStep=0;if(reset||!mTimer)mNext=a.currentTime+.06;if(!mTimer)mTimer=setInterval(mTick,25)}catch(e){}}
 function mStop(){clearInterval(mTimer);mTimer=0}
 function mOff(){mStop();if(MG){MG.disconnect();MG=null}}
@@ -699,9 +699,11 @@ function jingle(win){
   (win?[[69,0,1],[73,1,1],[76,2,1],[81,3,6]]:[[76,0,2],[75,2,2],[74,4,2],[73,6,7]]).forEach(([n,s,l])=>{tone(PW.p25,n,t+s*q,l*q,.09);tone('triangle',n-24,t+s*q,l*q,.28)});
   if(win){kick(t+3*q);noise(t+3*q,.7,.1,'highpass',5000)}}catch(e){}
 }
-addEventListener('pointerdown',()=>{if(S&&S.mus&&!mTimer&&phase!=='result')mStart()},true);
-addEventListener('keydown',()=>{if(S&&S.mus&&!mTimer&&phase!=='result')mStart()},true);
-document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+// geluid weer aanzetten bij elke tik: telefoons en tablets zetten het stil bij een schermslot, een andere app of een telefoontje
+function wake(){if(!S)return;try{if(AC&&AC.state!=='running'&&AC.state!=='closed'&&!document.hidden)AC.resume().catch(()=>{})}catch(e){}if(S.mus&&!mTimer&&phase!=='result')mStart()}
+['pointerdown','touchend','click','keydown'].forEach(e=>addEventListener(e,wake,true));
+document.addEventListener('visibilitychange',()=>{if(!AC)return;try{document.hidden?AC.suspend():AC.resume().catch(()=>{})}catch(e){}});
+addEventListener('pageshow',()=>{if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{})});
 
 // ---------- interface ----------
 let toastT=0;
