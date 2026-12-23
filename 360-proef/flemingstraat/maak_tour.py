@@ -3,12 +3,13 @@ import json, os, sys, re
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); T = os.path.join(H, 'tour'); uit = sys.argv[1]; os.makedirs(uit, exist_ok=True)
 P = [('straat', 'Straat', 10.4, -9.2, 1.65, 0), ('hoek', 'Hoek', 18.4, -2.4, 1.65, -.75), ('hof', 'Hof', 15.9, 16.7, 1.65, -.6), ('tuin', 'Tuin', 12, 33, 1.65, -.45), ('parkeren', 'Parkeren', 11.5, 56.3, 1.65, 3.35), ('balkon', 'Balkon', 4.72, 12.15, 4.58, .35)]
+ROUTE = dict(straat=['hoek'], hoek=['straat', 'hof'], hof=['hoek', 'tuin', 'balkon'], tuin=['hof', 'parkeren'], parkeren=['tuin'], balkon=['hof'])  # pijlen in beeld
 lijst = []
 for id_, naam, x, y, z, kijk in P:
     if not os.path.exists(f'{T}/{id_}_nano.jpg'): continue
     for s, f in (('model', 'basis'), ('impressie', 'nano')):
         im = Image.open(f'{T}/{id_}_{f}.jpg').convert('RGB'); im = im if im.width == 4096 else im.resize((4096, 2048), Image.LANCZOS); im.save(f'{uit}/{id_}_{s}.jpg', quality=86)
-    lijst.append(dict(id=id_, naam=naam, x=x, y=y, z=z, kijk=kijk, blender=f'{id_}_model.jpg', nano=f'{id_}_impressie.jpg'))
+    lijst.append(dict(id=id_, naam=naam, x=x, y=y, z=z, kijk=kijk, naar=ROUTE[id_], blender=f'{id_}_model.jpg', nano=f'{id_}_impressie.jpg'))
 h = open(os.path.join(os.path.dirname(H), 'tour', 'tour_sjabloon.html')).read()
 def ruil(a, b):
     global h
@@ -30,4 +31,6 @@ h = h[:i] + "  const hier = PLEKKEN[nu], half = Math.atan(sx), punt = a => `${hi
 ruil('left:${(p.x + .35) / 7.7 * 100}%;top:${(5 - p.y + .35) / 6.3 * 100}%', 'left:${(p.y + 13) / 79 * 100}%;top:${(p.x + 5) / 26 * 100}%')
 ruil('  kiesVersie(versie);\n}', '  if (eerste) { eerste = false; yaw = p.kijk; pitch = -.06 }  // begin met een mooie blik op het plan\n  kiesVersie(versie);\n}'); ruil('versie = 1, bezig = 0;', 'versie = 1, bezig = 0, eerste = true;')
 h = h.replace('width:216px;padding:8px', 'width:300px;padding:6px').replace('width:176px;padding:6px', 'width:260px;padding:6px').replace('#kaart{width:150px}', '#kaart{width:230px}')
-ruil('@media(max-width:900px){#kaart', '@media(max-width:1200px){#kaart'); open(os.path.join(uit, 'index.html'), 'w').write(h); print([p['id'] for p in lijst])
+ruil('@media(max-width:900px){#kaart', '@media(max-width:1200px){#kaart'); ruil("if (j === i) return '';", "if (!p.naar.includes(q.id)) return '';")
+ruil('if (b) ga(+b.dataset.naar) });', 'if (!b) return; const i = +b.dataset.naar; if (el !== pijlen && i !== nu) { yaw = PLEKKEN[i].kijk; pitch = -.06 } ga(i) });')
+ruil('fov = 1.35', 'fov = 1.55'); open(os.path.join(uit, 'index.html'), 'w').write(h); print([p['id'] for p in lijst])

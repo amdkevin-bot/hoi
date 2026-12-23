@@ -181,5 +181,109 @@
    "totalTokenCount": 2137,
    "thoughtsTokenCount": 179
   }
+ },
+ {
+  "naam": "hoek",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2533,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 2209,
+   "candidatesTokenCount": 2353,
+   "totalTokenCount": 4953,
+   "thoughtsTokenCount": 391
+  }
+ },
+ {
+  "naam": "hoek",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2516,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 1049,
+   "candidatesTokenCount": 2417,
+   "totalTokenCount": 3844,
+   "thoughtsTokenCount": 378
+  }
+ },
+ {
+  "naam": "parkeren",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2497,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 1049,
+   "candidatesTokenCount": 2388,
+   "totalTokenCount": 3682,
+   "thoughtsTokenCount": 245
+  }
+ },
+ {
+  "naam": "parkeren_h_woning",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1403,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 724,
+   "candidatesTokenCount": 1286,
+   "totalTokenCount": 2215,
+   "thoughtsTokenCount": 205
+  }
+ },
+ {
+  "naam": "parkeren_h_pad",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1397,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 685,
+   "candidatesTokenCount": 1263,
+   "totalTokenCount": 2133,
+   "thoughtsTokenCount": 185
+  }
+ },
+ {
+  "naam": "balkon",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2513,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 1040,
+   "candidatesTokenCount": 2349,
+   "totalTokenCount": 3809,
+   "thoughtsTokenCount": 420
+  }
+ },
+ {
+  "naam": "balkon",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2535,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 1112,
+   "candidatesTokenCount": 2470,
+   "totalTokenCount": 4055,
+   "thoughtsTokenCount": 473
+  }
+ },
+ {
+  "naam": "balkon_h_buurbalkon",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1396,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 681,
+   "candidatesTokenCount": 1256,
+   "totalTokenCount": 2119,
+   "thoughtsTokenCount": 182
+  }
  }
 ]

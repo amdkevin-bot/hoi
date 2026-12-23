@@ -40,7 +40,11 @@ mat('', hex_('b9ae86'), .9, 'muur', maat=(.06, .21), voeg=hex_('cfc8b6'), m=herk
 for n in ('Baksteen_Rollaag', 'Plint_Baksteen'): mat('', hex_('7a4436'), .9, 'muur', maat=(.06, .21), m=herk(n))
 for n in ('Dakpan_Antraciet2', 'Dak_Antraciet'): mat('', hex_('3b3d42'), .55, 'steen', maat=(.24, .3), voeg=hex_('1c1d20'), var=.85, m=herk(n))
 for n in ('Glas2', 'Glas3', 'Glas'): mat('', (.03, .04, .045), .04, m=herk(n))
-glasbalkon = mat('Glas_balkon', (.45, .55, .55), .1)
+glasbalkon = bpy.data.materials.new('Glas_balkon'); glasbalkon.use_nodes = True  # echt doorzichtig, met een beetje spiegeling
+_t = glasbalkon.node_tree; _t.nodes.clear(); _o, _m, _d, _g = (_t.nodes.new(n) for n in ('ShaderNodeOutputMaterial', 'ShaderNodeMixShader', 'ShaderNodeBsdfTransparent', 'ShaderNodeBsdfGlossy'))
+_m.inputs[0].default_value = .07; _g.inputs['Roughness'].default_value = .02; _t.links.new(_d.outputs[0], _m.inputs[1]); _t.links.new(_g.outputs[0], _m.inputs[2]); _t.links.new(_m.outputs[0], _o.inputs[0])
+for o in bpy.data.objects:
+    if 'Balkon_Glas' in o.get('pad', ''): o.data.materials.clear(); o.data.materials.append(glasbalkon)
 rijbaan = mat('rijbaan', hex_('8b8782'), .9, 'steen', (.21, .105), hex_('5f5c57'), .85); klinker = mat('klinker', hex_('8e5c47'), .9, 'steen', (.21, .07), hex_('5c4a40')); tegel = mat('tegel', hex_('a8a49c'), .9, 'steen', (.3, .3), hex_('77736b'), .92)
 parkeer = mat('parkeer', hex_('6b6863'), .9, 'steen', (.21, .105), hex_('4a4844'), .85); erf = mat('erf', hex_('97928a'), .95, 'steen', (.4, .4), hex_('6d695f'), .85); gras = mat('gras', hex_('5c7a34'), 1, 'ruis', (9, 0)); groen = mat('beplanting', hex_('44602c'), 1, 'ruis', (5, 0))
 blad = [mat('blad%d' % i, hex_(h), .55) for i, h in enumerate(('4f7030', '5f8038', '3f5f2b'))]; haag = mat('haag', hex_('3c5a28'), 1, 'ruis', (14, 0)); stam = mat('stam', hex_('5d5044'), .95)
@@ -88,9 +92,9 @@ def glad(p):  # Catmull-Rom door de punten
 as_ = glad(lijn); slinger = as_.buffer(1.05, cap_style=2); DEUR = (24.4, 26.3, 35.2, 37.1, 46.0, 47.9)
 hof = Polygon([(17.25, 53.2), (-2.6, 55), (-2.8, 59.6), (17.3, 59.2)]); vakken = [rh(-2.75 + i * 2.5, 59.7, -2.75 + i * 2.5 + 2.42, 64.5) for i in range(8)]; zithoek = Point(10.1, 30.6).buffer(1.55)
 wadi = Point(0, 0).buffer(1, 24); wadi = affine_transform(wadi, [1.45, .1, -.35, 7.6, 15.35, 33.4]); wadi = wadi.difference(slinger.buffer(.35))
-paden = unary_union([rh(15.62, -3.05, 17.2, 15.2), rh(-2.1, 15.7, 15.2, 17.0), rh(-2.1, -3.05, -1, 55), rh(-1, -1.25, 15.7, 0), rh(6.5, -3.05, 9.1, -1.2)] + [rh(8.5, y - .6, 13, y + .6) for y in DEUR]).difference(hof).difference(slinger.buffer(.01))
+paden = unary_union([rh(15.62, -3.05, 17.3, 15.2), rh(-2.1, 15.7, 15.2, 17.0), rh(-2.1, -3.05, -1, 55), rh(-1, -1.25, 15.7, 0), rh(6.5, -3.05, 9.1, -1.2)] + [rh(8.5, y - .6, 13, y + .6) for y in DEUR]).difference(hof).difference(slinger.buffer(.01))
 paden = paden.difference(Polygon([(g_, y_) for g_, y_ in list(as_.coords)] + [(17.3, 54), (17.3, 15.5)]).buffer(0).intersection(rh(8, 17.2, 17.3, 54)))
-hv = unary_union([slinger, hof, zithoek]).difference(unary_union([rh(15.62, -3.05, 17.2, 15.2), rh(-2.1, 15.7, 15.2, 17.0)])); vlak(hv, -.03, half, 'halfverharding'); vlak(paden.difference(zithoek), -.028, tegel, 'pad')
+hv = unary_union([slinger, hof, zithoek]).difference(unary_union([rh(15.62, -3.05, 17.3, 15.2), rh(-2.1, 15.7, 15.2, 17.0)])); vlak(hv, -.03, half, 'halfverharding'); vlak(paden.difference(zithoek), -.028, tegel, 'pad')
 for v in vakken: vlak(v, -.03, rood, 'vak')
 borders = [Point(x, y).buffer(1, 12) for x, y in ()]
 def border(x, y, a, b, rot=0): return affine_transform(Point(0, 0).buffer(1, 16), [a * math.cos(rot), -b * math.sin(rot), a * math.sin(rot), b * math.cos(rot), x, y])
