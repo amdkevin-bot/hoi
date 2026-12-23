@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>360-tour testkamer</title>
-<meta name="claude:search" content="Interactieve 360-graden tour door een testkamer met meerdere standpunten, zoals midden, keuken en schuifpui. Klik op de pijlen in beeld om naar een ander standpunt te lopen en wissel met een knop tussen de Blender-render en de versie met Nano Banana. Virtuele rondleiding, panorama-viewer, vergelijkbaar met Street View.">
+<meta name="claude:search" content="Interactieve 360-graden tour door een testkamer met meerdere standpunten, zoals midden, keuken en schuifpui. Een plattegrond toont waar je staat en waarheen je kijkt. Klik op de pijlen in beeld of op de plattegrond om naar een ander standpunt te lopen en wissel met een knop tussen de Blender-render en de versie met Nano Banana. Virtuele rondleiding, panorama-viewer, vergelijkbaar met Street View.">
 <style>
 html,body{margin:0;height:100%;background:#1b1a18;overflow:hidden;font:15px/1.4 system-ui,sans-serif;color:#fff}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px;transition:opacity .2s}
@@ -15,7 +15,7 @@ button:focus-visible{outline:3px solid #ffb45c;outline-offset:2px}
 #versie{top:12px;width:max-content}
 #plek{bottom:12px;overflow-x:auto}
 #plek button{flex:none}
-#m{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;margin:0;padding:8px 12px;background:rgba(20,19,17,.78);border-radius:6px;pointer-events:none;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center;transition:opacity .4s}
+#m{position:fixed;left:50%;transform:translateX(-50%);top:68px;margin:0;padding:8px 12px;background:rgba(20,19,17,.78);border-radius:6px;pointer-events:none;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center;transition:opacity .4s}
 #m.weg{opacity:0}
 .pijl{position:fixed;left:0;top:0;display:grid;justify-items:center;gap:4px;background:none;padding:0;translate:-50% -50%;font-size:14px}
 .pijl[hidden]{display:none}
@@ -23,6 +23,19 @@ button:focus-visible{outline:3px solid #ffb45c;outline-offset:2px}
 .pijl b{background:rgba(20,19,17,.8);padding:2px 8px;border-radius:5px;text-shadow:none}
 .pijl:hover i{background:#fff;scale:1.08}
 .pijl svg{width:26px;height:26px;stroke:#1b1a18;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#kaart{position:fixed;left:12px;bottom:12px;width:216px;padding:8px;background:rgba(20,19,17,.85);border-radius:10px;box-sizing:border-box}
+#kaart div{position:relative}
+#kaart svg{display:block;width:100%}
+#kaart .muur{stroke:#fff;stroke-width:.12;stroke-linecap:square;fill:none}
+#kaart .glas{stroke:#9fd0e6;stroke-width:.05}
+#kaart .meubel{fill:rgba(255,255,255,.22)}
+#kaart text{fill:rgba(255,255,255,.75);font-size:.5px;text-anchor:middle}
+#kijk{fill:rgba(255,180,92,.55)}
+#kaart button{position:absolute;width:30px;height:30px;translate:-50% -50%;background:none;padding:0;border-radius:50%}
+#kaart button::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(20,19,17,.85)}
+#kaart button[aria-current=true]::after{background:#ffb45c;inset:7px}
+@media(max-width:900px){#kaart{left:8px;bottom:68px;width:176px;padding:6px}}
+@media(max-width:480px){#kaart{width:150px}}
 @media(max-width:480px){.balk button{padding:0 12px;font-size:15px}}
 </style></head><body>
 <canvas id="c" tabindex="0" role="img" aria-label="360-gradenbeeld van een testkamer met zithoek, eettafel en keuken"></canvas>
@@ -30,6 +43,26 @@ button:focus-visible{outline:3px solid #ffb45c;outline-offset:2px}
 <button id="b0" aria-pressed="false">Blender</button><button id="b1" aria-pressed="true">Met Nano Banana</button>
 </div>
 <div id="pijlen"></div>
+<aside id="kaart" aria-label="Plattegrond met standpunten"><div>
+<!-- Plattegrond van de testkamer in meters (7 x 5), noorden boven; de tuin ligt onder. Maten uit testkamer.py. -->
+<svg viewBox="-0.35 -0.35 7.7 6.3" aria-hidden="true">
+<g transform="translate(0,5) scale(1,-1)">
+<path class="muur" d="M0 0V5H7V0M0 0H.6M3.6 0H4.4M6.4 0H7"/>
+<path class="glas" d="M.6 0H3.6M4.4 0H6.4"/>
+<g class="meubel">
+<rect x="1" y="2" width="2.7" height="2" opacity=".5"/>
+<rect x="1" y="3.6" width="2.6" height=".98" rx=".12"/>
+<circle cx="2.3" cy="2.75" r=".45"/>
+<rect x="4.7" y="1.3" width="1.7" height=".9"/>
+<rect x="4.95" y=".95" width=".45" height=".3"/><rect x="5.7" y=".95" width=".45" height=".3"/>
+<rect x="4.95" y="2.25" width=".45" height=".3"/><rect x="5.7" y="2.25" width=".45" height=".3"/>
+<rect x="4.3" y="4.4" width="2.68" height=".6"/>
+<rect x="0" y="1.2" width=".4" height="1.8"/>
+<circle cx=".5" cy=".55" r=".22"/>
+</g></g>
+<path id="kijk" d=""/>
+<text x="2.1" y="5.72">tuin</text>
+</svg></div></aside>
 <p id="m" role="status">Laden…</p>
 <nav id="plek" class="balk" aria-label="Standpunten"></nav>
 <script>
@@ -39,7 +72,7 @@ const PLEKKEN = @@PLEKKEN@@;
 const OOGHOOGTE = 1.6, PIJLHOOGTE = .45, VOORUIT = -120 * Math.PI / 180;  // richting van het beeldmidden in de plattegrond
 
 const c = document.getElementById('c'), m = document.getElementById('m'), g = c.getContext('webgl');
-const pijlen = document.getElementById('pijlen'), plek = document.getElementById('plek');
+const pijlen = document.getElementById('pijlen'), plek = document.getElementById('plek'), kaart = document.querySelector('#kaart div'), kijk = document.getElementById('kijk');
 let yaw = .3, pitch = -.2, fov = 1.35, raf = 0, klaar = false, U = {}, T = [], nu = -1, versie = 1, bezig = 0;
 
 function teken() {
@@ -49,6 +82,9 @@ function teken() {
   g.viewport(0, 0, w, h);
   const k = Math.tan(fov / 2), s = w > h ? k / w : k / h, sx = w * s, sy = h * s;
   g.uniform2f(U.s, sx, sy); g.uniform2f(U.a, yaw, pitch); g.drawArrays(g.TRIANGLES, 0, 3);
+  // plattegrond: waaier met de kijkrichting vanaf het huidige standpunt
+  const hier = PLEKKEN[nu], midden = yaw - VOORUIT, half = Math.atan(sx), punt = a => `${hier.x + 1.5 * Math.cos(a)} ${5 - hier.y + 1.5 * Math.sin(a)}`;
+  kijk.setAttribute('d', `M${hier.x} ${5 - hier.y}L${punt(midden - half)}A1.5 1.5 0 0 1 ${punt(midden + half)}Z`);
   // pijlen naar de andere standpunten op hun plek in beeld zetten, net boven de vloer
   const cp = Math.cos(pitch), sp = Math.sin(pitch);
   for (const p of pijlen.children) {
@@ -108,18 +144,19 @@ async function ga(i) {
     const dx = q.x - p.x, dy = q.y - p.y;
     return `<button class="pijl" data-naar="${j}" data-lon="${VOORUIT - Math.atan2(dy, dx)}" data-lat="${-Math.atan((OOGHOOGTE - PIJLHOOGTE) / Math.hypot(dx, dy))}" aria-label="Ga naar ${q.naam}" hidden><i><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i><b>${q.naam}</b></button>`;
   }).join('');
-  [...plek.children].forEach((b, j) => b.setAttribute('aria-current', j === i));
+  for (const lijst of [plek, kaart]) lijst.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', j === i));
   plek.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (location.hash.slice(1) !== p.id) history.replaceState(null, '', '#' + p.id);
   c.setAttribute('aria-label', `360-gradenbeeld van de testkamer, standpunt ${p.naam}`);
   c.classList.remove('wissel');
-  m.textContent = 'Sleep om rond te kijken. Klik op een pijl om te lopen.';
+  m.textContent = 'Sleep om rond te kijken. Klik op een pijl of op de plattegrond om te lopen.';
   clearTimeout(ga.t); ga.t = setTimeout(() => m.classList.add('weg'), 6000);
   kiesVersie(versie);
 }
 
 plek.innerHTML = PLEKKEN.map((p, i) => `<button data-naar="${i}">${p.naam}</button>`).join('');
-for (const el of [plek, pijlen]) el.addEventListener('click', e => { const b = e.target.closest('[data-naar]'); if (b) ga(+b.dataset.naar) });
+kaart.insertAdjacentHTML('beforeend', PLEKKEN.map((p, i) => `<button data-naar="${i}" aria-label="${p.naam}" title="${p.naam}" style="left:${(p.x + .35) / 7.7 * 100}%;top:${(5 - p.y + .35) / 6.3 * 100}%"></button>`).join(''));
+for (const el of [plek, pijlen, kaart]) el.addEventListener('click', e => { const b = e.target.closest('[data-naar]'); if (b) ga(+b.dataset.naar) });
 for (const j of [0, 1]) document.getElementById('b' + j).onclick = () => kiesVersie(j);
 const uitHash = () => Math.max(0, PLEKKEN.findIndex(p => p.id === location.hash.slice(1)));
 addEventListener('hashchange', () => ga(uitHash()));

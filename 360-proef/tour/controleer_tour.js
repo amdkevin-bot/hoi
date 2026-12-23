@@ -14,7 +14,9 @@ const pijl=await p.$('.pijl:not([hidden])');const doel=+(await pijl.getAttribute
 await tik('#b0');const s3=await st();await shot('4');await tik('#b1');
 const n3=await p.locator('#plek button').count()-1;await tik('#plek button:last-child');await wacht(n3);const s4=await st();await shot('5');
 const hash=await p.evaluate(()=>location.hash);
+await tik('#kaart button:nth-of-type(1)');await wacht(0);const s5=await st();const waaier=await p.getAttribute('#kijk','d');await shot('6');
+const kaartOk=s5.plek===0&&waaier.startsWith('M3.95 2.25')&&await p.evaluate(()=>{const k=document.getElementById('kaart').getBoundingClientRect();return k.left>=0&&k.right<=innerWidth&&[...document.querySelectorAll('.balk')].every(x=>{const r=x.getBoundingClientRect();return r.right<=k.left||r.left>=k.right||r.bottom<=k.top||r.top>=k.bottom})});
 await p.goto(url+'#keuken');await p.reload();await wacht(1);
 const past=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.balk')].every(x=>{const r=x.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})&&[...document.querySelectorAll('.balk button')].every(x=>x.getBoundingClientRect().height>=44));
-console.log(n,'| pijl werkt:',s2.plek===doel,'| kijkrichting blijft:',s1.yaw===s2.yaw&&s2.yaw===s4.yaw,'| wissel:',s3.versie===0,'| menu:',s4.plek===n3,'| standpunten:',n3+1,'| hash:',hash,'| link naar keuken:',(await st()).plek===1,'| past:',past,'| glfout:',s4.glfout)}));
+console.log(n,'| pijl werkt:',s2.plek===doel,'| kijkrichting blijft:',s1.yaw===s2.yaw&&s2.yaw===s4.yaw,'| wissel:',s3.versie===0,'| menu:',s4.plek===n3,'| standpunten:',n3+1,'| hash:',hash,'| link naar keuken:',(await st()).plek===1,'| plattegrond:',kaartOk,'| past:',past,'| glfout:',s4.glfout)}));
 await b.close();srv.close()})
