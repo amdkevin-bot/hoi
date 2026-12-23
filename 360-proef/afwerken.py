@@ -2,16 +2,7 @@
 Snijdt terug naar 2:1, legt de kleurtoon van de Blender-basis terug (binnen), maakt plafond boven en naad glad."""
 import sys, numpy as np, cv2
 from nano_banana import BASIS, lees, bewaar, zonder_balken
-
-def rand(a, n): return cv2.copyMakeBorder(cv2.copyMakeBorder(a, 0, 0, n, n, cv2.BORDER_WRAP), n, n, 0, 0, cv2.BORDER_REPLICATE)
-def vaag(a, s):
-    n = int(s * 3) + 1; return cv2.GaussianBlur(rand(a, n), (0, 0), s)[n:-n, n:-n]
-def geleid(I, p, r, eps):
-    """Gladmaken met behoud van randen; de randen komen uit I (de basis)."""
-    n = 2 * r + 2; I, p = rand(I, n), rand(p, n); f = lambda x: cv2.blur(x, (2 * r + 1, 2 * r + 1))
-    mi, mp = f(I), f(p); a = (f(I * p) - mi * mp) / (f(I * I) - mi * mi + eps); b = mp - a * mi
-    return (f(a) * I + f(b))[n:-n, n:-n]
-def stap(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+from afwerken_hulp import vaag, geleid, stap
 
 W, H = 5504, 2752
 lab = lambda a: cv2.cvtColor(a.astype('float32') / 255, cv2.COLOR_RGB2LAB)

@@ -1,0 +1,78 @@
+[
+ {
+  "naam": "proef",
+  "model": "gemini-3.1-flash-image",
+  "maat": "1K",
+  "usd": 0.0688,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 530,
+   "candidatesTokenCount": 1557,
+   "totalTokenCount": 2087
+  }
+ },
+ {
+  "naam": "groot",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2478,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 603,
+   "candidatesTokenCount": 2225,
+   "totalTokenCount": 3153,
+   "thoughtsTokenCount": 325
+  }
+ },
+ {
+  "naam": "hyper2k",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1457,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 819,
+   "candidatesTokenCount": 1591,
+   "totalTokenCount": 2743,
+   "thoughtsTokenCount": 333
+  }
+ },
+ {
+  "naam": "hyper4k",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2531,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 1185,
+   "candidatesTokenCount": 2419,
+   "totalTokenCount": 4076,
+   "thoughtsTokenCount": 472
+  }
+ },
+ {
+  "naam": "h_keuken",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1404,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 696,
+   "candidatesTokenCount": 1290,
+   "totalTokenCount": 2203,
+   "thoughtsTokenCount": 217
+  }
+ },
+ {
+  "naam": "h_tafel",
+  "model": "gemini-3.1-flash-image",
+  "maat": "2K",
+  "usd": 0.1021,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 638,
+   "candidatesTokenCount": 1999,
+   "totalTokenCount": 2637
+  }
+ }
+]
