@@ -1,0 +1,185 @@
+[
+ {
+  "naam": "tuin",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2492,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 830,
+   "candidatesTokenCount": 2349,
+   "totalTokenCount": 3458,
+   "thoughtsTokenCount": 279
+  }
+ },
+ {
+  "naam": "tuin",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2536,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 1025,
+   "candidatesTokenCount": 2407,
+   "totalTokenCount": 3984,
+   "thoughtsTokenCount": 552
+  }
+ },
+ {
+  "naam": "tuin",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2499,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 950,
+   "candidatesTokenCount": 2370,
+   "totalTokenCount": 3618,
+   "thoughtsTokenCount": 298
+  }
+ },
+ {
+  "naam": "tuin_h_garages",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1417,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 725,
+   "candidatesTokenCount": 1317,
+   "totalTokenCount": 2331,
+   "thoughtsTokenCount": 289
+  }
+ },
+ {
+  "naam": "tuin_h_verte",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1396,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 680,
+   "candidatesTokenCount": 1266,
+   "totalTokenCount": 2117,
+   "thoughtsTokenCount": 171
+  }
+ },
+ {
+  "naam": "tuin_h_hoek",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1411,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 704,
+   "candidatesTokenCount": 1304,
+   "totalTokenCount": 2268,
+   "thoughtsTokenCount": 260
+  }
+ },
+ {
+  "naam": "hof",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2541,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 2523,
+   "candidatesTokenCount": 2298,
+   "totalTokenCount": 5276,
+   "cachedContentTokenCount": 592,
+   "thoughtsTokenCount": 455
+  }
+ },
+ {
+  "naam": "hof_h_naad",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1395,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 738,
+   "candidatesTokenCount": 1270,
+   "totalTokenCount": 2164,
+   "thoughtsTokenCount": 156
+  }
+ },
+ {
+  "naam": "hof_h_pad",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1395,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 643,
+   "candidatesTokenCount": 1250,
+   "totalTokenCount": 2083,
+   "thoughtsTokenCount": 190
+  }
+ },
+ {
+  "naam": "straat",
+  "model": "gemini-3-pro-image",
+  "maat": "4K",
+  "usd": 0.2521,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 2046,
+   "candidatesTokenCount": 2352,
+   "totalTokenCount": 4710,
+   "thoughtsTokenCount": 312
+  }
+ },
+ {
+  "naam": "straat_h_gevel",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1403,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 739,
+   "candidatesTokenCount": 1301,
+   "totalTokenCount": 2224,
+   "thoughtsTokenCount": 184
+  }
+ },
+ {
+  "naam": "straat_h_gevel",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1408,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 747,
+   "candidatesTokenCount": 1299,
+   "totalTokenCount": 2278,
+   "thoughtsTokenCount": 232
+  }
+ },
+ {
+  "naam": "straat_h_ramen",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1397,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 686,
+   "candidatesTokenCount": 1274,
+   "totalTokenCount": 2137,
+   "thoughtsTokenCount": 177
+  }
+ },
+ {
+  "naam": "straat_h_auto",
+  "model": "gemini-3-pro-image",
+  "maat": "2K",
+  "usd": 0.1399,
+  "status": "ok",
+  "tokens": {
+   "promptTokenCount": 671,
+   "candidatesTokenCount": 1287,
+   "totalTokenCount": 2137,
+   "thoughtsTokenCount": 179
+  }
+ }
+]
